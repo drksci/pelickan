@@ -59,7 +59,7 @@ fn truncate_keeping_extension(s: &str, max: usize) -> String {
 fn has_extension(name: &str) -> bool {
     match name.rsplit_once('.') {
         Some((stem, ext)) => {
-            !stem.is_empty() && (1..=5).contains(&ext.len()) && ext.chars().all(|c| c.is_ascii_alphanumeric())
+            !stem.is_empty() && (1..=8).contains(&ext.len()) && ext.chars().all(|c| c.is_ascii_alphanumeric())
         }
         None => false,
     }
@@ -72,7 +72,8 @@ pub fn file_name(r: &Resource) -> String {
     let from_url = r.url().map(basename).filter(|s| !s.is_empty());
     let mut name = r
         .name()
-        .map(str::to_string)
+        .map(|n| n.trim().to_string())
+        .filter(|n| !n.is_empty())
         .or_else(|| from_url.clone())
         .unwrap_or_else(|| r.id().to_string());
     if !has_extension(&name) {
@@ -83,7 +84,7 @@ pub fn file_name(r: &Resource) -> String {
             .or_else(|| {
                 r.format()
                     .map(|f| f.trim().to_ascii_lowercase())
-                    .filter(|f| (1..=5).contains(&f.len()) && f.chars().all(|c| c.is_ascii_alphanumeric()))
+                    .filter(|f| (1..=8).contains(&f.len()) && f.chars().all(|c| c.is_ascii_alphanumeric()))
             });
         if let Some(ext) = ext {
             name = format!("{name}.{ext}");
@@ -174,6 +175,10 @@ mod tests {
         assert_eq!(file_name(&r), "data.csv");
         let r = Resource(json!({"id": "x", "name": "map.v2.zip"}));
         assert_eq!(file_name(&r), "map.v2.zip");
+        let r = Resource(json!({"id": "x", "name": "Determinations GeoJSON", "format": "GeoJSON"}));
+        assert_eq!(file_name(&r), "Determinations GeoJSON.geojson");
+        let r = Resource(json!({"id": "x", "name": "NTD_SHP.zip ", "url": "https://h/NTD_SHP.zip"}));
+        assert_eq!(file_name(&r), "NTD_SHP.zip");
         let r = Resource(json!({"id": "only-id"}));
         assert_eq!(file_name(&r), "only-id");
     }

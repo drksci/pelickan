@@ -460,6 +460,10 @@ impl Client {
                     url: shown,
                 }),
                 404 => Err(CkanError::NotFound(format!("{name} (is this a CKAN portal?)"))),
+                // Some portals (data.gov.au) redirect an unknown id instead of answering 404.
+                300..=399 => Err(CkanError::NotFound(format!(
+                    "{name}: the portal redirected instead of answering; check the name or id"
+                ))),
                 s if status.is_success() => Err(CkanError::Decode(format!(
                     "HTTP {s} without CKAN JSON from {shown}"
                 ))),

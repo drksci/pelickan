@@ -2,7 +2,9 @@
 
 Pelickan is an app for finding, previewing and downloading open data from CKAN portals, made for people who have never heard the word "CKAN". It is planned for Android, iOS, Windows, macOS and Linux, with a terminal version (TUI and CLI) that shares the same core. Each portal can have a site template, a small JSON file that gives its collections, filters and fields friendly names, so supporting another portal takes a config file and no new code.
 
-Pelickan is at the design stage. Nothing is built yet; the documents below describe what is planned.
+The Rust core and the terminal executable are built (Phase 0, in progress). The Tauri app for phones and desktops is still a design; the documents below describe the whole plan.
+
+![The Pelickan terminal app listing a GSQ report type](docs/images/tui-datasets.png)
 
 ## What it will do
 
@@ -13,6 +15,24 @@ Pelickan is at the design stage. Nothing is built yet; the documents below descr
 - Do all of it by touch on a phone, by mouse, from the keyboard, in a terminal UI, or from a command line.
 - Optionally connect an AI model (OpenRouter sign-in, an API key, or a local model) to ask questions in plain language and get cited shortlists. Nothing is sent to an AI provider unless one is connected.
 - Work with any CKAN portal from its bare URL. Templates add polish, not access.
+
+## Try the terminal app
+
+With a Rust toolchain (1.88 or later):
+
+```
+cargo run --release -p pelickan-cli             # the TUI
+cargo run --release -p pelickan-cli -- --help   # the CLI
+```
+
+```
+pelickan sites                     # GSQ and data.gov.au are built in
+pelickan list --site gsq           # report types with counts
+pelickan search --site data native title
+pelickan show cr169600             # fields and files
+pelickan get cr169600/1            # download a file (resumes if interrupted)
+pelickan sites add demo.ckan.org   # any CKAN portal by its address
+```
 
 ## Install
 

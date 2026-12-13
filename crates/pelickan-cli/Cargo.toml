@@ -1,0 +1,26 @@
+[package]
+name = "pelickan-cli"
+description = "The pelickan terminal executable: CLI and Ratatui TUI"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "pelickan"
+path = "src/main.rs"
+
+[dependencies]
+pelickan-core = { path = "../pelickan-core" }
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+url.workspace = true
+clap = { version = "4", features = ["derive", "env", "wrap_help"] }
+ratatui = "0.30"
+crossterm = "0.29"
+anyhow = "1"
+
+[dev-dependencies]
+tempfile.workspace = true

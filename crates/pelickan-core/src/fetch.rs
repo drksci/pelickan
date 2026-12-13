@@ -25,6 +25,9 @@ use url::Url;
 use crate::template::{SessionMode, Template};
 use crate::USER_AGENT;
 
+/// The HTTP client type used for file fetches (see [`client`]).
+pub type FetchClient = Client;
+
 const MAX_HOPS: usize = 5;
 
 /// One allowed location: an authority (`host` or `host:port`) and an
