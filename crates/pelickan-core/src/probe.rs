@@ -25,6 +25,8 @@ pub enum ProbeError {
     NotCkan(String, String),
     #[error(transparent)]
     Ckan(#[from] CkanError),
+    #[error("{0} is on a private or local network address; Pelickan only reaches public portals unless you confirm (--allow-private-network)")]
+    PrivateNetwork(String),
     #[error("the generated template is invalid: {0}")]
     Template(#[from] TemplateError),
 }
@@ -117,9 +119,76 @@ pub async fn resolve(input: &str) -> Result<(Template, bool), ProbeError> {
     }
 }
 
+static ALLOW_PRIVATE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Let probes reach private-network addresses (the person confirmed).
+pub fn allow_private_network(on: bool) {
+    ALLOW_PRIVATE.store(on, std::sync::atomic::Ordering::SeqCst);
+}
+
+/// True for loopback, private, link-local, unique-local and similar addresses.
+pub fn is_private_ip(ip: std::net::IpAddr) -> bool {
+    use std::net::IpAddr;
+    match ip {
+        IpAddr::V4(v) => {
+            let o = v.octets();
+            v.is_loopback()
+                || v.is_private()
+                || v.is_link_local()
+                || v.is_unspecified()
+                || v.is_broadcast()
+                || (o[0] == 100 && (64..128).contains(&o[1]))
+        }
+        IpAddr::V6(v) => {
+            let s = v.segments();
+            v.is_loopback()
+                || v.is_unspecified()
+                || (s[0] & 0xfe00) == 0xfc00
+                || (s[0] & 0xffc0) == 0xfe80
+                || v.to_ipv4_mapped().is_some_and(|m| is_private_ip(IpAddr::V4(m)))
+        }
+    }
+}
+
+/// Refuse a portal address that points inside a private network, so a pasted
+/// link can't make Pelickan probe a router, a database or a cloud metadata
+/// service. Checks the name and every address it resolves to.
+pub async fn check_public(site: &Url) -> Result<(), ProbeError> {
+    if ALLOW_PRIVATE.load(std::sync::atomic::Ordering::SeqCst) {
+        return Ok(());
+    }
+    let host = site.host_str().unwrap_or_default().to_string();
+    let bare = host.trim_start_matches('[').trim_end_matches(']');
+    let lower = bare.to_ascii_lowercase();
+    if lower == "localhost"
+        || lower.ends_with(".localhost")
+        || lower.ends_with(".local")
+        || lower.ends_with(".internal")
+    {
+        return Err(ProbeError::PrivateNetwork(host));
+    }
+    if let Ok(ip) = bare.parse::<std::net::IpAddr>() {
+        return if is_private_ip(ip) {
+            Err(ProbeError::PrivateNetwork(host))
+        } else {
+            Ok(())
+        };
+    }
+    let port = site.port().unwrap_or(443);
+    let target = format!("{bare}:{port}");
+    // A name that does not resolve is left for the probe to report.
+    if let Ok(addrs) = tokio::net::lookup_host(target).await {
+        if addrs.into_iter().any(|a| is_private_ip(a.ip())) {
+            return Err(ProbeError::PrivateNetwork(host));
+        }
+    }
+    Ok(())
+}
+
 /// Probe `input` and return the generated template.
 pub async fn probe(input: &str) -> Result<Template, ProbeError> {
     let site = normalise_url(input)?;
+    check_public(&site).await?;
     let host = site.host_str().unwrap_or_default().to_ascii_lowercase();
     let origin = format!("https://{}", site.host_str().unwrap_or_default())
         + &site.port().map(|p| format!(":{p}")).unwrap_or_default();
@@ -217,6 +286,43 @@ pub async fn probe(input: &str) -> Result<Template, ProbeError> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn private_addresses_are_recognised() {
+        for a in [
+            "127.0.0.1",
+            "10.1.2.3",
+            "192.168.0.9",
+            "172.16.5.5",
+            "169.254.169.254",
+            "100.64.0.1",
+            "::1",
+            "fd00::1",
+            "fe80::1",
+            "::ffff:10.0.0.1",
+        ] {
+            assert!(super::is_private_ip(a.parse().unwrap()), "{a}");
+        }
+        for a in ["8.8.8.8", "1.1.1.1", "2606:4700::1111", "172.32.0.1"] {
+            assert!(!super::is_private_ip(a.parse().unwrap()), "{a}");
+        }
+    }
+
+    #[tokio::test]
+    async fn local_names_and_literals_are_refused_unless_allowed() {
+        for u in [
+            "https://localhost",
+            "https://192.168.1.1",
+            "https://[::1]",
+            "https://nas.local",
+        ] {
+            let url = Url::parse(u).unwrap();
+            assert!(
+                matches!(check_public(&url).await, Err(ProbeError::PrivateNetwork(_))),
+                "{u}"
+            );
+        }
+    }
+
     use super::*;
 
     #[test]

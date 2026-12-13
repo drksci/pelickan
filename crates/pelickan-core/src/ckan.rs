@@ -35,6 +35,20 @@ pub enum CkanError {
     Decode(String),
 }
 
+/// Most datasets one page may ask for. Portals cap this themselves; asking for
+/// more only slows a small machine or a local model down.
+pub const MAX_ROWS: u32 = 1000;
+
+/// Cap text handed to an AI model or a small screen. Returns the text (cut at
+/// a character boundary) and whether anything was left out, so callers can
+/// say "truncated" instead of silently dropping the rest.
+pub fn cap_text(s: &str, max_chars: usize) -> (String, bool) {
+    match s.char_indices().nth(max_chars) {
+        Some((i, _)) => (s[..i].to_string(), true),
+        None => (s.to_string(), false),
+    }
+}
+
 /// One page of `package_search`.
 #[derive(Debug, Clone, Serialize)]
 pub struct SearchResult {
@@ -338,6 +352,24 @@ impl Client {
 
     /// Call an action with query parameters and return its `result`.
     pub async fn action(&self, name: &str, params: &[(&str, String)]) -> Result<Value, CkanError> {
+        let started = Instant::now();
+        let r = self.action_inner(name, params).await;
+        let result = match &r {
+            Ok(_) => "ok".to_string(),
+            Err(CkanError::Status { status, .. }) | Err(CkanError::Refused { status, .. }) => {
+                format!("http-{status}")
+            }
+            Err(CkanError::Challenge { .. }) => "challenge".into(),
+            Err(CkanError::NotFound(_)) => "not-found".into(),
+            Err(_) => "error".into(),
+        };
+        if let Ok(url) = self.base.join(name) {
+            crate::reqlog::log(&url, name, &result, started.elapsed().as_millis());
+        }
+        r
+    }
+
+    async fn action_inner(&self, name: &str, params: &[(&str, String)]) -> Result<Value, CkanError> {
         let mut url = self
             .base
             .join(name)
@@ -478,7 +510,7 @@ impl Client {
     }
 
     pub async fn package_search(&self, s: &Search) -> Result<SearchResult, CkanError> {
-        let mut p: Vec<(&str, String)> = vec![("rows", s.rows.to_string())];
+        let mut p: Vec<(&str, String)> = vec![("rows", s.rows.min(MAX_ROWS).to_string())];
         if s.start > 0 {
             p.push(("start", s.start.to_string()));
         }
@@ -618,6 +650,12 @@ pub fn parse_search(r: &Value, facet_fields: &[String]) -> Result<SearchResult, 
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn text_caps_flag_truncation() {
+        assert_eq!(cap_text("héllo", 10), ("héllo".to_string(), false));
+        assert_eq!(cap_text("héllo", 2), ("hé".to_string(), true));
+    }
 
     #[test]
     fn sizes() {

@@ -120,6 +120,7 @@ pub async fn run(g: Global, cmd: Command) -> Result<u8> {
     match cmd {
         Command::Sites { action } => sites(&ctx, action.unwrap_or(SitesAction::List)).await,
         Command::List { sort, limit } => list(&ctx, &sort, limit).await,
+        Command::Log { lines, path, clear } => log_cmd(&ctx, lines, path, clear),
         Command::Stats { refresh } => stats(&ctx, refresh).await,
         Command::Search { query, opts } => {
             let q = query.join(" ");
@@ -318,6 +319,33 @@ async fn load_stats(ctx: &Ctx, site: &Site, refresh: bool) -> Result<pelickan_co
         pelickan_core::stats::get(site, &ctx.dirs.data).await?
     };
     Ok(st)
+}
+
+fn log_cmd(ctx: &Ctx, lines: usize, path: bool, clear: bool) -> Result<u8> {
+    let file = ctx.dirs.data.join(pelickan_core::reqlog::FILE_NAME);
+    if path {
+        println!("{}", file.display());
+        return Ok(0);
+    }
+    if clear {
+        let _ = std::fs::remove_file(&file);
+        ctx.say("request log cleared");
+        return Ok(0);
+    }
+    let rows = pelickan_core::reqlog::tail(&file, lines);
+    if ctx.g.json {
+        ctx.out_json(json!(rows));
+        return Ok(0);
+    }
+    if rows.is_empty() {
+        ctx.say(dim(
+            "nothing logged yet (set PELICKAN_REQUEST_LOG=full for more detail, or off to stop logging)",
+        ));
+    }
+    for r in rows {
+        println!("{r}");
+    }
+    Ok(0)
 }
 
 async fn stats(ctx: &Ctx, refresh: bool) -> Result<u8> {

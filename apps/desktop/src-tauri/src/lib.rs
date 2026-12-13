@@ -602,6 +602,7 @@ fn crash_resolve(action: String) -> Result<(), String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    pelickan_core::reqlog::init(&data_dir());
     crash::install_hook("desktop", data_dir(), || {});
     let builder = tauri::Builder::default().manage(AppState::default());
     #[cfg(not(any(target_os = "android", target_os = "ios")))]

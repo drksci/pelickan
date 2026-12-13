@@ -15,6 +15,7 @@ pub mod probe;
 pub mod provenance;
 pub mod queue;
 pub mod registry;
+pub mod reqlog;
 pub mod runner;
 pub mod site;
 pub mod stats;
