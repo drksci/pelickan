@@ -187,14 +187,9 @@ fn draw_footer(f: &mut Frame, app: &App, area: Rect) {
             ("↵", "open"),
             ("a", "add portal"),
             ("d", "default"),
-            ("t", "downloads"),
+            ("t", "activity"),
         ],
-        Screen::Collections => vec![
-            ("↵", "open"),
-            ("/", "search"),
-            ("esc", "back"),
-            ("t", "downloads"),
-        ],
+        Screen::Collections => vec![("↵", "open"), ("/", "search"), ("esc", "back"), ("t", "activity")],
         Screen::Datasets => {
             if app.focus == Focus::Filters {
                 vec![("␣", "toggle"), ("c", "clear"), ("tab", "list"), ("esc", "back")]
@@ -218,7 +213,7 @@ fn draw_footer(f: &mut Frame, app: &App, area: Rect) {
     let activity = activity_text(app);
     let aw = activity
         .as_ref()
-        .map(|a| a.chars().count() as u16 + 3)
+        .map(|a| a.0.chars().count() as u16 + 3)
         .unwrap_or(0);
     let [left, right] = Layout::horizontal([Constraint::Min(10), Constraint::Length(26 + aw)]).areas(area);
     f.render_widget(
@@ -227,8 +222,8 @@ fn draw_footer(f: &mut Frame, app: &App, area: Rect) {
     );
     // Right side: quiet activity (press t to open it), then the two finder keys.
     let mut spans = Vec::new();
-    if let Some(a) = activity {
-        spans.push(Span::styled(a, t.faint()));
+    if let Some((a, warn)) = activity {
+        spans.push(Span::styled(a, if warn { t.warn() } else { t.faint() }));
         spans.push(Span::styled(" • ", t.faint()));
     }
     spans.extend(key_hints(t, &[("?", "help"), (":", "commands")]).spans);
@@ -238,16 +233,22 @@ fn draw_footer(f: &mut Frame, app: &App, area: Rect) {
     );
 }
 
-/// "⠋ 2 running · 14 queued", or nothing when the app is idle. Fed from
-/// the downloads list, which mirrors the stored queue.
-fn activity_text(app: &App) -> Option<String> {
+/// "⠋ 2 running · 14 queued", "needs you · 4 waiting" (orange), or nothing
+/// when the app is idle. Fed from the downloads list, which mirrors the
+/// stored queue. The bool is true when a person is needed.
+fn activity_text(app: &App) -> Option<(String, bool)> {
     let count = |p: fn(&DlStatus) -> bool| app.downloads.iter().filter(|d| p(&d.status)).count();
     let running = count(|s| matches!(s, DlStatus::Running));
     let queued = count(|s| matches!(s, DlStatus::Queued));
-    if running + queued == 0 {
-        return None;
+    let waiting = count(|s| matches!(s, DlStatus::NeedsPerson | DlStatus::NewHost(_)));
+    if running + queued > 0 {
+        let mut text = format!("{} {running} running · {queued} queued", spinner(app));
+        if waiting > 0 {
+            text.push_str(&format!(" · {waiting} need you"));
+        }
+        return Some((text, false));
     }
-    Some(format!("{} {running} running · {queued} queued", spinner(app)))
+    (waiting > 0).then(|| (format!("needs you · {waiting} waiting"), true))
 }
 
 fn window(sel: usize, h: usize, rows: usize, len: usize) -> usize {
@@ -748,7 +749,8 @@ fn draw_dataset(f: &mut Frame, app: &App, area: Rect) {
             Some(DlStatus::NeedsPerson) => mark("needs you", t.warn()),
             Some(DlStatus::NewHost(_)) => mark("new host", t.warn()),
             Some(DlStatus::Failed(_)) => mark("failed", t.bad()),
-            None => Span::raw(""),
+            Some(DlStatus::Paused) => mark("paused", t.dim()),
+            Some(DlStatus::Cancelled) | None => Span::raw(""),
         };
         let fmt_s = r.format().unwrap_or("—").to_ascii_uppercase();
         let size = fmt::size(r.size(size_field));
@@ -854,7 +856,7 @@ fn draw_help(f: &mut Frame, app: &App, area: Rect) {
         ("esc  ←  h", "back"),
         ("↑ ↓  j k", "move (PgUp PgDn Home End jump)"),
         ("/", "search the site, or within a list"),
-        ("t", "downloads"),
+        ("t", "activity"),
         ("f", "send feedback (opens a prefilled GitHub issue)"),
         ("?", "this help"),
         ("q  ctrl-c", "quit"),
@@ -890,7 +892,7 @@ fn draw_help(f: &mut Frame, app: &App, area: Rect) {
     lines.extend(here.iter().map(row));
     lines.push(Line::raw(""));
     lines.push(Line::from(Span::styled(
-        "In downloads: r retry failed · x clear finished. Interrupted gets resume.",
+        "In activity (t): p pause · c cancel · r retry · x clear done. Interrupted gets resume.",
         t.faint(),
     )));
     f.render_widget(Paragraph::new(lines), inner);
@@ -988,7 +990,7 @@ fn draw_downloads(f: &mut Frame, app: &App, area: Rect) {
         .iter()
         .filter(|d| d.status == DlStatus::NeedsPerson)
         .collect();
-    let want = (app.downloads.len() as u16).max(1) + 9 + if waiting.is_empty() { 0 } else { 4 };
+    let want = (app.downloads.len() as u16).max(1) + 13 + if waiting.is_empty() { 0 } else { 4 };
     let r = centered(
         area,
         area.width.saturating_sub(8).min(110),
@@ -996,7 +998,7 @@ fn draw_downloads(f: &mut Frame, app: &App, area: Rect) {
     );
     f.render_widget(Clear, r);
     let (running, queued, done, failed) = app.download_summary();
-    let block = panel(t, "Downloads", true);
+    let block = panel(t, "Activity", true);
     let inner = block.inner(r);
     f.render_widget(block, r);
     let w = inner.width as usize;
@@ -1088,27 +1090,37 @@ fn draw_downloads(f: &mut Frame, app: &App, area: Rect) {
             "Nothing yet. Press g on a file or a dataset to get it.",
             t.dim(),
         )));
-    } else {
-        lines.push(Line::from(Span::styled("GETTING", t.dim())));
     }
     let name_w = (w / 3).max(16);
     let bar_w = w.saturating_sub(name_w + 36).clamp(10, 30);
-    let rows = (list.height as usize).saturating_sub(1);
-    let start = window(app.dl_sel, 1, rows, app.downloads.len());
-    for (i, d) in app.downloads.iter().enumerate().skip(start).take(rows) {
-        let sel = i == app.dl_sel;
+    // Sections, each under a small heading; the cursor walks the whole list.
+    let order = app.activity_order();
+    let mut entries: Vec<(Option<usize>, Line)> = Vec::new();
+    let mut last_group = u8::MAX;
+    for (pos, &i) in order.iter().enumerate() {
+        let d = &app.downloads[i];
+        let sel = pos == app.dl_sel;
+        let g = super::activity_group(&d.status);
+        if g != last_group {
+            last_group = g;
+            let name = ["RUNNING", "NEEDS ATTENTION", "QUEUED", "DONE"][g as usize];
+            let style = if g == 1 { t.warn() } else { t.dim() };
+            entries.push((None, Line::from(Span::styled(name, style))));
+        }
         let (lead, lead_style) = match &d.status {
             DlStatus::Running => (spinner(app), t.accent()),
             DlStatus::Done { .. } | DlStatus::Exists => ("✓", t.good()),
             DlStatus::Failed(_) => ("✗", t.bad()),
             DlStatus::NeedsPerson | DlStatus::NewHost(_) => ("!", t.warn()),
             DlStatus::Queued => ("·", t.faint()),
+            DlStatus::Paused => ("‖", t.dim()),
+            DlStatus::Cancelled => ("–", t.faint()),
         };
         let name_style = match (&d.status, sel) {
             (_, true) => t.selected(),
             (DlStatus::Failed(_), _) => t.bad(),
             (DlStatus::Running, _) => t.title(),
-            (DlStatus::Queued, _) => t.dim(),
+            (DlStatus::Queued | DlStatus::Paused | DlStatus::Cancelled, _) => t.dim(),
             _ => t.text(),
         };
         let mut spans = vec![
@@ -1173,9 +1185,16 @@ fn draw_downloads(f: &mut Frame, app: &App, area: Rect) {
             DlStatus::NeedsPerson => spans.push(Span::styled("waiting for you", t.warn())),
             DlStatus::NewHost(h) => spans.push(Span::styled(format!("not allowed: {h}"), t.warn())),
             DlStatus::Failed(e) => spans.push(Span::styled(format!("failed: {e}"), t.bad())),
+            DlStatus::Paused => spans.push(Span::styled("paused · p to carry on", t.dim())),
+            DlStatus::Cancelled => spans.push(Span::styled("cancelled", t.faint())),
         }
-        lines.push(row(t, spans, sel, w));
+        entries.push((Some(pos), row(t, spans, sel, w)));
     }
+    // Scroll so the cursor's line stays in view.
+    let rows = list.height as usize;
+    let cur = entries.iter().position(|e| e.0 == Some(app.dl_sel)).unwrap_or(0);
+    let start = window(cur, 1, rows, entries.len());
+    lines.extend(entries.into_iter().skip(start).take(rows).map(|e| e.1));
     f.render_widget(Paragraph::new(lines), list);
 
     let (n, bytes) = app.session_totals();
@@ -1198,7 +1217,16 @@ fn draw_downloads(f: &mut Frame, app: &App, area: Rect) {
             Line::from(Span::styled("─".repeat(w), t.faint())),
             Line::from(session),
             Line::raw(""),
-            key_hints(t, &[("r", "retry"), ("x", "clear finished"), ("esc", "close")]),
+            key_hints(
+                t,
+                &[
+                    ("p", "pause"),
+                    ("c", "cancel"),
+                    ("r", "retry"),
+                    ("x", "clear done"),
+                    ("esc", "close"),
+                ],
+            ),
         ]),
         foot,
     );

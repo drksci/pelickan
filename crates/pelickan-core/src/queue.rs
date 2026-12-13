@@ -198,6 +198,12 @@ impl Queue {
         Ok(())
     }
 
+    /// Forget one job (a cancelled download), so a restart does not resume it.
+    pub fn remove(&self, id: i64) -> Result<()> {
+        self.conn.execute("DELETE FROM jobs WHERE id=?1", params![id])?;
+        Ok(())
+    }
+
     /// Jobs in any of `states`, oldest first, for one site or all.
     pub fn list(&self, site_id: Option<&str>, states: &[JobState]) -> Result<Vec<Job>> {
         let sql = format!("SELECT {COLS} FROM jobs WHERE (?1 IS NULL OR site_id = ?1) ORDER BY id");

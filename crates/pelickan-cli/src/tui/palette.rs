@@ -128,7 +128,7 @@ pub const ACTIONS: &[Entry] = &[
     },
     Entry {
         action: Action::Downloads,
-        label: "Downloads",
+        label: "Activity (downloads)",
         key: "t",
         when: Where::Always,
     },
