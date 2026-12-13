@@ -74,7 +74,7 @@ async fn gsq_dataset_page_and_file_link_use_download_url() {
     let d = &page.results[0];
     assert_eq!(d.name(), "cr169600");
     let r = &d.resources()[0];
-    assert_eq!(r.size(s.template.size_field()), Some(Size::Estimate(3_500_000)));
+    assert_eq!(r.size(s.template.size_field()), Some(Size::Estimate(3_670_016)));
     let link = s.file_link(r).unwrap();
     assert_eq!(link.host_str(), Some("geoscience.data.qld.gov.au"));
     assert!(link.path().contains("/download/"));

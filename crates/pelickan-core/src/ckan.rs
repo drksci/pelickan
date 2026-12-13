@@ -217,16 +217,14 @@ pub fn parse_size(v: &Value) -> Option<Size> {
                 .unwrap_or(s.len());
             let num: f64 = s[..split].replace(',', "").parse().ok()?;
             let unit = s[split..].trim().to_ascii_lowercase();
+            // Portals write "MB" for binary megabytes: GSQ's "3.5 MB" PDF is
+            // 3,667,519 bytes (checked 13 Dec 2026). So KB/MB/GB are read as 1024-based.
             let mult: f64 = match unit.as_str() {
                 "" | "b" | "bytes" => 1.0,
-                "kb" | "k" => 1e3,
-                "mb" | "m" => 1e6,
-                "gb" | "g" => 1e9,
-                "tb" => 1e12,
-                "kib" => 1024.0,
-                "mib" => 1024.0 * 1024.0,
-                "gib" => 1024.0 * 1024.0 * 1024.0,
-                "tib" => 1024f64.powi(4),
+                "kb" | "k" | "kib" => 1024.0,
+                "mb" | "m" | "mib" => 1024.0 * 1024.0,
+                "gb" | "g" | "gib" => 1024f64.powi(3),
+                "tb" | "tib" => 1024f64.powi(4),
                 _ => return None,
             };
             Some(Size::Estimate((num * mult).round() as u64))
@@ -460,6 +458,10 @@ impl Client {
                     url: shown,
                 }),
                 404 => Err(CkanError::NotFound(format!("{name} (is this a CKAN portal?)"))),
+                // Some portals (data.gov.au) redirect an unknown id instead of answering 404.
+                300..=399 => Err(CkanError::NotFound(format!(
+                    "{name}: the portal redirected instead of answering; check the name or id"
+                ))),
                 s if status.is_success() => Err(CkanError::Decode(format!(
                     "HTTP {s} without CKAN JSON from {shown}"
                 ))),
@@ -621,9 +623,10 @@ mod tests {
     fn sizes() {
         assert_eq!(parse_size(&json!(1234)), Some(Size::Exact(1234)));
         assert_eq!(parse_size(&json!("1234")), Some(Size::Exact(1234)));
-        assert_eq!(parse_size(&json!("6.25 MB")), Some(Size::Estimate(6_250_000)));
+        assert_eq!(parse_size(&json!("6.25 MB")), Some(Size::Estimate(6_553_600)));
+        assert_eq!(parse_size(&json!("3.5 MB")), Some(Size::Estimate(3_670_016)));
         assert_eq!(parse_size(&json!("2 KiB")), Some(Size::Estimate(2048)));
-        assert_eq!(parse_size(&json!("1,024 KB")), Some(Size::Estimate(1_024_000)));
+        assert_eq!(parse_size(&json!("1,024 KB")), Some(Size::Estimate(1_048_576)));
         assert_eq!(parse_size(&json!("unknown")), None);
         assert_eq!(parse_size(&json!(null)), None);
         assert_eq!(parse_size(&json!("")), None);

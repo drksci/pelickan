@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/pelickan-core"]
+members = ["crates/pelickan-core", "crates/pelickan-cli"]
 exclude = ["prototypes/fetch"]
 
 [workspace.package]
@@ -8,7 +8,7 @@ version = "0.1.0"
 edition = "2021"
 license = "MIT"
 repository = "https://github.com/drksci/pelickan"
-rust-version = "1.80"
+rust-version = "1.88"
 
 [workspace.dependencies]
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream", "gzip", "json"] }

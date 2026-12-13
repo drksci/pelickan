@@ -70,7 +70,7 @@ GSQ is a real portal with an unusual shape: its collections come from a custom f
     { "field": "georesource_report_type", "label": "Report type", "format": "uriTail" },
     { "field": "resource_authority_permit", "label": "Permit" },
     { "field": "owner", "label": "Report owner" },
-    { "field": "commodity", "label": "Commodity", "format": "list" },
+    { "field": "commodity", "label": "Commodity", "format": "uriTail" },
     { "field": "dataset_start_date", "label": "Period start", "format": "date" },
     { "field": "dataset_completion_date", "label": "Period end", "format": "date" },
     { "field": "open_file_date", "label": "Open file date", "format": "date" }

@@ -1,0 +1,216 @@
+//! `pelickan`: one executable. With no command it opens the TUI; with a
+//! command it runs it and exits. Reference: `docs/cli.md`.
+
+mod cli;
+mod fmt;
+mod ops;
+mod style;
+mod tui;
+
+use std::path::PathBuf;
+use std::process::ExitCode;
+
+use clap::{Args, Parser, Subcommand};
+
+#[derive(Parser, Debug)]
+#[command(
+    name = "pelickan",
+    version,
+    about = "Browse, search and download from CKAN open-data portals.",
+    long_about = "Browse, search and download from CKAN open-data portals.\n\nRun with no command to open the terminal app.",
+    after_help = "Docs: https://github.com/drksci/pelickan/blob/main/docs/cli.md"
+)]
+pub struct Cli {
+    #[command(flatten)]
+    pub global: Global,
+    #[command(subcommand)]
+    pub command: Option<Command>,
+}
+
+#[derive(Args, Debug, Clone)]
+pub struct Global {
+    /// Site to act on: an id, a short name (gsq) or a portal URL.
+    #[arg(long, global = true, value_name = "ID|URL")]
+    pub site: Option<String>,
+    /// Machine-readable output: one JSON document per command (NDJSON for get).
+    #[arg(long, global = true)]
+    pub json: bool,
+    /// Errors only.
+    #[arg(short, long, global = true)]
+    pub quiet: bool,
+    /// More detail.
+    #[arg(short, long, global = true, action = clap::ArgAction::Count)]
+    pub verbose: u8,
+    /// Database and cache folder. Default: the OS app-data folder.
+    #[arg(long, global = true, value_name = "PATH", env = "PELICKAN_DATA_DIR")]
+    pub data_dir: Option<PathBuf>,
+    /// Download root.
+    #[arg(long, global = true, value_name = "PATH", env = "PELICKAN_DOWNLOAD_DIR")]
+    pub download_dir: Option<PathBuf>,
+    /// No colour (NO_COLOR is honoured too).
+    #[arg(long, global = true)]
+    pub no_color: bool,
+    /// Accept preflight prompts. Never accepts a new host.
+    #[arg(short, long, global = true)]
+    pub yes: bool,
+}
+
+#[derive(Subcommand, Debug)]
+pub enum Command {
+    /// List, add, remove or choose sites.
+    Sites {
+        #[command(subcommand)]
+        action: Option<SitesAction>,
+    },
+    /// Collections for the site, with counts.
+    List {
+        /// Sort by count or name.
+        #[arg(long, default_value = "count", value_parser = ["count", "name"])]
+        sort: String,
+        #[arg(long)]
+        limit: Option<usize>,
+    },
+    /// Search the whole site on the server.
+    Search {
+        /// Search words (Solr syntax works too).
+        query: Vec<String>,
+        #[command(flatten)]
+        opts: ListOpts,
+    },
+    /// Datasets in a collection.
+    Packages {
+        /// Collection slug or name, as shown by `pelickan list`.
+        collection: String,
+        /// Optional search words within the collection.
+        #[arg(long, short = 's')]
+        search: Option<String>,
+        #[command(flatten)]
+        opts: ListOpts,
+    },
+    /// A dataset's details and files.
+    Show {
+        /// Dataset name or id.
+        dataset: String,
+        /// `all` to show every field.
+        #[arg(long)]
+        fields: Option<String>,
+    },
+    /// Download a file, a dataset or a collection.
+    Get {
+        /// `<dataset>` or `<dataset>/<file>` (file name, id or number from `show`).
+        target: Option<String>,
+        /// Get every dataset in this collection instead.
+        #[arg(long, value_name = "SLUG")]
+        collection: Option<String>,
+        /// Only these formats, e.g. pdf,las.
+        #[arg(long, value_delimiter = ',')]
+        formats: Vec<String>,
+        /// Print the plan and stop.
+        #[arg(long)]
+        dry_run: bool,
+        /// Files at a time (capped by the site's limit).
+        #[arg(long, default_value_t = 2)]
+        parallel: usize,
+        /// With --collection: at most this many datasets.
+        #[arg(long)]
+        limit: Option<u64>,
+    },
+    /// Hold, show or forget a portal session you cleared in your browser.
+    Session {
+        #[command(subcommand)]
+        action: SessionAction,
+    },
+    /// Sites, sessions and folders.
+    Status,
+    /// Write and check site templates.
+    Template {
+        #[command(subcommand)]
+        action: TemplateAction,
+    },
+}
+
+#[derive(Args, Debug, Clone, Default)]
+pub struct ListOpts {
+    /// Filter as field=value (repeatable), e.g. res_format=PDF.
+    #[arg(long = "filter", value_name = "FIELD=VALUE")]
+    pub filters: Vec<String>,
+    /// Only datasets modified since this date (YYYY-MM-DD).
+    #[arg(long)]
+    pub since: Option<String>,
+    /// Solr sort, e.g. "title_string asc".
+    #[arg(long)]
+    pub sort: Option<String>,
+    /// Bounding box minx,miny,maxx,maxy (portals with spatial search).
+    #[arg(long)]
+    pub bbox: Option<String>,
+    /// Rows per page.
+    #[arg(long, default_value_t = 20)]
+    pub limit: u32,
+    /// Page number, from 1.
+    #[arg(long, default_value_t = 1)]
+    pub page: u64,
+}
+
+#[derive(Subcommand, Debug)]
+pub enum SitesAction {
+    /// List installed sites.
+    List,
+    /// Add a portal by URL (probes it), a template id, or a file.
+    Add {
+        /// Portal URL or template id.
+        source: Option<String>,
+        /// A .pelickan.json file.
+        #[arg(long)]
+        file: Option<PathBuf>,
+    },
+    /// Remove a site. Downloaded files are kept.
+    Remove { id: String },
+    /// Make a site the default.
+    Use { id: String },
+}
+
+#[derive(Subcommand, Debug)]
+pub enum SessionAction {
+    /// Whether a session is held for a site.
+    Status { site: Option<String> },
+    /// Read a Cookie header from stdin, copied from your own browser after clearing the portal's check.
+    Set { site: Option<String> },
+    /// Forget the session.
+    Clear { site: Option<String> },
+}
+
+#[derive(Subcommand, Debug)]
+pub enum TemplateAction {
+    /// Validate a template file.
+    Lint { file: PathBuf },
+    /// Probe a portal and write a starting template.
+    Init {
+        url: String,
+        /// Write here instead of stdout.
+        #[arg(long, short)]
+        output: Option<PathBuf>,
+    },
+}
+
+fn main() -> ExitCode {
+    let cli = Cli::parse();
+    style::init_color(cli.global.no_color);
+    let rt = tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+        .expect("tokio runtime");
+    let result = rt.block_on(async {
+        match cli.command {
+            None => tui::run(cli.global).await,
+            Some(cmd) => cli::run(cli.global, cmd).await,
+        }
+    });
+    match result {
+        Ok(code) => ExitCode::from(code),
+        Err(e) => {
+            let code = cli::exit_code(&e);
+            eprintln!("{} {e:#}", style::bad("error:"));
+            ExitCode::from(code)
+        }
+    }
+}

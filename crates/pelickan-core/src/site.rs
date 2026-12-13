@@ -223,6 +223,49 @@ impl Site {
             .filter(|u| matches!(u.scheme(), "https" | "http"))
     }
 
+    /// The slug of the collection a dataset belongs to, for file layout
+    /// when it was reached without a collection (search, `get <dataset>`).
+    pub fn collection_slug_for(&self, d: &Dataset) -> String {
+        let c = self.template.collections_or_default();
+        let value = match c.source.unwrap_or(CollectionSource::Organizations) {
+            CollectionSource::Facet => c.field.as_deref().and_then(|f| d.field(f)).and_then(|v| match v {
+                Value::String(s) => Some(s.clone()),
+                Value::Array(a) => a.first().and_then(Value::as_str).map(str::to_string),
+                _ => None,
+            }),
+            CollectionSource::Organizations => {
+                d.0.get("organization")
+                    .and_then(|o| o.get("name"))
+                    .and_then(Value::as_str)
+                    .map(str::to_string)
+            }
+            CollectionSource::Groups => {
+                d.0.get("groups")
+                    .and_then(Value::as_array)
+                    .and_then(|a| a.first())
+                    .and_then(|g| g.get("name"))
+                    .and_then(Value::as_str)
+                    .map(str::to_string)
+            }
+            CollectionSource::Tags | CollectionSource::All => None,
+        };
+        let Some(value) = value else { return "all".into() };
+        if c.source == Some(CollectionSource::Facet) {
+            let ctx = Context::new()
+                .set("value", value.clone())
+                .set("site.url", self.template.site_url());
+            if let Some(slug) = c
+                .slug
+                .as_deref()
+                .and_then(|p| Pattern::parse(p).ok()?.render(&ctx).ok())
+                .filter(|s| !s.is_empty())
+            {
+                return slug;
+            }
+        }
+        crate::pattern::slug(&value)
+    }
+
     /// Friendly rows for the dataset page: template fields in order, then
     /// (with `all`) every other scalar field.
     pub fn fields(&self, d: &Dataset, all: bool) -> Vec<(String, String)> {
@@ -345,9 +388,11 @@ pub fn format_value(v: &Value, format: Option<&str>) -> String {
             .filter(|s| !s.is_empty())
             .collect::<Vec<_>>()
             .join(", "),
-        Value::String(s) if format == Some("list") && s.starts_with('[') => serde_json::from_str::<Value>(s)
+        // A list stored as a JSON string (common with ckanext-scheming).
+        Value::String(s) if s.starts_with('[') && s.ends_with(']') => serde_json::from_str::<Value>(s)
             .ok()
-            .map(|v| format_value(&v, None))
+            .filter(Value::is_array)
+            .map(|v| format_value(&v, format.filter(|f| *f != "list")))
             .unwrap_or_else(|| s.clone()),
         Value::Null => String::new(),
         v => one(v),
