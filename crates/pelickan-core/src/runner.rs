@@ -42,7 +42,9 @@ pub fn keep_types(jobs: Vec<FileJob>, exts: &[String]) -> Vec<FileJob> {
     if exts.is_empty() {
         return jobs;
     }
-    jobs.into_iter().filter(|j| exts.contains(&ext_of(&j.label))).collect()
+    jobs.into_iter()
+        .filter(|j| exts.contains(&ext_of(&j.label)))
+        .collect()
 }
 
 /// Move a plan made under `old` so its files land under `new`.
@@ -58,7 +60,8 @@ pub fn rebase(jobs: &mut [FileJob], old: &Path, new: &Path) {
 pub fn enqueue(data: &Path, site_id: &str, jobs: &[FileJob]) -> Result<usize, String> {
     let q = Queue::open(data).map_err(|e| e.to_string())?;
     for j in jobs {
-        q.enqueue(&ops::new_queue_job(site_id, j)).map_err(|e| e.to_string())?;
+        q.enqueue(&ops::new_queue_job(site_id, j))
+            .map_err(|e| e.to_string())?;
     }
     Ok(jobs.len())
 }
@@ -70,7 +73,8 @@ pub fn requeue_failed(data: &Path, site_id: Option<&str>) -> Result<usize, Strin
         .list(site_id, &[JobState::Failed, JobState::NeedsPerson])
         .map_err(|e| e.to_string())?;
     for j in &jobs {
-        q.set_state(j.id, JobState::Queued, None).map_err(|e| e.to_string())?;
+        q.set_state(j.id, JobState::Queued, None)
+            .map_err(|e| e.to_string())?;
     }
     Ok(jobs.len())
 }
@@ -130,7 +134,10 @@ pub async fn run_queue(
             let outcome = ops::run_job(&client, &policy, session.as_ref(), &job, &mut cb).await;
             live.lock().expect("live lock").remove(&id);
             let (state, err) = ops::state_of(&outcome);
-            let _ = queue.lock().expect("queue lock").set_state(id, state, err.as_deref());
+            let _ = queue
+                .lock()
+                .expect("queue lock")
+                .set_state(id, state, err.as_deref());
             state != JobState::Done
         }));
     }
@@ -167,8 +174,16 @@ mod tests {
 
     #[test]
     fn groups_and_filters_by_extension() {
-        let jobs = vec![job("a.PDF", "/r/a.PDF"), job("b.pdf", "/r/b.pdf"), job("c.zip", "/r/c.zip"), job("README", "/r/README")];
-        assert_eq!(types_of(&jobs), vec![("pdf".into(), 2), ("other".into(), 1), ("zip".into(), 1)]);
+        let jobs = vec![
+            job("a.PDF", "/r/a.PDF"),
+            job("b.pdf", "/r/b.pdf"),
+            job("c.zip", "/r/c.zip"),
+            job("README", "/r/README"),
+        ];
+        assert_eq!(
+            types_of(&jobs),
+            vec![("pdf".into(), 2), ("other".into(), 1), ("zip".into(), 1)]
+        );
         let kept = keep_types(jobs, &["pdf".into()]);
         assert_eq!(kept.len(), 2);
     }
