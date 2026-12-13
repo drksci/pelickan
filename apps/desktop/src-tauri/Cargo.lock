@@ -2352,7 +2352,7 @@ dependencies = [
 
 [[package]]
 name = "pelickan-app"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "pelickan-core",
  "serde",
@@ -2366,7 +2366,7 @@ dependencies = [
 
 [[package]]
 name = "pelickan-core"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "directories",
  "futures-util",
