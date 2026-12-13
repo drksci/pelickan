@@ -28,6 +28,11 @@
 </p>
 
 <p align="center">
+  <a href="https://drksci.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://drksci.com/badge/by-drksci-dark.svg"><img src="https://drksci.com/badge/by-drksci.svg" alt="by drksci" height="20"></picture></a>
+  &nbsp;<a href="https://drksci.com/pelickan"><b>Read the write-up on drksci.com</b></a>
+</p>
+
+<p align="center">
   <img src="docs/images/pelickan-tour.gif" alt="The Pelickan terminal app browsing the Geological Survey of Queensland portal: report types, the Queensland Government Mining Journal series, a dataset and a site-wide search" width="900">
 </p>
 
