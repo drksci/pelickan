@@ -104,6 +104,22 @@ pub fn truncate(s: &str, max: usize) -> String {
     out
 }
 
+/// Shorten to `max` characters keeping both ends (`Annual Rep…for 1905.pdf`),
+/// so names that differ only near the end stay distinguishable.
+pub fn truncate_middle(s: &str, max: usize) -> String {
+    let s = s.trim();
+    let n = s.chars().count();
+    if n <= max {
+        return s.to_string();
+    }
+    let keep = max.saturating_sub(1);
+    let tail = keep / 2;
+    let head = keep - tail;
+    let a: String = s.chars().take(head).collect();
+    let b: String = s.chars().skip(n - tail).collect();
+    format!("{a}…{b}")
+}
+
 /// Collapse whitespace and drop Markdown-ish noise for one-line display.
 pub fn one_line(s: &str) -> String {
     s.split_whitespace().collect::<Vec<_>>().join(" ")
@@ -121,6 +137,11 @@ mod tests {
         assert_eq!(count(107_676), "107,676");
         assert_eq!(count(12), "12");
         assert_eq!(truncate("abcdef", 4), "abc…");
+        assert_eq!(truncate_middle("abcdefgh", 5), "ab…gh");
+        assert_eq!(truncate_middle("abc", 5), "abc");
+        let a = truncate_middle("Annual Report of the Department of Mines for 1905.pdf", 24);
+        let b = truncate_middle("Annual Report of the Department of Mines for 1906.pdf", 24);
+        assert_ne!(a, b);
         assert_eq!(parse_iso("1970-01-02T00:00:01.123"), Some(86_401));
         assert_eq!(parse_iso("2000-03-01"), Some(951_868_800));
         assert_eq!(size(Some(Size::Estimate(3_670_016))), "~3.5 MiB");
