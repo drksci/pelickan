@@ -829,6 +829,7 @@ fn draw_help(f: &mut Frame, app: &App, area: Rect) {
         ("t", "downloads"),
         ("r", "refresh · retry failed (downloads)"),
         ("o", "show the dataset's page on the portal"),
+        ("f", "feedback: opens a prefilled GitHub issue"),
         ("?", "this help"),
         ("q  ctrl-c", "quit"),
     ];

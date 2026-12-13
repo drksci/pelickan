@@ -1,0 +1,26 @@
+name: Bug report
+description: Something broke or behaved unexpectedly
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please do not include passwords, tokens, personal file paths or private data. Issues are public.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. pelickan search ...\n2. ..."
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Filled in for you when you use the in-app feedback link. Otherwise add the Pelickan version, OS and portal.
+      placeholder: "Pelickan 0.1.0 (tui), linux x86_64, portal: gsq"

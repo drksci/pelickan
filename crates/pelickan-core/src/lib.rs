@@ -4,6 +4,7 @@
 //! Tauri app call into this library. Design: `docs/architecture.md`.
 
 pub mod ckan;
+pub mod feedback;
 pub mod fetch;
 pub mod paths;
 pub mod pattern;

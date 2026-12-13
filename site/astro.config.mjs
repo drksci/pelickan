@@ -20,6 +20,7 @@ export default defineConfig({
 				'@fontsource-variable/jetbrains-mono',
 				'./src/styles/pelickan.css',
 			],
+			components: { Footer: './src/components/Footer.astro' },
 			lastUpdated: false,
 			pagination: true,
 			sidebar: [

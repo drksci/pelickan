@@ -1,0 +1,26 @@
+name: Add my CKAN portal
+description: Ask for a data portal to be supported
+title: "[Portal] "
+labels: [portal]
+body:
+  - type: markdown
+    attributes:
+      value: Please do not include passwords, tokens, personal file paths or private data. Issues are public.
+  - type: input
+    id: url
+    attributes:
+      label: Portal address
+      placeholder: https://data.example.gov/
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything unusual about it?
+      description: Login needed, downloads blocked for scripts, custom API path, and so on.
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Filled in for you when you use the in-app feedback link. Otherwise add the Pelickan version, OS and portal.
+      placeholder: "Pelickan 0.1.0 (tui), linux x86_64, portal: gsq"

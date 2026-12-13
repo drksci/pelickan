@@ -127,6 +127,7 @@ pub async fn run(g: Global, cmd: Command) -> Result<u8> {
         }
         Command::Session { action } => session(&ctx, action),
         Command::Status => status(&ctx),
+        Command::Feedback { kind, print } => feedback(&ctx, &kind, print),
         Command::Template { action } => template_cmd(&ctx, action).await,
     }
 }
@@ -1197,4 +1198,20 @@ async fn template_cmd(ctx: &Ctx, action: TemplateAction) -> Result<u8> {
             Ok(0)
         }
     }
+}
+
+// ── feedback ─────────────────────────────────────────────────────────────
+
+fn feedback(ctx: &Ctx, kind: &str, print: bool) -> Result<u8> {
+    use pelickan_core::feedback::{open_in_browser, url, Kind};
+    let k = Kind::parse(kind).ok_or_else(|| anyhow::anyhow!("kind must be bug, idea, portal or feedback"))?;
+    let u = url(k, "cli", ctx.g.site.as_deref());
+    if print || open_in_browser(&u).is_err() {
+        println!("{u}");
+    } else {
+        ctx.note(
+            "Opened a prefilled GitHub issue in your browser. Nothing is sent until you submit it there.",
+        );
+    }
+    Ok(0)
 }

@@ -154,3 +154,7 @@ As built: a Bubble Tea style look in Ratatui (rounded panels, a soft palette led
 ## Shared state
 
 The terminal executable and the desktop app on one machine share the database and download folder. Only one process runs the download queue at a time: the other shows its progress and adds to it. Portal sessions are shared the same way, so a check cleared in the app covers the terminal too. Phones have no terminal form.
+
+## feedback
+
+`pelickan feedback [bug|idea|portal|feedback]` opens a prefilled GitHub issue form in your browser (`--print` prints the link instead). It includes only the Pelickan version, OS, architecture and the portal id; nothing is sent until you submit the issue on GitHub. In the TUI press `f`; the desktop app and website footer have the same links.
