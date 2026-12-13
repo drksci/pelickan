@@ -915,6 +915,13 @@ impl App {
             }
             Msg::Planned(..) => {}
             Msg::Finished(i, o) => {
+                let page = match (&o, self.downloads.get(i)) {
+                    (Outcome::Unavailable { .. }, Some(d)) => self
+                        .site_by_id(&d.site_id)
+                        .map(|s| ops::portal_page(&s, &d.job.dataset_name))
+                        .unwrap_or_default(),
+                    _ => String::new(),
+                };
                 let Some(d) = self.downloads.get_mut(i) else {
                     return;
                 };
@@ -934,21 +941,19 @@ impl App {
                     Outcome::AlreadyThere => DlStatus::Exists,
                     Outcome::NeedsPerson { .. } => DlStatus::NeedsPerson,
                     Outcome::NewHost { rule } => DlStatus::NewHost(rule),
-                    Outcome::Unavailable { status } => {
-                        DlStatus::Failed(format!("not available through the API (HTTP {status})"))
-                    }
+                    Outcome::Unavailable { status } => DlStatus::Failed(ops::unavailable_text(status, &page)),
                     Outcome::NoLink => DlStatus::Failed("no link".into()),
                     Outcome::Failed(e) => DlStatus::Failed(e),
                 };
                 d.abort = None;
                 let (label, status, site_id) = (d.job.label.clone(), d.status.clone(), d.site_id.clone());
                 match status {
-                    DlStatus::Done { .. } => self.toast(format!("✓ {}", crate::fmt::truncate(&label, 40)), ToastKind::Good),
+                    DlStatus::Done { .. } => self.toast(format!("✓ {}", crate::fmt::truncate_middle(&label, 40)), ToastKind::Good),
                     DlStatus::NeedsPerson => self.toast(
                         format!("The portal wants a person to confirm. Clear it in your browser, then: pelickan session set {site_id}"),
                         ToastKind::Warn,
                     ),
-                    DlStatus::Failed(e) => self.toast(format!("✗ {}: {e}", crate::fmt::truncate(&label, 30)), ToastKind::Bad),
+                    DlStatus::Failed(e) => self.toast(format!("✗ {}: {e}", crate::fmt::truncate_middle(&label, 30)), ToastKind::Bad),
                     _ => {}
                 }
             }
