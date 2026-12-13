@@ -115,6 +115,11 @@ pub enum Command {
         #[arg(long)]
         limit: Option<u64>,
     },
+    /// The stored download queue: what is waiting, resuming it, clearing it.
+    Queue {
+        #[command(subcommand)]
+        action: Option<QueueAction>,
+    },
     /// Hold, show or forget a portal session you cleared in your browser.
     Session {
         #[command(subcommand)]
@@ -170,6 +175,27 @@ pub enum SitesAction {
 }
 
 #[derive(Subcommand, Debug)]
+pub enum QueueAction {
+    /// Show what is queued, failed or waiting for you (the default).
+    List {
+        /// Show every file, not the first 40.
+        #[arg(long)]
+        all: bool,
+    },
+    /// Get everything still waiting, picking up where a stopped run left off.
+    Run {
+        /// Files at a time (capped by each site's limit).
+        #[arg(long, default_value_t = 2)]
+        parallel: usize,
+    },
+    /// Forget finished files; with --all, forget everything.
+    Clear {
+        #[arg(long)]
+        all: bool,
+    },
+}
+
+#[derive(Subcommand, Debug)]
 pub enum SessionAction {
     /// Whether a session is held for a site.
     Status { site: Option<String> },
@@ -193,6 +219,14 @@ pub enum TemplateAction {
 }
 
 fn main() -> ExitCode {
+    // `pelickan queue | head` should end quietly, not with a panic message.
+    let default_hook = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        if info.to_string().contains("Broken pipe") {
+            std::process::exit(0);
+        }
+        default_hook(info);
+    }));
     let cli = Cli::parse();
     style::init_color(cli.global.no_color);
     let rt = tokio::runtime::Builder::new_multi_thread()

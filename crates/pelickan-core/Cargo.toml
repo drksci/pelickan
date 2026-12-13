@@ -18,6 +18,7 @@ thiserror.workspace = true
 jsonschema.workspace = true
 percent-encoding.workspace = true
 directories.workspace = true
+rusqlite = { version = "0.40.2", features = ["bundled"] }
 
 [dev-dependencies]
 wiremock.workspace = true

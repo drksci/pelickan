@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 
 use pelickan_core::fetch::{self, FetchClient, FetchError, PortalSession, Progress, Resolution, SitePolicy};
 use pelickan_core::paths;
+use pelickan_core::queue::{Job, JobState, NewJob};
 use pelickan_core::store::Sessions;
 use pelickan_core::template::SessionMode;
 use pelickan_core::{Dataset, Resource, Site, Size};
@@ -23,6 +24,54 @@ pub struct FileJob {
     pub link: Option<Url>,
     pub dest: PathBuf,
     pub size: Option<Size>,
+}
+
+impl FileJob {
+    /// The queue row for this job.
+    pub fn to_queue(&self, site_id: &str) -> NewJob {
+        NewJob {
+            site_id: site_id.to_string(),
+            dataset: self.dataset_name.clone(),
+            label: self.label.clone(),
+            link: self.link.as_ref().map(|u| u.to_string()),
+            dest: self.dest.clone(),
+            size: self.size.map(|s| s.bytes()),
+            size_estimated: matches!(self.size, Some(Size::Estimate(_))),
+        }
+    }
+
+    /// A job read back from the queue.
+    pub fn from_queue(j: &Job) -> FileJob {
+        FileJob {
+            dataset_name: j.dataset.clone(),
+            label: j.label.clone(),
+            link: j.link.as_deref().and_then(|l| Url::parse(l).ok()),
+            dest: j.dest.clone(),
+            size: j.size.map(|b| {
+                if j.size_estimated {
+                    Size::Estimate(b)
+                } else {
+                    Size::Exact(b)
+                }
+            }),
+        }
+    }
+}
+
+pub fn new_queue_job(site_id: &str, j: &FileJob) -> NewJob {
+    j.to_queue(site_id)
+}
+
+/// The queue state, and an error message, for an outcome.
+pub fn state_of(o: &Outcome) -> (JobState, Option<String>) {
+    match o {
+        Outcome::Done { .. } | Outcome::AlreadyThere => (JobState::Done, None),
+        Outcome::NeedsPerson { .. } => (JobState::NeedsPerson, None),
+        Outcome::NewHost { rule } => (JobState::BlockedHost, Some(rule.clone())),
+        Outcome::Unavailable { status } => (JobState::Failed, Some(format!("HTTP {status}"))),
+        Outcome::NoLink => (JobState::Failed, Some("no link".into())),
+        Outcome::Failed(e) => (JobState::Failed, Some(e.clone())),
+    }
 }
 
 /// Plan the files of a dataset. `formats` (upper case) limits by format.
@@ -132,5 +181,38 @@ pub async fn run_job(
             Outcome::Unavailable { status }
         }
         Err(e) => Outcome::Failed(e.to_string()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_job_survives_the_queue_round_trip() {
+        let j = FileJob {
+            dataset_name: "cr1".into(),
+            label: "a.pdf".into(),
+            link: Url::parse("https://example.org/a.pdf").ok(),
+            dest: PathBuf::from("/tmp/a.pdf"),
+            size: Some(Size::Estimate(1024)),
+        };
+        let q = pelickan_core::queue::Queue::open_in_memory().unwrap();
+        let id = q.enqueue(&j.to_queue("site")).unwrap();
+        let back = FileJob::from_queue(&q.list(None, &[]).unwrap()[0]);
+        assert_eq!(back.link, j.link);
+        assert_eq!(back.dest, j.dest);
+        assert_eq!(back.size, j.size);
+        assert!(id > 0);
+    }
+
+    #[test]
+    fn outcomes_map_to_states() {
+        assert_eq!(state_of(&Outcome::AlreadyThere).0, JobState::Done);
+        assert_eq!(state_of(&Outcome::NoLink).0, JobState::Failed);
+        let (s, e) = state_of(&Outcome::NewHost {
+            rule: "h.example".into(),
+        });
+        assert_eq!((s, e.as_deref()), (JobState::BlockedHost, Some("h.example")));
     }
 }
