@@ -193,7 +193,7 @@ impl Queue {
     pub fn set_state(&self, id: i64, state: JobState, error: Option<&str>) -> Result<()> {
         self.conn.execute(
             "UPDATE jobs SET state=?2, error=?3, updated=?4 WHERE id=?1",
-            params![id, state.as_str(), error, now()],
+            params![id, state.as_str(), error.map(crate::fetch::redact_urls), now()],
         )?;
         Ok(())
     }

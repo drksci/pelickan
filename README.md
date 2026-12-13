@@ -66,6 +66,8 @@ powershell -ExecutionPolicy Bypass -c "irm https://github.com/drksci/pelickan/re
 
 Then run `pelickan`. All builds are on the [releases page](https://github.com/drksci/pelickan/releases/latest).
 
+> **Checksums on macOS.** The installer script (made by cargo-dist) checks the download against a checksum it carries, but only with the `sha256sum` command, which macOS does not have. On a Mac it says "skipping sha256 checksum verification" and carries on. To check by hand, download the archive and its `.sha256` file from the releases page and run `shasum -a 256 -c pelickan-aarch64-apple-darwin.tar.xz.sha256`.
+
 > Prefer to build it yourself? `cargo install --git https://github.com/drksci/pelickan pelickan` (Rust 1.88+).
 
 ## What it does

@@ -99,3 +99,11 @@ Marked **not verified** in the docs; listed here so none is forgotten:
 ## Working in a cloud session
 
 A cloud session started on this repository gets a fresh clone. Commit and push to a branch before the session ends; the container is not kept. The GitHub GraphQL API is not available from those sessions, so use `git` and `gh api` (REST) rather than `gh repo clone` or `gh pr create`.
+
+## Series-test rough edges (13 December 2026, PR 28 and follow-up)
+
+Found by fetching the 138 GSQ annual reports from a home connection.
+
+- Fixed: signed S3 URLs no longer appear in output, `queue.db` errors or `queue` rows (`fetch::redact_urls`). Progress and queue rows use a middle ellipsis so `…for 1905.pdf` and `…for 1906.pdf` differ. Transient failures (connection, timeout, short body, 408/425/429/5xx) retry 4 times with 2s/4s/8s waits via `fetch::get_with_retry`. A 403 on a file now says it was refused and gives the dataset page to open in a browser.
+- Installer checksums on macOS: cargo-dist 0.34's shell installer only knows `sha256sum` (see `verify_checksum` in the generated `pelickan-installer.sh`), and macOS ships `shasum` instead. There is no `dist-workspace.toml` option for this, and patching the generated installer or `release.yml` would be overwritten on the next `dist init`. Documented the manual `shasum -a 256 -c` check in the README. Revisit if a later cargo-dist adds a `shasum` fallback.
+- Not done: retry count and backoff are not user settings yet (`RetryPolicy::default()`).
