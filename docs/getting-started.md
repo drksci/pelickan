@@ -20,7 +20,7 @@ powershell -ExecutionPolicy Bypass -c "irm https://github.com/drksci/pelickan/re
 
 Or download the archive for your system from the [releases page](https://github.com/drksci/pelickan/releases), unpack it and run the `pelickan` file inside. It is one self-contained file: no Python, no browser engine, no database server.
 
-**The first release has not been cut yet**, so these links start working when it is. Until then, build from source with [Rust](https://rustup.rs) 1.88 or newer:
+To build from source instead, use [Rust](https://rustup.rs) 1.88 or newer:
 
 ```sh
 cargo install --git https://github.com/drksci/pelickan pelickan

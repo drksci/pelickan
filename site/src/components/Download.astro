@@ -99,8 +99,10 @@ const releases = `https://github.com/${repo}/releases`;
 					if (f) a.href = f.browser_download_url;
 				});
 			})
-			.catch(() => {
-				// No release yet: be honest, and make the working path the obvious one.
+			.catch((status) => {
+				// Only a 404 means "no release yet". Any other failure (offline, rate limit, blocked) keeps the
+				// working defaults: the button opens the releases page and the installer one-liners stay.
+				if (status !== 404) return;
 				sub.textContent = 'First release coming soon · build it from source today';
 				btn.href = `https://github.com/${repo}#install`;
 				show('source');

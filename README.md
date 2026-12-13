@@ -45,7 +45,7 @@ powershell -ExecutionPolicy Bypass -c "irm https://github.com/drksci/pelickan/re
 
 Then run `pelickan`. Prefer a plain download? Every build is on the [releases page](https://github.com/drksci/pelickan/releases/latest): one self-contained file per system, nothing else to install.
 
-> The first release has not been cut yet, so those links go live with it. Until then: `cargo install --git https://github.com/drksci/pelickan pelickan` (Rust 1.88+).
+> Prefer to build it yourself? `cargo install --git https://github.com/drksci/pelickan pelickan` (Rust 1.88+).
 
 ## What it does
 
