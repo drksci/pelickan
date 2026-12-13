@@ -15,6 +15,7 @@ use std::time::{Duration, Instant};
 
 use anyhow::Result;
 use pelickan_core::ckan::SearchResult;
+use pelickan_core::crash;
 use pelickan_core::fetch::{self, FetchClient, Progress, SitePolicy};
 use pelickan_core::queue::{JobState, Queue};
 use pelickan_core::store::{Dirs, Sessions, Store};
@@ -175,6 +176,8 @@ pub struct App {
     pub downloads: Vec<Download>,
     /// The stored download queue (`queue.db`); None if it cannot be opened.
     pub queue: Option<Queue>,
+    /// Started with defaults after repeated crashes, or with `--safe`.
+    pub safe: bool,
     req_plan: u64,
     plan_task: Option<tokio::task::JoinHandle<()>>,
     pub dl_sel: usize,
@@ -197,6 +200,11 @@ pub struct App {
 impl App {
     fn new(g: &Global, tx: mpsc::UnboundedSender<Msg>) -> Result<App> {
         let mut app = Self::blank(g, tx)?;
+        app.safe = g.safe;
+        if g.safe {
+            // Safe mode: the site picker, and the stored queue left untouched.
+            return Ok(app);
+        }
         // Open the chosen or default site straight away; Esc goes to the picker.
         let start = app.store.pick(g.site.as_deref()).ok().map(|s| s.id().to_string());
         if let Some(id) = start {
@@ -294,6 +302,7 @@ impl App {
             overlay: None,
             downloads: Vec::new(),
             queue: None,
+            safe: false,
             req_plan: 0,
             plan_task: None,
             dl_sel: 0,
@@ -446,6 +455,7 @@ impl App {
     // ── downloads ────────────────────────────────────────────────────────
 
     fn queue(&mut self, jobs: Vec<FileJob>) {
+        crash::note(&format!("queue {} files", jobs.len()));
         let Some(site) = self.site.clone() else { return };
         if jobs.is_empty() {
             self.toast("Nothing to get here", ToastKind::Info);
@@ -1338,18 +1348,46 @@ impl App {
     }
 }
 
-/// Restores the terminal however the TUI ends.
-struct Restore;
-impl Drop for Restore {
-    fn drop(&mut self) {
+static ACTIVE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Puts the terminal back if the TUI is running. Called from the panic hook.
+pub fn restore_terminal() {
+    if ACTIVE.swap(false, std::sync::atomic::Ordering::SeqCst) {
         ratatui::restore();
     }
 }
 
-pub async fn run(g: Global) -> Result<u8> {
+/// Restores the terminal however the TUI ends.
+struct Restore;
+impl Drop for Restore {
+    fn drop(&mut self) {
+        restore_terminal();
+    }
+}
+
+pub async fn run(mut g: Global) -> Result<u8> {
+    let data = Dirs::resolve(g.data_dir.clone(), None).data;
+    // Two crashes in a row: start safe, and say why. Decided before the offer
+    // below, which answers (and so hides) the reports.
+    let auto_safe = !g.safe && crash::should_start_safe(&data, "tui");
+    crate::crash_ui::offer(&data, false);
+    if auto_safe {
+        g.safe = true;
+        eprintln!(
+            "Pelickan crashed on the last {} starts, so it is starting in safe mode.",
+            crash::SAFE_AFTER
+        );
+    }
     let (tx, mut rx) = mpsc::unbounded_channel::<Msg>();
     let mut app = App::new(&g, tx.clone())?;
+    if g.safe {
+        app.toast(
+            "Safe mode: the stored queue was not resumed and no site was opened. Quit and start again to leave it.",
+            ToastKind::Warn,
+        );
+    }
     let mut terminal = ratatui::try_init()?;
+    ACTIVE.store(true, std::sync::atomic::Ordering::SeqCst);
     let _restore = Restore;
 
     // Keyboard and resize events on their own thread.
@@ -1395,6 +1433,7 @@ pub async fn run(g: Global) -> Result<u8> {
             break;
         }
     }
+    crash::clean_exit(&data, "tui");
     Ok(0)
 }
 
@@ -1438,6 +1477,7 @@ mod tests {
             data_dir: Some(dir.path().join("data")),
             download_dir: Some(dir.path().join("dl")),
             no_color: true,
+            safe: false,
             yes: false,
         };
         let (tx, _rx) = mpsc::unbounded_channel();
@@ -1523,6 +1563,7 @@ mod tests {
             data_dir: Some(dir.join("data")),
             download_dir: Some(dir.join("dl")),
             no_color: true,
+            safe: false,
             yes: false,
         }
     }
@@ -1564,6 +1605,36 @@ mod tests {
         app.overlay = Some(Overlay::Downloads);
         let s = render(&mut app, 100, 30);
         assert!(s.contains("a.pdf") && s.contains("b.pdf"), "{s}");
+    }
+
+    /// Safe mode starts on the site picker and leaves the stored queue alone.
+    #[tokio::test]
+    async fn safe_mode_skips_the_site_and_the_stored_queue() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut g = globals(dir.path());
+        let (tx, _rx) = mpsc::unbounded_channel();
+        let app = App::blank(&g, tx.clone()).unwrap();
+        let site = "au.qld.gsq-reports";
+        app.queue
+            .as_ref()
+            .unwrap()
+            .enqueue(&job(dir.path(), "a.pdf").to_queue(site))
+            .unwrap();
+        drop(app);
+
+        g.safe = true;
+        let mut app = App::new(&g, tx).unwrap();
+        assert!(app.safe && app.site.is_none() && app.downloads.is_empty());
+        assert_eq!(app.screen(), Screen::Sites);
+        assert!(render(&mut app, 100, 30).contains("safe mode"));
+        let waiting = app
+            .queue
+            .as_ref()
+            .unwrap()
+            .list(None, &[JobState::Queued])
+            .map(|l| l.len())
+            .unwrap_or(0);
+        assert_eq!(waiting, 1, "the stored queue is untouched");
     }
 
     /// New gets are written to the queue before they run, and a repeat get

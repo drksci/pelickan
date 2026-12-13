@@ -135,6 +135,12 @@ pub async fn run(g: Global, cmd: Command) -> Result<u8> {
         Command::Session { action } => session(&ctx, action),
         Command::Status => status(&ctx),
         Command::Feedback { kind, print } => feedback(&ctx, &kind, print),
+        Command::Crash { print, test_panic } => {
+            if test_panic {
+                panic!("test panic on purpose, file \"secret.pdf\" at /home/someone/secret.pdf");
+            }
+            crate::crash_ui::command(&ctx.dirs.data, print)
+        }
         Command::Template { action } => template_cmd(&ctx, action).await,
     }
 }

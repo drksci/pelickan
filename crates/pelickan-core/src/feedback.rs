@@ -48,6 +48,17 @@ fn enc(s: &str) -> String {
     utf8_percent_encode(s, NON_ALPHANUMERIC).to_string()
 }
 
+/// Like `enc` but leaves `- . _ ~` alone, so long text stays short in a link.
+pub(crate) fn enc_compact(s: &str) -> String {
+    use percent_encoding::AsciiSet;
+    const KEEP: &AsciiSet = &NON_ALPHANUMERIC
+        .remove(b'-')
+        .remove(b'.')
+        .remove(b'_')
+        .remove(b'~');
+    utf8_percent_encode(s, KEEP).to_string()
+}
+
 /// The environment line the issue forms ask for. `surface` is "cli", "tui",
 /// "desktop" or "site"; `portal` is a portal id such as "gsq", if one is open.
 pub fn environment(surface: &str, portal: Option<&str>) -> String {

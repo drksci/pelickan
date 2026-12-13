@@ -86,6 +86,10 @@ fn key_hints<'a>(t: &Theme, hints: &[(&'a str, &'a str)]) -> Line<'a> {
 fn draw_header(f: &mut Frame, app: &App, area: Rect) {
     let t = &app.theme;
     let mut left = vec![Span::styled(" ◆ pelickan ", t.pill()), Span::raw(" ")];
+    if app.safe {
+        left.push(Span::styled(" safe mode ", t.pill2()));
+        left.push(Span::raw(" "));
+    }
     if let Some(site) = &app.site {
         if app.screen() != Screen::Sites {
             let short = site

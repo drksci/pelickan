@@ -29,6 +29,7 @@ Settings show a log of the hosts contacted in the last 30 days.
 - HTTPS only. No option to turn off certificate checks.
 - Each site's requests are limited to its `hosts`. A file on another host needs a one-time approval per host.
 - Redirects are followed only to an allowed host, and a token is dropped on any redirect.
+- Crash reports are saved locally with paths, web addresses, names and the account name removed, and are sent only if you choose to open the prefilled GitHub issue and submit it. See [crash reports](specs/crash-reports.md).
 - The app's own webview makes no network requests of its own; a content security policy blocks them. The one exception is the separate, visible portal window a person uses to clear a portal's check, which loads only that portal and closes when done.
 - Every redirect hop of a file link is checked against the site's `hosts` before it is followed. A link that leads elsewhere stops and asks.
 - Pelickan does not solve, automate or hide bot challenges, and does not send a browser user agent ([Decisions](decisions.md#portal-checks-are-cleared-by-a-person)).

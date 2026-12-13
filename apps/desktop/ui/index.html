@@ -30,12 +30,24 @@
   .hit h3 { margin:0 0 2px; font-size:14px; font-weight:600; }
   .meta { color:var(--muted-fg); font-size:12px; }
   .meta a { color:inherit; }
+  #crash { border:1px solid var(--accent); border-radius:var(--radius); padding:12px; margin-bottom:16px; }
+  #crash pre { max-height:160px; overflow:auto; background:var(--muted); padding:8px; border-radius:var(--radius); font-size:12px; white-space:pre-wrap; }
+  #crash button { margin-right:8px; }
   #status { color:var(--muted-fg); font-size:12px; margin-bottom:8px; }
 </style>
 </head>
 <body>
 <header><span class="dot"></span>Pelickan<small>test build</small></header>
 <main>
+  <div id="crash" hidden>
+    <strong>Pelickan closed unexpectedly. Send an anonymous report?</strong>
+    <p class="meta">This is everything that would be sent: no file paths, web addresses, keys or download names.
+      Yes opens a prefilled GitHub issue that you review and submit yourself.</p>
+    <pre id="crash-body"></pre>
+    <button data-crash="send">Open the issue</button>
+    <button data-crash="dismiss">Not now</button>
+    <button data-crash="never">Don't ask again</button>
+  </div>
   <form id="f">
     <select id="portal"></select>
     <input id="q" type="search" placeholder="Search datasets">
@@ -60,6 +72,16 @@
       o.value = p.id; o.textContent = p.name; $("portal").append(o);
     }
   })();
+  (async () => {
+    const c = await invoke("crash_pending").catch(() => null);
+    if (!c) return;
+    $("crash-body").textContent = c.environment + "\n" + c.body;
+    $("crash").hidden = false;
+  })();
+  document.querySelectorAll("[data-crash]").forEach(b => b.addEventListener("click", async () => {
+    try { await invoke("crash_resolve", { action: b.dataset.crash }); $("crash").hidden = true; }
+    catch (err) { $("status").textContent = "Error: " + err; }
+  }));
   $("f").addEventListener("submit", async (e) => {
     e.preventDefault();
     $("status").textContent = "Searching…"; $("out").innerHTML = "";

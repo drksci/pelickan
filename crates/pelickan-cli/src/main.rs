@@ -2,6 +2,7 @@
 //! command it runs it and exits. Reference: `docs/cli.md`.
 
 mod cli;
+mod crash_ui;
 mod fmt;
 mod ops;
 mod style;
@@ -50,6 +51,10 @@ pub struct Global {
     /// No colour (NO_COLOR is honoured too).
     #[arg(long, global = true)]
     pub no_color: bool,
+    /// Start with defaults: don't resume the stored queue or open the default
+    /// site. Used automatically after two crashes in a row.
+    #[arg(long, global = true)]
+    pub safe: bool,
     /// Accept preflight prompts. Never accepts a new host.
     #[arg(short, long, global = true)]
     pub yes: bool,
@@ -158,6 +163,15 @@ pub enum Command {
         #[arg(long)]
         print: bool,
     },
+    /// Review the last crash report and choose whether to send it (opens a prefilled GitHub issue).
+    Crash {
+        /// Print the report that would be sent and stop.
+        #[arg(long)]
+        print: bool,
+        /// Panic on purpose, to check crash capture.
+        #[arg(long, hide = true)]
+        test_panic: bool,
+    },
     /// Write and check site templates.
     Template {
         #[command(subcommand)]
@@ -260,6 +274,12 @@ fn main() -> ExitCode {
     }));
     let cli = Cli::parse();
     style::init_color(cli.global.no_color);
+    {
+        let dirs = pelickan_core::store::Dirs::resolve(cli.global.data_dir.clone(), None);
+        let surface = if cli.command.is_none() { "tui" } else { "cli" };
+        pelickan_core::crash::install_hook(surface, dirs.data, tui::restore_terminal);
+        pelickan_core::crash::note(&format!("start {surface}"));
+    }
     let rt = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()

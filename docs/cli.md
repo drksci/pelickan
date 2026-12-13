@@ -179,6 +179,12 @@ Changed from v0.1.0: `G` is now `b` (also reachable as "Get everything" in the p
 
 The terminal executable and the desktop app on one machine share the database and download folder. Only one process runs the download queue at a time: the other shows its progress and adds to it. Portal sessions are shared the same way, so a check cleared in the app covers the terminal too. Phones have no terminal form.
 
+## crash and --safe
+
+If Pelickan panics it saves an anonymous report in `crashes/` in the data folder. The next time you open the TUI it shows exactly what the report contains and asks whether to open it as a prefilled GitHub issue (nothing is sent until you submit it on GitHub). `pelickan crash` does the same on demand (`--print` just prints it). Details: [crash reports spec](specs/crash-reports.md).
+
+`pelickan --safe` starts the TUI with defaults: the site picker, no stored queue resumed. It happens by itself after two crashes in a row, and says so.
+
 ## feedback
 
 `pelickan feedback [bug|idea|portal|feedback]` opens a prefilled GitHub issue form in your browser (`--print` prints the link instead). It includes only the Pelickan version, OS, architecture and the portal id; nothing is sent until you submit the issue on GitHub. In the TUI press `f`; the desktop app and website footer have the same links.
