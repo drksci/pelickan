@@ -52,6 +52,10 @@ Also done that day: the terminal executable with the commands and TUI listed in 
 5. **Terminal polish**: `preview` (text previews), `watch`/`sync`, `--offline`, `get --browser`, a mouse in the TUI. Releases are done: `v0.1.0` (13 December 2026) is published with archives for Linux, macOS and Windows plus shell and PowerShell installers; the tag was pushed from home-imac-01 because the cloud session's proxy refuses tag pushes. Not done: Homebrew (Blake said skip), Windows arm64, static musl (the Linux binary is about 16 MB, glibc), npm.
 6. **Phase 0 acceptance** ([Roadmap](roadmap.md)): GSQ report types, reports and a download from the CLI with no GSQ-specific code; a bare URL for a second portal; a clean-machine run on each OS. If session reuse fails on GSQ, take the terminal download test from data.gov.au and say so.
 
+## Smart bulk gets, viewers, watch and Activity (spec 13 December 2026)
+
+Spec: [smart-bulk-and-viewers.md](specs/smart-bulk-and-viewers.md). Built: task 1 (`--name`, `--exclude`, `--ext`, `pelickan_core::filter`) and task 2 (`--to`, `file.stem`, `file.ext`, `resource.format`, collision suffix). Next, one PR each, in order: 3 TUI plan screen with filters and destination (after the `G` thread); 4 `geo.rs` map links and `show --map`; 5 viewer trait and CSV table preview; 6 more placeholders, `--latest`, `--max-size`; 7 `ViewCursor` and the file-level view; 8 conversions; 9 app plan sheet and viewers (Opus for the viewer prototype); 10 recipes; 11 TUI Activity screen; 12 watches and delta scan; 13 watch toggles and rules; 14 app Activity and mobile notifications. Models and effort per task are in the spec's table.
+
 ## Waiting on the owner
 
 - **Store and signing accounts**, minimum OS versions, default local model.

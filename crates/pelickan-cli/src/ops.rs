@@ -82,6 +82,19 @@ pub fn plan_dataset(
     d: &Dataset,
     pick: impl Fn(usize, &Resource) -> bool,
 ) -> Vec<FileJob> {
+    plan_dataset_to(site, root, collection_slug, d, None, pick)
+}
+
+/// Like [`plan_dataset`], with an optional destination pattern (`get --to`)
+/// replacing the template's layout.
+pub fn plan_dataset_to(
+    site: &Site,
+    root: &Path,
+    collection_slug: Option<&str>,
+    d: &Dataset,
+    to: Option<&str>,
+    pick: impl Fn(usize, &Resource) -> bool,
+) -> Vec<FileJob> {
     let slug = collection_slug
         .map(str::to_string)
         .unwrap_or_else(|| site.collection_slug_for(d));
@@ -90,7 +103,13 @@ pub fn plan_dataset(
         .enumerate()
         .filter(|(i, r)| pick(*i, r))
         .filter_map(|(_, r)| {
-            let dest = paths::layout_path(&site.template, root, &slug, d, &r).ok()?;
+            let dest = match to {
+                Some(l) => {
+                    let ctx = paths::file_context(&site.template, &slug, d, &r);
+                    paths::override_path(l, root, &ctx).ok()?
+                }
+                None => paths::layout_path(&site.template, root, &slug, d, &r).ok()?,
+            };
             Some(FileJob {
                 dataset_name: d.name().to_string(),
                 label: paths::file_name(&r),

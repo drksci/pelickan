@@ -1,6 +1,6 @@
 # Spec: smart bulk downloads and built-in viewers
 
-Status: agreed direction, 13 December 2026. Builds on [releases, queue, series](releases-queue-series.md). Eight small tasks, in order; the first two are built with this spec.
+Status: agreed direction, 13 December 2026. Builds on [releases, queue, series](releases-queue-series.md). Fourteen small tasks, in order; the first two are built with this spec. Sections I and J add watch, notifications, automations and the Activity screen, which a researcher using Pelickan on report series asked for.
 
 ## Why
 
@@ -35,7 +35,7 @@ Matching is on `paths::file_name`, the name the file would be saved as, so what 
 
 - Relative: under the site folder of the download root, as the layout is today.
 - Absolute (`/data/mines/{dataset.name}/`): the leading segments with no `{` are the literal root; later segments are rendered and sanitised.
-- A trailing `/` means "append `{file.name}`". A pattern without any `file.*` placeholder gets `{file.name}` appended too, so two files cannot collide on one name.
+- A trailing `/` means "append `{file.name}`". A pattern whose last segment has neither `{file.name}` nor `{file.stem}` gets `{file.name}` appended, so the last segment is always a folder or a full file name and two files cannot collide.
 - Two files that render to the same path: the second gets `-2`, `-3` before the extension, and the plan shows it.
 
 Template keys available to `--to` (and later to templates, once frozen in schema v1): the existing `site.url`, `collection.slug`, `dataset.id`, `dataset.name`, `resource.id`, `resource.url`, `file.name`, plus new:
@@ -91,9 +91,48 @@ For any dataset or file with a bounding box or point, a **Map** action builds a 
 - Alternatives offered in settings: OpenStreetMap (`https://www.openstreetmap.org/?minlon=..&minlat=..&maxlon=..&maxlat=..&box=yes`), and a `geo:` URI on mobile.
 - Core: `pelickan_core::geo::{Extent, map_link(provider)}`; the extent comes from CKAN's `spatial` field (GeoJSON) or the template's `fields.extent` mapping. CLI: `pelickan show <dataset> --map` prints the link.
 
+## I. Watch, notifications and automations
+
+Builds on [Watch and mirror](../features.md#watch-and-mirror). A **watch** is a saved scope (a collection, a search with filters, or a series) with a state; an **automation** is a rule attached to a watch.
+
+**Watch.** `pelickan watch add <name> --query … --collection …` stores the scope in `watches.json` per site. A scan runs the scope's `DatasetQuery` sorted by modified date, newest first, stops at the first dataset seen on the last scan (delta scan), and records new and changed datasets and files in the watch's inbox. A scan is metadata only unless the watch says otherwise.
+
+**Notify.** Per watch toggle **Notify** (default on). New matches raise: the New badge in the app and TUI (`Tab` All / New / Watching / Getting); a desktop or mobile notification, one per scan, saying "3 new files in *Annual reports*"; and an entry in Activity. Notifications never contain file contents. Mobile notifications need the background-check plugin (Phase 4); until then a scan runs when the app opens or from `pelickan sync` under cron.
+
+**Auto-download.** Per watch toggle **Get new files** (default off). When on, new matches are planned with the watch's own selection (section A), destination (B) and conversion (C), then queued without asking again. The first run after turning it on shows the plan once (the "approve this rule" step). New hosts are still always asked, never auto-accepted, and a challenged portal falls to `needs_person` as today.
+
+**Keep in sync.** Per watch toggle **Mirror**: also re-fetch files whose size or ETag changed, and report files removed upstream (never deleted locally unless `--prune`).
+
+**Automations: simple rules, no scripting.** Each watch carries a short list of rules, each `when → do`, from a closed vocabulary:
+
+| When | Do |
+|---|---|
+| `schedule: hourly / daily 07:00 / weekly mon 07:00` | scan |
+| `new file matches <glob / ext / size>` | get, notify, or skip |
+| `scan finds nothing for N runs` | notify once |
+| `download fails N times` | pause the watch and notify |
+| `get done` | convert (C), then run the "open folder" or no action |
+
+No shell commands and no webhooks in v1 (a person can add `pelickan sync` to their own cron). Schedules run in the app's tray or background task, or under an OS scheduler for the terminal; every scheduled run writes an Activity entry. A recipe (task 10) and a watch share one `Selection { filter, to, convert }` struct.
+
+CLI: `pelickan watch add|list|pause|resume|rm|run`, `pelickan sync [--scan-only] [name]`, `pelickan rules add <watch> "daily 07:00 → scan"`.
+
+## J. Activity screen
+
+One screen, **Activity**, for everything Pelickan is doing or has done, in TUI (`a`, also the status bar badge `↓ 3 · 2 new`) and app (a tab on desktop, a tab bar item on phones). It has four sections, all from the same stored tables, so a restart shows them:
+
+| Section | Shows | Actions |
+|---|---|---|
+| **Now** | Running downloads with bytes, rate, ETA; scans in progress; conversions; background tasks | pause, cancel |
+| **Queue** | Queued, `needs_person`, `blocked_host`, failed jobs, grouped by watch or by request | retry, retry all failed, skip, move up, clear finished, open the portal's check |
+| **Watches** | Each watch: scope, last scan, next run, new items waiting, toggles (Notify, Get new files, Mirror), its rules | run now, pause, edit, open the inbox, remove |
+| **History** | Finished runs, scheduled and manual: when, what, files and bytes, errors | open folder, re-run, copy command |
+
+Rules: one line per job in the TUI, with the same colours as lists (accent for running, orange for warnings, red for failed); a header line summarises totals ("2 running · 41 queued · 3 failed · next scan 07:00"). Pause is per job, per watch, and global ("Pause all", remembered across restarts). Desktop and phone get a banner and an OS-level progress notification while a get runs in the background. No new tables beyond the queue (task B in the earlier spec): `runs` (watch, started, finished, counts, error) and `watches`.
+
 ## F. UX summary
 
-**TUI.** `g` gets, as today. On a search result list, `G` opens the plan screen; there `n` edits name patterns, `t` the extensions, `d` the destination, `c` the conversion, `↵` starts. Each line shows live counts ("212 files → 61 after filters"). `v` opens the viewer for the current file; `m` prints and opens the map link. Same plan screen for CLI `--dry-run`.
+**TUI.** `a` opens Activity ([section J](#j-activity-screen)); `w` watches the current search. `g` gets, as today. On a search result list, `G` opens the plan screen; there `n` edits name patterns, `t` the extensions, `d` the destination, `c` the conversion, `↵` starts. Each line shows live counts ("212 files → 61 after filters"). `v` opens the viewer for the current file; `m` prints and opens the map link. Same plan screen for CLI `--dry-run`.
 
 **App.** The plan is a sheet with four sections (Which files, Where, What format, Summary) and a live file list under it, grouped by series. Chips for common types (Documents, Tables, Images, Maps), a text field for name patterns with a "matches 61 of 212" hint, a folder picker plus a destination pattern field with a preview of the first three paths. The viewer is a split pane on desktop and a full screen on phones; swiping pages through results.
 
@@ -133,9 +172,14 @@ Model and effort follow [working rules](../HANDOVER.md): Sonnet by default, Haik
 | 8 | Conversions: CSV→JSONL, XLSX→CSV, then shapefile→GeoJSON | Sonnet, medium each |
 | 9 | App: plan sheet, viewers (PDF, image, grid, MapLibre) after the Phase 1 prototypes | Opus, high for the viewer prototype; Sonnet after |
 | 10 | Saved recipes: name, filters, destination, conversion in `recipes.json`; `pelickan get --recipe NAME` | Sonnet, low |
+| 11 | Activity screen in the TUI over the stored queue (Now, Queue, retry/pause/cancel, header totals), after the TUI-queue thread lands | Sonnet, medium |
+| 12 | Watches: `watches.json`, `runs` table, `pelickan watch`, delta scan, New badge, `sync --scan-only` | Sonnet, high |
+| 13 | Watch toggles and rules: Notify, Get new files (plan approval once), Mirror; schedule rules; desktop notifications | Sonnet, medium |
+| 14 | App Activity tab, notifications on mobile, background scheduling (needs the Phase 4 plugin) | Sonnet, high |
 
 ## Not decided
 
 - PDF engine: PDF.js versus pdfium (size, mobile webview cost); settled by the Phase 1 prototype.
 - Whether recipes may live in site templates. Today they stay local; a template with a recipe is a data risk to review.
+- Whether schedules need a dedicated background service in the terminal build, or stay OS cron plus `pelickan sync`.
 - Google Maps terms for links: plain links only, no embedding, no Maps API key.

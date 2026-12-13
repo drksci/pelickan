@@ -106,6 +106,7 @@ pub async fn run(g: Global, cmd: Command) -> Result<u8> {
             names,
             exclude,
             exts,
+            to,
             dry_run,
             parallel,
             limit,
@@ -121,6 +122,7 @@ pub async fn run(g: Global, cmd: Command) -> Result<u8> {
                 },
                 &formats,
                 FileFilter::new(&names, &exclude, &exts),
+                to.as_deref(),
                 dry_run,
                 parallel,
                 limit,
@@ -545,12 +547,14 @@ impl GetScope<'_> {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 async fn get(
     ctx: &Ctx,
     target: Option<&str>,
     scope: GetScope<'_>,
     formats: &[String],
     name_filter: FileFilter,
+    to: Option<&str>,
     dry_run: bool,
     parallel: usize,
     limit: Option<u64>,
@@ -612,9 +616,14 @@ async fn get(
                     if datasets_seen >= max {
                         break;
                     }
-                    jobs.extend(ops::plan_dataset(&site, &root, slug.as_deref(), d, |_, r| {
-                        fmt_ok(r)
-                    }));
+                    jobs.extend(ops::plan_dataset_to(
+                        &site,
+                        &root,
+                        slug.as_deref(),
+                        d,
+                        to,
+                        |_, r| fmt_ok(r),
+                    ));
                     datasets_seen += 1;
                 }
                 page += 1;
@@ -650,7 +659,7 @@ async fn get(
                         })?,
                 ),
             };
-            jobs = ops::plan_dataset(&site, &root, None, &d, |i, r| {
+            jobs = ops::plan_dataset_to(&site, &root, None, &d, to, |i, r| {
                 pick.is_none_or(|p| p == i) && fmt_ok(r)
             });
         }
@@ -660,6 +669,13 @@ async fn get(
                 "give a dataset, <dataset>/<file>, --collection or --query".into(),
             )
             .into())
+        }
+    }
+
+    if to.is_some() {
+        let mut taken = std::collections::HashSet::new();
+        for j in &mut jobs {
+            j.dest = pelickan_core::paths::unique_path(std::mem::take(&mut j.dest), &mut taken);
         }
     }
 

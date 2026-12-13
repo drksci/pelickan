@@ -44,7 +44,10 @@ pub struct FileFilter {
 impl FileFilter {
     pub fn new(names: &[String], exclude: &[String], exts: &[String]) -> FileFilter {
         let clean = |v: &[String]| -> Vec<String> {
-            v.iter().map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect()
+            v.iter()
+                .map(|s| s.trim().to_string())
+                .filter(|s| !s.is_empty())
+                .collect()
         };
         FileFilter {
             names: clean(names),
@@ -94,7 +97,10 @@ mod tests {
         assert!(glob_match("*.pdf", "Report 1.PDF"));
         assert!(glob_match("report-????.csv", "report-2019.csv"));
         assert!(!glob_match("report-????.csv", "report-19.csv"));
-        assert!(glob_match("*annual*report*", "Dept of Mines Annual Report 1901.pdf"));
+        assert!(glob_match(
+            "*annual*report*",
+            "Dept of Mines Annual Report 1901.pdf"
+        ));
         assert!(glob_match("*", ""));
         assert!(!glob_match("a*b", "acbc"));
         assert!(glob_match("a*b*c", "aXbYbZc"));

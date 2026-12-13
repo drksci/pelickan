@@ -100,6 +100,8 @@ Every feature Pelickan is specified to have, and where it lives. "App" means the
 |---|---|
 | Get one file, ticked files (`Space` ticks, `g` gets), a whole dataset, or a whole collection | App, TUI; `pelickan get` |
 | Get a series: every dataset in a search or collection in one go, with a dry-run plan, a stored queue that resumes, and `--formats` to take only PDFs | Dataset list and search results; `pelickan get --query <text> --formats pdf`, `pelickan queue run` |
+| Choose files by name pattern, extension and type, and where they go by a pattern (`--name`, `--exclude`, `--ext`, `--to`); later also what format (conversion) | Plan screen; `pelickan get` ([spec](specs/smart-bulk-and-viewers.md)) |
+| Infinite-scrolling view of all results, with built-in viewers for documents, images, tables and maps, and open-in-map links | Planned: Phase 2 ([spec](specs/smart-bulk-and-viewers.md)) |
 | **Get** on a dataset fetches its primary files (`files.primary`), pre-ticked; **Get all** fetches everything; named presets from `files.presets` | Dataset page |
 | Noise files collapsed under "Other files" (`files.hide`) | Dataset page |
 | Small gets start at once with an Undo toast; large ones go through the preflight | All |
@@ -148,6 +150,8 @@ Everything downloaded becomes a searchable library, so a series of scanned repor
 | `.meta.json` sidecar per file | Optional setting; the same data is always in the database |
 | BibTeX file per dataset on sync | Optional setting |
 | Index export with Datasets, Files and Retrieval Log sheets (XLSX or CSV) | "Export index"; automatic on sync if enabled |
+| Per-watch toggles: Notify, Get new files (with the watch's own file selection, destination and conversion), Mirror; simple schedule and rule automations | Watch settings; `pelickan watch`, `pelickan rules` ([spec](specs/smart-bulk-and-viewers.md#i-watch-notifications-and-automations)) |
+| **Activity** screen: running and queued downloads, scans, scheduled runs, watches and history, with pause, retry and cancel | App tab, TUI `a` ([spec](specs/smart-bulk-and-viewers.md#j-activity-screen)) |
 | Scan without fetching | `pelickan sync --scan-only` |
 
 ## Templates

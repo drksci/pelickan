@@ -54,6 +54,10 @@ When a portal wants a person to confirm before it hands out files (GSQ does), th
 
 The check inside the confirm window is a placeholder; the real window shows whatever the portal serves.
 
+### 5b. Choose what to take, watch it, see it happen (planned)
+
+For a series or a big search, the get opens a plan sheet instead of a bare confirm: **Which files** (type chips, a name pattern with "matches 61 of 212"), **Where** (folder and a destination pattern with a preview of the first three paths), **What format** (keep, or convert) and a summary. **Watch this** on the same sheet saves the choice as a watch with three toggles, Notify, Get new files and Mirror. **Activity** (the Downloads item becomes Activity, with Now, Queue, Watches and History; `a` in the terminal) shows running and queued downloads, scans and scheduled runs, with pause, retry and cancel. Details: [spec](../specs/smart-bulk-and-viewers.md). Mockups for these screens are not made yet.
+
 ## 6. Ask (optional AI)
 
 Connecting is optional and shown only when the person opens Ask: OpenRouter sign-in, a local model (marked Private), or an API key, plus the per-site setting. An answer lists the steps the model took, cites files by row or page, and ends with a proposal the person can tick. Ask cannot start a get.

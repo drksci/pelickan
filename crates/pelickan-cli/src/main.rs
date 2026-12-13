@@ -123,6 +123,10 @@ pub enum Command {
         /// Only files with these extensions, e.g. pdf,csv.
         #[arg(long = "ext", value_delimiter = ',')]
         exts: Vec<String>,
+        /// Where files go: a pattern like `{resource.format}/{dataset.name}/`
+        /// (see docs/cli.md). Absolute paths work; `{file.name}` is appended if missing.
+        #[arg(long, value_name = "PATTERN")]
+        to: Option<String>,
         /// Print the plan and stop.
         #[arg(long)]
         dry_run: bool,

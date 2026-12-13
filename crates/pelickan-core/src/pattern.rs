@@ -18,6 +18,9 @@ pub const PLACEHOLDERS: &[&str] = &[
     "resource.id",
     "resource.url",
     "file.name",
+    "file.stem",
+    "file.ext",
+    "resource.format",
 ];
 
 /// Every filter a pattern may use.
