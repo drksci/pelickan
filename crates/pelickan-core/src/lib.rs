@@ -16,6 +16,7 @@ pub mod queue;
 pub mod registry;
 pub mod runner;
 pub mod site;
+pub mod stats;
 pub mod store;
 pub mod template;
 pub mod watch;

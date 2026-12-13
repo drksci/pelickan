@@ -221,6 +221,16 @@ fn plan_progress(state: tauri::State<'_, AppState>) -> (u64, u64) {
 }
 
 #[tauri::command]
+async fn portal_stats(portal: String) -> Result<Vec<String>, String> {
+    let template = registry::bundled(&portal).ok_or_else(|| format!("unknown portal {portal}"))?;
+    let dirs = Dirs::resolve(None, None);
+    let st = pelickan_core::stats::get(&Site::new(template), &dirs.data)
+        .await
+        .map_err(|e| e.to_string())?;
+    Ok(st.lines())
+}
+
+#[tauri::command]
 fn default_dest() -> String {
     Dirs::resolve(None, None).downloads.display().to_string()
 }
@@ -616,6 +626,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             portals,
             collections,
+            portal_stats,
             search,
             plan,
             plan_progress,

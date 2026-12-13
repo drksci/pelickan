@@ -97,6 +97,7 @@
       <input id="q" type="search" placeholder="For example: annual report" autofocus>
       <button class="primary" type="submit">Search</button>
     </form>
+    <p id="pstats" class="lead" hidden></p>
     <div class="chips" id="examples" aria-label="Examples"></div>
     <div id="status" class="meta"></div>
     <div id="plan" class="card accent" hidden>
@@ -170,6 +171,10 @@
     const sel = $("collection");
     sel.hidden = true; sel.innerHTML = "";
     examples();
+    $("pstats").hidden = true;
+    invoke("portal_stats", { portal: $("portal").value }).then(l => {
+      $("pstats").innerHTML = l.map(esc).join(" · "); $("pstats").hidden = false;
+    }).catch(() => {});
     try {
       const cols = await invoke("collections", { portal: $("portal").value });
       if (!cols.length) return;

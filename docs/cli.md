@@ -34,6 +34,10 @@ pelickan sites use <id>              make it the default site
 
 Collections for the site, with counts. `--sort count|name`, `--limit N`.
 
+### `pelickan stats`
+
+What is on this portal: dataset count, top organisations, top formats, and the oldest and newest change. A few tiny read-only requests (no datasets are downloaded), saved for a day in the data folder. `--refresh` asks again; `--json` prints it for scripts. The same lines appear when you first connect with `--site <address>`, and in the desktop app under the portal picker.
+
 ### `pelickan search <query>`
 
 Server search with `package_search`. Filters as `--filter field=value` (repeatable), `--bbox minx,miny,maxx,maxy`, `--since YYYY-MM-DD`, `--sort`, `--limit`, `--page`. `--local` searches the offline index instead and prints how much of the site it covers.
