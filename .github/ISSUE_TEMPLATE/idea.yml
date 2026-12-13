@@ -1,0 +1,21 @@
+name: Idea or feature request
+description: Suggest something Pelickan could do
+title: "[Idea] "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: Please do not include passwords, tokens, personal file paths or private data. Issues are public.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to do?
+      description: Describe the job you are trying to get done, not just the feature.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Filled in for you when you use the in-app feedback link. Otherwise add the Pelickan version, OS and portal.
+      placeholder: "Pelickan 0.1.0 (tui), linux x86_64, portal: gsq"

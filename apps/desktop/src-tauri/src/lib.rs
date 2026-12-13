@@ -59,10 +59,17 @@ async fn search(portal: String, text: String) -> Result<SearchOut, String> {
     Ok(SearchOut { count: res.count, hits })
 }
 
+#[tauri::command]
+fn feedback(kind: String, portal: Option<String>) -> Result<(), String> {
+    use pelickan_core::feedback::{open_in_browser, url, Kind};
+    let k = Kind::parse(&kind).ok_or("unknown feedback kind")?;
+    open_in_browser(&url(k, "desktop", portal.as_deref()))
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![portals, search])
+        .invoke_handler(tauri::generate_handler![portals, search, feedback])
         .run(tauri::generate_context!())
         .expect("error while running Pelickan");
 }

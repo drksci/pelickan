@@ -1,0 +1,21 @@
+---
+import Default from '@astrojs/starlight/components/Footer.astro';
+const issues = 'https://github.com/drksci/pelickan/issues/new?template=';
+---
+
+<Default {...Astro.props}><slot /></Default>
+<p class="pelickan-feedback">
+	Feedback:
+	<a href={`${issues}bug_report.yml`}>report a bug</a> ·
+	<a href={`${issues}idea.yml`}>suggest an idea</a> ·
+	<a href={`${issues}portal_request.yml`}>request a portal</a> ·
+	<a href={`${issues}feedback.yml`}>send feedback</a>
+</p>
+
+<style>
+	.pelickan-feedback {
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+		margin-top: 0.5rem;
+	}
+</style>

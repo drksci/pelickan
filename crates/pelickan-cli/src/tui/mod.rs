@@ -959,6 +959,18 @@ impl App {
                 self.overlay = Some(Overlay::Downloads);
                 return;
             }
+            KeyCode::Char('f') => {
+                let u = pelickan_core::feedback::url(
+                    pelickan_core::feedback::Kind::Feedback,
+                    "tui",
+                    self.current_site_id().as_deref(),
+                );
+                match pelickan_core::feedback::open_in_browser(&u) {
+                    Ok(()) => self.toast("Opened a feedback issue in your browser", ToastKind::Info),
+                    Err(_) => self.toast(format!("Feedback: {u}"), ToastKind::Info),
+                }
+                return;
+            }
             KeyCode::Char('/') if self.screen() != Screen::Sites || self.site.is_some() => {
                 let pre = if self.screen() == Screen::Datasets {
                     self.query.clone()

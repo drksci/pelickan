@@ -29,6 +29,7 @@
   .hit:hover { background:var(--muted); }
   .hit h3 { margin:0 0 2px; font-size:14px; font-weight:600; }
   .meta { color:var(--muted-fg); font-size:12px; }
+  .meta a { color:inherit; }
   #status { color:var(--muted-fg); font-size:12px; margin-bottom:8px; }
 </style>
 </head>
@@ -42,6 +43,12 @@
   </form>
   <div id="status"></div>
   <div id="out"></div>
+  <p class="meta">Feedback:
+    <a href="#" data-fb="bug">report a bug</a> ·
+    <a href="#" data-fb="idea">suggest an idea</a> ·
+    <a href="#" data-fb="portal">request a portal</a> ·
+    <a href="#" data-fb="feedback">send feedback</a>
+    (opens a prefilled GitHub issue)</p>
 </main>
 <script>
   const { invoke } = window.__TAURI__.core;
@@ -63,6 +70,10 @@
         <div class="meta">${esc(h.organization)} · ${esc(h.formats.join(", "))} · ${esc((h.modified||"").slice(0,10))}</div></div>`).join("");
     } catch (err) { $("status").textContent = "Error: " + err; }
   });
+  document.querySelectorAll("[data-fb]").forEach(a => a.addEventListener("click", (e) => {
+    e.preventDefault();
+    invoke("feedback", { kind: a.dataset.fb, portal: $("portal").value || null }).catch(err => { $("status").textContent = "Error: " + err; });
+  }));
 </script>
 </body>
 </html>

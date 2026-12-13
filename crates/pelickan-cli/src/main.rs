@@ -136,6 +136,15 @@ pub enum Command {
     },
     /// Sites, sessions and folders.
     Status,
+    /// Report a bug, suggest an idea, request a portal or send feedback (opens a prefilled GitHub issue).
+    Feedback {
+        /// bug, idea, portal or feedback
+        #[arg(default_value = "feedback")]
+        kind: String,
+        /// Print the link instead of opening a browser.
+        #[arg(long)]
+        print: bool,
+    },
     /// Write and check site templates.
     Template {
         #[command(subcommand)]
