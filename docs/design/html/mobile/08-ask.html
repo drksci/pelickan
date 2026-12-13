@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Pelickan — Ask</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary": "#775a00",
+            "tertiary": "#004523",
+            "primary-container": "#3c3b3b",
+            "tertiary-fixed-dim": "#00522a",
+            "inverse-primary": "#c8c6c5",
+            "on-background": "#1d1b17",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-high": "#ede7e0",
+            "on-tertiary": "#85faac",
+            "background": "#fef9f1",
+            "on-primary": "#e5e2e1",
+            "surface": "#fef9f1",
+            "error": "#ba1a1a",
+            "surface-container-highest": "#e7e2da",
+            "secondary-fixed-dim": "#d6a400",
+            "on-surface": "#1d1b17",
+            "outline": "#777777",
+            "on-secondary": "#ffffff",
+            "tertiary-fixed": "#006d3a",
+            "surface-tint": "#5f5e5e",
+            "surface-dim": "#ded9d2",
+            "secondary-container": "#ffce54",
+            "inverse-surface": "#32302b",
+            "primary": "#000000",
+            "on-tertiary-fixed": "#ffffff",
+            "on-primary-fixed": "#ffffff",
+            "on-tertiary-container": "#ffffff",
+            "on-surface-variant": "#474747",
+            "secondary-fixed": "#f6bf22",
+            "primary-fixed-dim": "#474646",
+            "inverse-on-surface": "#f5f0e8",
+            "surface-bright": "#fef9f1",
+            "on-secondary-fixed": "#251a00",
+            "on-error": "#ffffff",
+            "surface-container": "#f3ede5",
+            "tertiary-container": "#008649",
+            "on-primary-container": "#ffffff",
+            "on-tertiary-fixed-variant": "#85faac",
+            "error-container": "#ffdad6",
+            "on-secondary-fixed-variant": "#4c3800",
+            "outline-variant": "#c6c6c6",
+            "on-error-container": "#410002",
+            "primary-fixed": "#5f5e5e",
+            "surface-variant": "#e7e2da",
+            "on-secondary-container": "#251a00",
+            "on-primary-fixed-variant": "#e5e2e1",
+            "surface-container-low": "#f8f3eb"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Geist"
+            ],
+            "display": [
+              "Geist"
+            ],
+            "body": [
+              "Geist"
+            ],
+            "label": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background font-body antialiased selection:bg-secondary-container selection:text-on-secondary-container min-h-screen flex flex-col">
+<!-- Top Header Bar -->
+<header class="sticky top-0 z-40 bg-surface/95 backdrop-blur-sm flex justify-between items-center w-full px-4 h-14 shadow-sm shadow-on-surface/5">
+<button class="flex items-center gap-1.5 text-left rounded-lg px-2 py-1 -ml-2 hover:bg-surface-container-low active:scale-95 transition-transform duration-150" type="button">
+<span class="font-headline text-base font-bold tracking-tight text-on-surface">Ask · llama3.1 on this phone ▾</span>
+</button>
+<div class="inline-flex items-center gap-1.5 bg-on-tertiary/40 text-tertiary px-2.5 py-1 rounded-full border border-tertiary/15">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary-container"></span>
+<span class="font-body text-xs font-semibold tracking-tight">Private</span>
+</div>
+</header>
+<!-- Main Conversation Area -->
+<main class="flex-1 w-full max-w-2xl mx-auto px-4 pt-5 pb-36 flex flex-col gap-5">
+<!-- Right-aligned User Message Bubble -->
+<div class="flex justify-end">
+<div class="max-w-[85%] bg-surface-container-high text-on-surface px-4 py-2.5 rounded-lg rounded-tr-sm border border-outline-variant/40">
+<p class="text-[15px] leading-relaxed font-medium">Which Cameron wells have porosity logs?</p>
+</div>
+</div>
+<!-- Assistant Response Block -->
+<div class="flex flex-col gap-3.5">
+<!-- Compact Collapsed Steps Row -->
+<div>
+<button class="inline-flex items-center gap-1.5 text-xs font-label text-on-surface-variant hover:text-on-surface bg-surface-container-low px-2.5 py-1.5 rounded-lg border border-outline-variant/50 transition-colors active:scale-95" id="steps-toggle" type="button">
+<span class="material-symbols-outlined text-[15px] text-secondary" data-icon="manage_search">manage_search</span>
+<span>Searched · Read 8 files ›</span>
+</button>
+<div class="hidden mt-2 pl-3 border-l-2 border-secondary-container text-xs font-label text-on-surface-variant space-y-1" id="steps-detail">
+<p>1. Matched 5 reports in GSQ Cameron collection</p>
+<p>2. Scanned LAS headers &amp; PDF tables (8 files)</p>
+</div>
+</div>
+<!-- Assistant Answer Text -->
+<p class="text-[15px] leading-relaxed text-on-surface font-medium">
+        Three reports include porosity curves:
+      </p>
+<!-- Clean Card List of 3 Tappable Cited Rows -->
+<div class="bg-surface-container-lowest rounded-lg border border-outline-variant/60 divide-y divide-outline-variant/40 overflow-hidden">
+<!-- Row 1 -->
+<button class="w-full text-left px-3.5 py-3 flex items-center justify-between gap-3 hover:bg-surface-container-low active:bg-surface-container transition-colors group" type="button">
+<div class="min-w-0 flex-1">
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="font-label text-xs font-semibold text-on-surface bg-surface-container px-1.5 py-0.5 rounded">CR122290</span>
+<span class="text-on-surface-variant text-xs">·</span>
+<span class="text-sm font-semibold text-on-surface truncate">Cameron 132</span>
+</div>
+<div class="mt-1 flex items-center gap-1.5 text-xs text-on-surface-variant">
+<span class="font-medium text-on-surface">NPHI, DPHI</span>
+<span>·</span>
+<span class="font-label text-[11px]">rows 1–40</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-on-surface shrink-0" data-icon="chevron_right">chevron_right</span>
+</button>
+<!-- Row 2 -->
+<button class="w-full text-left px-3.5 py-3 flex items-center justify-between gap-3 hover:bg-surface-container-low active:bg-surface-container transition-colors group" type="button">
+<div class="min-w-0 flex-1">
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="font-label text-xs font-semibold text-on-surface bg-surface-container px-1.5 py-0.5 rounded">CR139813</span>
+<span class="text-on-surface-variant text-xs">·</span>
+<span class="text-sm font-semibold text-on-surface truncate">Cameron 140</span>
+</div>
+<div class="mt-1 flex items-center gap-1.5 text-xs text-on-surface-variant">
+<span class="font-medium text-on-surface">NPHI</span>
+<span>·</span>
+<span class="font-label text-[11px]">rows 1–38</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-on-surface shrink-0" data-icon="chevron_right">chevron_right</span>
+</button>
+<!-- Row 3 -->
+<button class="w-full text-left px-3.5 py-3 flex items-center justify-between gap-3 hover:bg-surface-container-low active:bg-surface-container transition-colors group" type="button">
+<div class="min-w-0 flex-1">
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="font-label text-xs font-semibold text-on-surface bg-surface-container px-1.5 py-0.5 rounded">CR147375</span>
+<span class="text-on-surface-variant text-xs">·</span>
+<span class="text-sm font-semibold text-on-surface truncate">Cameron East</span>
+</div>
+<div class="mt-1 flex items-center gap-1.5 text-xs text-on-surface-variant">
+<span class="font-medium text-on-surface">porosity table</span>
+<span>·</span>
+<span class="font-label text-[11px]">p.14</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-on-surface shrink-0" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+<!-- Proposal Card -->
+<div class="bg-surface-container-low rounded-lg border border-outline-variant/60 p-3.5 flex flex-col gap-2">
+<button class="w-full bg-primary text-on-primary font-body text-sm font-semibold py-2.5 px-4 rounded-lg flex items-center justify-center gap-2 hover:bg-primary-container active:scale-[0.99] transition-all" id="tick-btn" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="check_box">check_box</span>
+<span id="tick-btn-label">Tick these 3 files</span>
+</button>
+<p class="text-center text-xs text-on-surface-variant font-body">
+          Ask proposes; you decide.
+        </p>
+</div>
+</div>
+</main>
+<!-- Bottom Input Bar (Docked above BottomNavBar) -->
+<div class="fixed bottom-[64px] left-0 w-full z-40 bg-background/95 backdrop-blur-sm px-4 py-2.5">
+<form class="max-w-2xl mx-auto flex items-center gap-2 bg-surface-container-lowest border border-outline-variant rounded-lg p-1.5 focus-within:ring-2 focus-within:ring-secondary-container focus-within:border-primary transition-shadow" id="ask-form">
+<input class="flex-1 bg-transparent border-none text-sm text-on-surface placeholder:text-on-surface-variant focus:ring-0 px-2.5 py-1.5" id="ask-input" placeholder="Ask a follow-up…" type="text"/>
+<button aria-label="Send follow-up" class="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0 hover:bg-primary-container active:scale-95 transition-transform" type="submit">
+<span class="material-symbols-outlined text-[20px]" data-icon="arrow_upward">arrow_upward</span>
+</button>
+</form>
+</div>
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 py-2 bg-surface-container-low shadow-[0_-1px_6px_rgba(29,27,23,0.06)]">
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 hover:bg-surface-container rounded-lg active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="explore">explore</span>
+<span class="font-body text-xs font-medium mt-0.5">Browse</span>
+</a>
+<a aria-current="page" class="flex flex-col items-center justify-center bg-secondary-container text-on-secondary-container rounded-lg px-3 py-1.5 font-semibold active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="chat" data-weight="fill" style="font-variation-settings: 'FILL' 1;">chat</span>
+<span class="font-body text-xs font-semibold mt-0.5">Ask</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 hover:bg-surface-container rounded-lg active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="download">download</span>
+<span class="font-body text-xs font-medium mt-0.5">Downloads</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 hover:bg-surface-container rounded-lg active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="public">public</span>
+<span class="font-body text-xs font-medium mt-0.5">Sites</span>
+</a>
+</nav>
+<script>
+    const stepsToggle = document.getElementById('steps-toggle');
+    const stepsDetail = document.getElementById('steps-detail');
+    stepsToggle.addEventListener('click', () => {
+      stepsDetail.classList.toggle('hidden');
+    });
+
+    const tickBtn = document.getElementById('tick-btn');
+    const tickBtnLabel = document.getElementById('tick-btn-label');
+    let ticked = false;
+    tickBtn.addEventListener('click', () => {
+      ticked = !ticked;
+      if (ticked) {
+        tickBtn.classList.remove('bg-primary', 'text-on-primary');
+        tickBtn.classList.add('bg-tertiary-container', 'text-on-tertiary-container');
+        tickBtnLabel.textContent = '3 files ticked';
+      } else {
+        tickBtn.classList.remove('bg-tertiary-container', 'text-on-tertiary-container');
+        tickBtn.classList.add('bg-primary', 'text-on-primary');
+        tickBtnLabel.textContent = 'Tick these 3 files';
+      }
+    });
+
+    const askForm = document.getElementById('ask-form');
+    const askInput = document.getElementById('ask-input');
+    askForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (askInput.value.trim()) {
+        askInput.value = '';
+      }
+    });
+  </script>
+</body></html>

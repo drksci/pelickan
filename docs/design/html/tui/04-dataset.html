@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>pelickan — Geological Survey of Queensland (data.qld.gov.au)</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "error": "#ffb4ab",
+            "on-primary-container": "#6f5400",
+            "tertiary-fixed-dim": "#49e095",
+            "background": "#131313",
+            "primary-fixed": "#ffdf99",
+            "on-tertiary-fixed-variant": "#005230",
+            "on-tertiary-container": "#00653c",
+            "inverse-on-surface": "#313030",
+            "tertiary-fixed": "#6bfdaf",
+            "error-container": "#93000a",
+            "surface-bright": "#3a3939",
+            "surface-container-lowest": "#0e0e0e",
+            "tertiary-container": "#54e89c",
+            "surface-container-high": "#2a2a2a",
+            "on-error-container": "#ffdad6",
+            "surface": "#131313",
+            "outline": "#9b8f79",
+            "secondary-fixed-dim": "#c6c7c2",
+            "on-error": "#690005",
+            "surface-container-highest": "#353534",
+            "secondary": "#c6c7c2",
+            "on-secondary-fixed-variant": "#454744",
+            "surface-tint": "#f6bf22",
+            "on-primary-fixed-variant": "#5a4300",
+            "on-secondary": "#2f312e",
+            "outline-variant": "#4f4633",
+            "inverse-primary": "#775a00",
+            "surface-container-low": "#1c1b1b",
+            "surface-dim": "#131313",
+            "primary-fixed-dim": "#f6bf22",
+            "tertiary": "#9effc4",
+            "on-surface": "#e5e2e1",
+            "on-background": "#e5e2e1",
+            "on-tertiary-fixed": "#002110",
+            "secondary-fixed": "#e3e3de",
+            "inverse-surface": "#e5e2e1",
+            "on-primary-fixed": "#251a00",
+            "on-primary": "#3f2e00",
+            "secondary-container": "#484a46",
+            "on-surface-variant": "#d3c5ac",
+            "surface-container": "#201f1f",
+            "surface-variant": "#353534",
+            "primary": "#ffe9bd",
+            "primary-container": "#ffc72c",
+            "on-secondary-fixed": "#1a1c19",
+            "on-tertiary": "#003920",
+            "on-secondary-container": "#b8b9b4"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": ["JetBrains Mono"],
+            "display": ["JetBrains Mono"],
+            "body": ["JetBrains Mono"],
+            "label": ["JetBrains Mono"]
+          },
+          "fontSize": {}
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-ligatures: none;
+    }
+    .tui-panel {
+      position: relative;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen flex items-center justify-center p-4 md:p-8 font-body antialiased selection:bg-primary-container selection:text-on-primary-fixed">
+<!-- macOS Terminal Window -->
+<div class="w-full max-w-[1060px] bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden flex flex-col">
+<!-- macOS Titlebar -->
+<div class="bg-surface-container-low border-b border-outline-variant px-4 py-2.5 flex items-center justify-between select-none">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-error inline-block"></span>
+<span class="w-3 h-3 rounded-full bg-primary-container inline-block"></span>
+<span class="w-3 h-3 rounded-full bg-tertiary-fixed-dim inline-block"></span>
+</div>
+<div class="text-xs text-on-surface-variant tracking-tight truncate px-4">
+        pelickan — Geological Survey of Queensland (data.qld.gov.au)
+      </div>
+<div class="w-12"></div>
+</div>
+<!-- Terminal Inner Viewport (~120x36 cells) -->
+<div class="bg-surface-container-lowest flex flex-col justify-between min-h-[680px] text-[13px] leading-[1.45]">
+<!-- Top Bar inside terminal -->
+<header class="bg-surface-container-lowest border-b border-outline-variant px-3 py-1.5 w-full flex items-center justify-between gap-2">
+<div class="flex items-center gap-2 flex-wrap">
+<span class="bg-primary-container text-on-primary-fixed font-bold px-2 py-0.5 rounded-none">◆ pelickan</span>
+<span class="bg-secondary-fixed text-on-secondary-fixed font-bold px-2 py-0.5 rounded-none">Geological Survey of Queensland</span>
+<span class="text-outline">data.qld.gov.au</span>
+</div>
+<span class="text-outline">v0.4.2</span>
+</header>
+<!-- Main TUI Canvas -->
+<main class="flex-1 px-4 py-3 flex flex-col gap-3">
+<!-- Dataset Header -->
+<section class="px-1 pt-0.5">
+<h1 class="text-on-surface font-bold text-[15px] leading-snug">
+            Cameron 132 well completion report
+          </h1>
+<p class="text-outline text-[13px] mt-0.5">
+            CR122290 · updated 2021-01-12 · CC-BY 4.0
+          </p>
+</section>
+<!-- Middle Row: Two rounded box-drawing panels side by side -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+<!-- Left Panel: About -->
+<div class="lg:col-span-7 flex flex-col font-body">
+<!-- Top Border -->
+<div class="flex items-center text-outline-variant select-none whitespace-nowrap overflow-hidden">
+<span>╭─</span>
+<span class="text-on-surface font-bold px-1.5">About</span>
+<span class="flex-1 overflow-hidden">────────────────────────────────────────────────────────────────────────────────────────</span>
+<span>╮</span>
+</div>
+<!-- Content -->
+<div class="border-l border-r border-outline-variant px-3 py-2 flex-1 flex flex-col justify-between gap-3">
+<p class="text-on-surface leading-[1.45]">
+                Well completion report for Cameron 132, a coal seam gas appraisal well drilled in the Surat Basin, Queensland. Documents drilling summary, directional survey, lithological &amp; stratigraphic intervals, wireline logs, and core analysis.
+              </p>
+<div class="grid grid-cols-[13ch_1fr] gap-y-0.5 text-[13px]">
+<span class="text-outline">Report type:</span>
+<span class="text-on-surface">Well completion</span>
+<span class="text-outline">Operator:</span>
+<span class="text-on-surface">Santos</span>
+<span class="text-outline">Basin:</span>
+<span class="text-on-surface">Surat</span>
+<span class="text-outline">Coordinates:</span>
+<span class="text-on-surface">26°34'12"S 148°47'18"E</span>
+</div>
+</div>
+<!-- Bottom Border -->
+<div class="flex items-center text-outline-variant select-none whitespace-nowrap overflow-hidden">
+<span>╰</span>
+<span class="flex-1 overflow-hidden">───────────────────────────────────────────────────────────────────────────────────────────────</span>
+<span>╯</span>
+</div>
+</div>
+<!-- Right Panel: Where -->
+<div class="lg:col-span-5 flex flex-col font-body">
+<!-- Top Border -->
+<div class="flex items-center text-outline-variant select-none whitespace-nowrap overflow-hidden">
+<span>╭─</span>
+<span class="text-on-surface font-bold px-1.5">Where</span>
+<span class="flex-1 overflow-hidden">────────────────────────────────────────────────────────────────────────</span>
+<span>╮</span>
+</div>
+<!-- Content: ASCII/Braille Map of Queensland -->
+<div class="border-l border-r border-outline-variant px-3 py-2 flex-1 flex flex-col justify-center items-center">
+<pre class="text-outline leading-[1.25] text-[12px] select-none">          ⡠⠊⡇
+         ⡠⠊  ⡇
+        ⡠⠊   ⢸⡀
+       ⢠⠃    ⢸⣇
+       ⡇     ⠈⢿⡄
+      ⢸⡇      ⠈⠻⣆
+      ⢸⡇        ⠈⠻⣄
+      ⢸⡇          ⠙⣷⡀
+      ⢸⡇            ⠙⣷
+      ⢸⡇     <span class="text-primary-container font-bold">●</span> <span class="text-on-surface">Roma, QLD</span> ⢸
+      ⢸⡇              ⢸
+      ⠈⠧⣤⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣀⣠⠇</pre>
+</div>
+<!-- Bottom Border -->
+<div class="flex items-center text-outline-variant select-none whitespace-nowrap overflow-hidden">
+<span>╰</span>
+<span class="flex-1 overflow-hidden">───────────────────────────────────────────────────────────────────────────────</span>
+<span>╯</span>
+</div>
+</div>
+</section>
+<!-- Bottom Row: Full-width rounded box-drawing panel: Files 7 -->
+<section class="flex flex-col font-body flex-1">
+<!-- Top Border -->
+<div class="flex items-center text-primary-container select-none whitespace-nowrap overflow-hidden">
+<span>╭─</span>
+<span class="text-primary-container font-bold px-1.5">Files 7</span>
+<span class="flex-1 overflow-hidden">──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────</span>
+<span>╮</span>
+</div>
+<!-- File Table Content -->
+<div class="border-l border-r border-primary-container py-1.5 flex-1 flex flex-col" id="file-list">
+<!-- Row 1 (Selected) -->
+<div class="file-row cursor-pointer flex items-center justify-between px-2 py-0.5 bg-surface-container-low text-on-surface font-bold" data-row="0">
+<div class="flex items-center gap-2 min-w-0">
+<span class="row-bar text-primary-container">▌</span>
+<span class="row-check text-primary-container">✓</span>
+<span class="truncate">report-body.pdf</span>
+</div>
+<div class="flex items-center gap-6 shrink-0 pr-2">
+<span class="w-10 text-right text-outline font-normal">PDF</span>
+<span class="w-20 text-right text-on-surface">4.2 MiB</span>
+<span class="w-12 text-right"></span>
+</div>
+</div>
+<!-- Row 2 -->
+<div class="file-row cursor-pointer flex items-center justify-between px-2 py-0.5 text-on-surface hover:bg-surface-container-low/60" data-row="1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="row-bar text-transparent">▌</span>
+<span class="row-check text-primary-container">✓</span>
+<span class="truncate">cmrt-ldm.las</span>
+</div>
+<div class="flex items-center gap-6 shrink-0 pr-2">
+<span class="w-10 text-right text-outline">LAS</span>
+<span class="w-20 text-right text-on-surface-variant">2.0 MiB</span>
+<span class="w-12 text-right"></span>
+</div>
+</div>
+<!-- Row 3 + Sub-line -->
+<div class="file-row cursor-pointer flex flex-col px-2 py-0.5 text-on-surface hover:bg-surface-container-low/60" data-row="2">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2 min-w-0">
+<span class="row-bar text-transparent">▌</span>
+<span class="row-check text-outline"> </span>
+<span class="truncate">geometry_shp.zip</span>
+</div>
+<div class="flex items-center gap-6 shrink-0 pr-2">
+<span class="w-10 text-right text-outline">ZIP</span>
+<span class="w-20 text-right text-on-surface-variant">1.1 MiB</span>
+<span class="w-12 text-right"></span>
+</div>
+</div>
+<div class="pl-8 text-outline text-[12px]">
+                ▾ wells.shp  wells.dbf  wells.prj
+              </div>
+</div>
+<!-- Row 4 -->
+<div class="file-row cursor-pointer flex items-center justify-between px-2 py-0.5 text-on-surface hover:bg-surface-container-low/60" data-row="3">
+<div class="flex items-center gap-2 min-w-0">
+<span class="row-bar text-transparent">▌</span>
+<span class="row-check text-outline"> </span>
+<span class="truncate">appendix-a.xlsx</span>
+</div>
+<div class="flex items-center gap-6 shrink-0 pr-2">
+<span class="w-10 text-right text-outline">XLSX</span>
+<span class="w-20 text-right text-on-surface-variant">380 KiB</span>
+<span class="w-12 text-right text-tertiary-fixed-dim">[got]</span>
+</div>
+</div>
+<!-- Row 5 -->
+<div class="file-row cursor-pointer flex items-center justify-between px-2 py-0.5 text-on-surface hover:bg-surface-container-low/60" data-row="4">
+<div class="flex items-center gap-2 min-w-0">
+<span class="row-bar text-transparent">▌</span>
+<span class="row-check text-outline"> </span>
+<span class="truncate">core-photos.pdf</span>
+</div>
+<div class="flex items-center gap-6 shrink-0 pr-2">
+<span class="w-10 text-right text-outline">PDF</span>
+<span class="w-20 text-right text-on-surface-variant">8.4 MiB</span>
+<span class="w-12 text-right"></span>
+</div>
+</div>
+<!-- Row 6 -->
+<div class="file-row cursor-pointer flex items-center justify-between px-2 py-0.5 text-on-surface hover:bg-surface-container-low/60" data-row="5">
+<div class="flex items-center gap-2 min-w-0">
+<span class="row-bar text-transparent">▌</span>
+<span class="row-check text-outline"> </span>
+<span class="truncate">well-log-main.las</span>
+</div>
+<div class="flex items-center gap-6 shrink-0 pr-2">
+<span class="w-10 text-right text-outline">LAS</span>
+<span class="w-20 text-right text-on-surface-variant">1.6 MiB</span>
+<span class="w-12 text-right"></span>
+</div>
+</div>
+<!-- Row 7 -->
+<div class="file-row cursor-pointer flex items-center justify-between px-2 py-0.5 text-on-surface hover:bg-surface-container-low/60" data-row="6">
+<div class="flex items-center gap-2 min-w-0">
+<span class="row-bar text-transparent">▌</span>
+<span class="row-check text-outline"> </span>
+<span class="truncate">survey-summary.pdf</span>
+</div>
+<div class="flex items-center gap-6 shrink-0 pr-2">
+<span class="w-10 text-right text-outline">PDF</span>
+<span class="w-20 text-right text-on-surface-variant">640 KiB</span>
+<span class="w-12 text-right"></span>
+</div>
+</div>
+</div>
+<!-- Bottom Border -->
+<div class="flex items-center text-primary-container select-none whitespace-nowrap overflow-hidden">
+<span>╰</span>
+<span class="flex-1 overflow-hidden">─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────</span>
+<span>╯</span>
+</div>
+</section>
+</main>
+<!-- Footer bar at bottom of terminal -->
+<footer class="bg-surface-container-lowest border-t border-outline-variant px-3 py-1.5 w-full flex items-center justify-start flex-wrap gap-x-2 text-[13px]">
+<span><span class="text-primary-container font-bold">p</span> <span class="text-on-surface-variant">preview</span></span>
+<span class="text-outline-variant">•</span>
+<span><span class="text-primary-container font-bold">␣</span> <span class="text-on-surface-variant">tick</span></span>
+<span class="text-outline-variant">•</span>
+<span><span class="text-primary-container font-bold">g</span> <span class="text-on-surface-variant">get</span></span>
+<span class="text-outline-variant">•</span>
+<span><span class="text-primary-container font-bold">G</span> <span class="text-on-surface-variant">get all</span></span>
+<span class="text-outline-variant">•</span>
+<span><span class="text-primary-container font-bold">w</span> <span class="text-on-surface-variant">watch</span></span>
+<span class="text-outline-variant">•</span>
+<span><span class="text-primary-container font-bold">esc</span> <span class="text-on-surface-variant">back</span></span>
+</footer>
+</div>
+</div>
+<script>
+    const rows = Array.from(document.querySelectorAll('.file-row'));
+    let activeIndex = 0;
+
+    function selectRow(idx) {
+      activeIndex = Math.max(0, Math.min(rows.length - 1, idx));
+      rows.forEach((row, i) => {
+        const bar = row.querySelector('.row-bar');
+        if (i === activeIndex) {
+          row.classList.add('bg-surface-container-low', 'font-bold');
+          bar.classList.remove('text-transparent');
+          bar.classList.add('text-primary-container');
+        } else {
+          row.classList.remove('bg-surface-container-low', 'font-bold');
+          bar.classList.add('text-transparent');
+          bar.classList.remove('text-primary-container');
+        }
+      });
+    }
+
+    function toggleTick(idx) {
+      const check = rows[idx].querySelector('.row-check');
+      if (check.textContent.trim() === '✓') {
+        check.innerHTML = '&nbsp;';
+        check.classList.remove('text-primary-container');
+        check.classList.add('text-outline');
+      } else {
+        check.textContent = '✓';
+        check.classList.add('text-primary-container');
+        check.classList.remove('text-outline');
+      }
+    }
+
+    rows.forEach((row, i) => {
+      row.addEventListener('click', () => {
+        if (activeIndex === i) {
+          toggleTick(i);
+        } else {
+          selectRow(i);
+        }
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'j') {
+        e.preventDefault();
+        selectRow(activeIndex + 1);
+      } else if (e.key === 'ArrowUp' || e.key === 'k') {
+        e.preventDefault();
+        selectRow(activeIndex - 1);
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        toggleTick(activeIndex);
+      }
+    });
+  </script>
+</body></html>
