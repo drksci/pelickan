@@ -98,6 +98,9 @@ pub async fn run(g: Global, cmd: Command) -> Result<u8> {
         Command::Get {
             target,
             collection,
+            query,
+            filters,
+            since,
             formats,
             dry_run,
             parallel,
@@ -106,7 +109,12 @@ pub async fn run(g: Global, cmd: Command) -> Result<u8> {
             get(
                 &ctx,
                 target.as_deref(),
-                collection.as_deref(),
+                GetScope {
+                    collection: collection.as_deref(),
+                    query: query.as_deref(),
+                    filters: &filters,
+                    since: since.as_deref(),
+                },
                 &formats,
                 dry_run,
                 parallel,
@@ -518,10 +526,24 @@ fn wrap(s: &str, width: usize) -> Vec<String> {
 
 // ── get ──────────────────────────────────────────────────────────────────
 
+/// What a bulk get walks: a collection, a search, or both.
+struct GetScope<'a> {
+    collection: Option<&'a str>,
+    query: Option<&'a str>,
+    filters: &'a [String],
+    since: Option<&'a str>,
+}
+
+impl GetScope<'_> {
+    fn is_bulk(&self) -> bool {
+        self.collection.is_some() || self.query.is_some() || !self.filters.is_empty() || self.since.is_some()
+    }
+}
+
 async fn get(
     ctx: &Ctx,
     target: Option<&str>,
-    collection: Option<&str>,
+    scope: GetScope<'_>,
     formats: &[String],
     dry_run: bool,
     parallel: usize,
@@ -542,17 +564,31 @@ async fn get(
     let root = ctx.dirs.downloads.join(ops::site_dir(&site.template));
 
     let mut jobs: Vec<FileJob> = Vec::new();
-    match (target, collection) {
-        (_, Some(ck)) => {
-            let col = find_collection(&site, ck).await?;
+    let mut datasets_seen = 0u64;
+    match (target, scope.is_bulk()) {
+        (_, true) => {
+            let col = match scope.collection {
+                Some(ck) => Some(find_collection(&site, ck).await?),
+                None => None,
+            };
+            let filters = parse_filters(scope.filters)?;
+            let slug = col.as_ref().map(|c| c.slug.clone());
+            let what = match (&col, scope.query) {
+                (Some(c), Some(q)) => format!("{} · “{q}”", c.label),
+                (Some(c), None) => c.label.clone(),
+                (None, Some(q)) => format!("“{q}”"),
+                (None, None) => "matches".to_string(),
+            };
             let max = limit.unwrap_or(u64::MAX);
             let rows = site.template.page_size();
             let mut page = 0;
-            let mut seen = 0u64;
             loop {
                 let r = site
                     .datasets(&DatasetQuery {
-                        collection: Some(&col),
+                        collection: col.as_ref(),
+                        text: scope.query,
+                        filters: filters.clone(),
+                        since: scope.since,
                         page,
                         rows: Some(rows),
                         ..Default::default()
@@ -561,26 +597,26 @@ async fn get(
                 ctx.note(format!(
                     "{} checking {} · page {} of {}",
                     dim("·"),
-                    col.label,
+                    what,
                     page + 1,
                     r.count.div_ceil(rows as u64).max(1)
                 ));
                 for d in &r.results {
-                    if seen >= max {
+                    if datasets_seen >= max {
                         break;
                     }
-                    jobs.extend(ops::plan_dataset(&site, &root, Some(&col.slug), d, |_, r| {
+                    jobs.extend(ops::plan_dataset(&site, &root, slug.as_deref(), d, |_, r| {
                         fmt_ok(r)
                     }));
-                    seen += 1;
+                    datasets_seen += 1;
                 }
                 page += 1;
-                if r.results.is_empty() || seen >= max || page * rows as u64 >= r.count {
+                if r.results.is_empty() || datasets_seen >= max || page * rows as u64 >= r.count {
                     break;
                 }
             }
         }
-        (Some(t), None) => {
+        (Some(t), false) => {
             let (dkey, fkey) = match t.split_once('/') {
                 Some((d, f)) if !f.is_empty() => (d, Some(f)),
                 _ => (t.trim_end_matches('/'), None),
@@ -611,8 +647,12 @@ async fn get(
                 pick.is_none_or(|p| p == i) && fmt_ok(r)
             });
         }
-        (None, None) => {
-            return Err(Exit(2, "give a dataset, <dataset>/<file>, or --collection".into()).into())
+        (None, false) => {
+            return Err(Exit(
+                2,
+                "give a dataset, <dataset>/<file>, --collection or --query".into(),
+            )
+            .into())
         }
     }
 
@@ -623,10 +663,15 @@ async fn get(
     let hosts = ops::new_hosts(&policy, &jobs);
     if !ctx.g.json {
         ctx.note(format!(
-            "{} {} file{} · {}{} → {}",
+            "{} {} file{}{} · {}{} → {}",
             bold("Get"),
             fmt::count(jobs.len() as u64),
             if jobs.len() == 1 { "" } else { "s" },
+            if scope.is_bulk() {
+                format!(" from {} datasets", fmt::count(datasets_seen))
+            } else {
+                String::new()
+            },
             fmt::bytes(known),
             if unknown > 0 {
                 format!(" + {unknown} of unknown size")
