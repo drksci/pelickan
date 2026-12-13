@@ -48,7 +48,7 @@ export default defineConfig({
 				'@fontsource-variable/jetbrains-mono',
 				'./src/styles/pelickan.css',
 			],
-			components: { Footer: './src/components/Footer.astro' },
+			components: { Footer: './src/components/Footer.astro', Banner: './src/components/Banner.astro' },
 			lastUpdated: false,
 			pagination: true,
 			sidebar: [
@@ -119,6 +119,7 @@ export default defineConfig({
 						{ label: 'Decisions', slug: 'project/decisions' },
 						{ label: 'History', slug: 'project/history' },
 						{ label: 'Glossary', slug: 'project/glossary' },
+						{ label: 'Support Pelickan', slug: 'support' },
 					],
 				},
 			],

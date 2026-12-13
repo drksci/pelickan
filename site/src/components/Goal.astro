@@ -1,0 +1,22 @@
+---
+// A funding goal card: what it costs, what it unlocks, where the price comes from.
+interface Props { title: string; cost: string; period: string; unlocks: string; source: string; sourceLabel: string; }
+const { title, cost, period, unlocks, source, sourceLabel } = Astro.props;
+---
+
+<div class="pk-goal">
+	<p class="pk-goal-title">{title}</p>
+	<p class="pk-goal-cost"><strong>{cost}</strong> <span>{period}</span></p>
+	<p class="pk-goal-text">{unlocks}</p>
+	<p class="pk-goal-src">Price from <a href={source}>{sourceLabel}</a>, checked 13 December 2026.</p>
+</div>
+
+<style>
+	.pk-goal { border: 1px solid var(--sl-color-hairline); border-radius: 8px; padding: 1rem 1.25rem; margin: 1rem 0; }
+	.pk-goal p { margin: 0; }
+	.pk-goal-title { font-weight: 600; color: var(--sl-color-white); }
+	.pk-goal-cost { font-size: var(--sl-text-2xl); margin-top: 0.25rem; box-shadow: inset 0 -0.35em 0 #ffc72c55; width: fit-content; }
+	.pk-goal-cost span { font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); }
+	.pk-goal-text { margin-top: 0.5rem; }
+	.pk-goal-src { margin-top: 0.5rem; font-size: var(--sl-text-xs); color: var(--sl-color-gray-3); }
+</style>

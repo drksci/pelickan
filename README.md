@@ -21,6 +21,7 @@
 <p align="center">
   <a href="https://github.com/drksci/pelickan/releases/latest"><img src="https://img.shields.io/github/v/release/drksci/pelickan?include_prereleases&label=download&color=FFC72C&labelColor=18181B&style=flat-square" alt="Download the latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-FFC72C?labelColor=18181B&style=flat-square" alt="MIT licence"></a>
+  <a href="https://ko-fi.com/Z6F22BJVPR"><img src="https://img.shields.io/badge/support-Ko--fi-FFC72C?labelColor=18181B&style=flat-square" alt="Support Pelickan on Ko-fi"></a>
 </p>
 
 <p align="center">
@@ -65,6 +66,18 @@ The installer script checks its download against a checksum, but only with `sha2
 From source (Rust 1.88+): `cargo install --git https://github.com/drksci/pelickan pelickan`
 
 </details>
+
+## Help put it in the stores
+
+Pelickan is free and open source. Your support pays for the store listings and signing that get it onto more devices:
+
+| Goal | Cost | Unlocks |
+|---|---|---|
+| Google Play listing | US$25, one time ([source](https://support.google.com/googleplay/android-developer/answer/6112435)) | Install from the Play Store, with updates |
+| Apple App Store listing | US$99 a year ([source](https://developer.apple.com/programs/enroll/)) | iPhone and iPad listing, and Mac signing with no first-open warning |
+| Windows code signing | Varies by provider, not yet priced | No SmartScreen warning on the installer |
+
+<p><a href="https://ko-fi.com/Z6F22BJVPR"><strong>Support on Ko-fi</strong></a> · <a href="https://drksci.github.io/pelickan/support/">Details</a></p>
 
 ## What it does
 
