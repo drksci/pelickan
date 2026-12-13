@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>pelickan — zsh — 120×36</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-tertiary-container": "#00653c",
+            "on-secondary-container": "#b8b9b4",
+            "secondary-fixed-dim": "#c6c7c2",
+            "surface-dim": "#131313",
+            "surface-container": "#201f1f",
+            "on-primary-fixed-variant": "#5a4300",
+            "on-tertiary-fixed": "#002110",
+            "surface-container-lowest": "#0e0e0e",
+            "on-primary": "#3f2e00",
+            "on-primary-fixed": "#251a00",
+            "tertiary-fixed-dim": "#49e095",
+            "inverse-on-surface": "#313030",
+            "outline": "#9b8f79",
+            "on-tertiary": "#003920",
+            "secondary": "#c6c7c2",
+            "tertiary": "#9effc4",
+            "tertiary-fixed": "#6bfdaf",
+            "on-tertiary-fixed-variant": "#005230",
+            "surface-variant": "#353534",
+            "primary-fixed-dim": "#f6bf22",
+            "surface": "#131313",
+            "surface-container-highest": "#353534",
+            "on-error": "#690005",
+            "surface-container-high": "#2a2a2a",
+            "secondary-container": "#484a46",
+            "surface-bright": "#3a3939",
+            "on-surface-variant": "#d3c5ac",
+            "secondary-fixed": "#e3e3de",
+            "primary-fixed": "#ffdf99",
+            "primary": "#ffe9bd",
+            "background": "#131313",
+            "on-primary-container": "#6f5400",
+            "on-error-container": "#ffdad6",
+            "tertiary-container": "#54e89c",
+            "inverse-primary": "#775a00",
+            "on-secondary": "#2f312e",
+            "on-secondary-fixed-variant": "#454744",
+            "outline-variant": "#4f4633",
+            "surface-tint": "#f6bf22",
+            "surface-container-low": "#1c1b1b",
+            "inverse-surface": "#e5e2e1",
+            "error": "#ffb4ab",
+            "on-secondary-fixed": "#1a1c19",
+            "primary-container": "#ffc72c",
+            "on-background": "#e5e2e1",
+            "error-container": "#93000a",
+            "on-surface": "#e5e2e1"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "JetBrains Mono"
+            ],
+            "display": [
+              "JetBrains Mono"
+            ],
+            "body": [
+              "JetBrains Mono"
+            ],
+            "label": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    @keyframes blink-cursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .cursor-blink {
+      animation: blink-cursor 1.05s infinite;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex items-center justify-center p-4 sm:p-8 antialiased selection:bg-primary-container selection:text-on-primary-fixed">
+<div class="w-full max-w-5xl rounded-xl overflow-hidden border border-outline-variant bg-surface-container-lowest flex flex-col">
+<!-- macOS Terminal Title Bar -->
+<div class="bg-surface-container-low border-b border-outline-variant px-4 py-2.5 flex items-center justify-between select-none">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-error inline-block"></span>
+<span class="w-3 h-3 rounded-full bg-primary-container inline-block"></span>
+<span class="w-3 h-3 rounded-full bg-tertiary-container inline-block"></span>
+</div>
+<div class="text-xs text-on-surface-variant tracking-tight font-normal">
+        pelickan — zsh — 120×36
+      </div>
+<div class="w-12"></div>
+</div>
+<!-- Terminal Viewport -->
+<div class="bg-surface-container-lowest flex flex-col justify-between min-h-[540px] text-sm leading-relaxed">
+<!-- TopNavBar (Shared Component) -->
+<header class="bg-surface-container-lowest dark:bg-surface-container-lowest border-b border-outline-variant dark:border-outline-variant flex items-center justify-between px-3 py-1.5 w-full">
+<div class="flex items-center gap-2">
+<span class="bg-primary-container dark:bg-primary-container text-on-primary-fixed dark:text-on-primary-fixed font-bold px-2 py-0.5 rounded-none">◆ pelickan</span>
+<span class="bg-secondary-fixed dark:bg-secondary-fixed text-on-secondary-fixed dark:text-on-secondary-fixed font-bold px-2 py-0.5">Pick a site</span>
+</div>
+<span class="text-on-surface-variant text-xs">v0.4.2</span>
+</header>
+<!-- Main TUI Canvas -->
+<main class="flex-1 px-4 py-6 flex flex-col justify-start gap-5">
+<!-- Rounded Box-Drawing Panel: Sites -->
+<div class="relative border border-primary-container/60 rounded-lg px-0 py-3 bg-surface-container-lowest">
+<!-- Inset Panel Title -->
+<div class="absolute -top-3 left-3 px-1.5 bg-surface-container-lowest text-primary-container font-bold text-sm leading-none flex items-center gap-1">
+<span>╭─</span>
+<span>Sites</span>
+<span>─╮</span>
+</div>
+<ul class="flex flex-col font-body text-sm" id="site-list">
+<!-- Row 1: Selected -->
+<li class="site-row cursor-pointer flex items-center justify-between px-3 py-1.5 bg-surface-container-low text-on-surface" data-index="0">
+<div class="flex items-center gap-2 min-w-0">
+<span class="indicator text-primary-container font-bold select-none">▌</span>
+<span class="site-title font-bold text-on-surface truncate">Geological Survey of Queensland</span>
+<span class="text-on-surface-variant hidden sm:inline">data.qld.gov.au</span>
+<span class="text-tertiary-container">[verified]</span>
+</div>
+<span class="text-on-surface-variant shrink-0 ml-4">104,806 reports</span>
+</li>
+<!-- Row 2 -->
+<li class="site-row cursor-pointer flex items-center justify-between px-3 py-1.5 text-on-surface hover:bg-surface-container-low/60" data-index="1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="indicator text-transparent font-bold select-none">▌</span>
+<span class="site-title text-on-surface truncate">data.gov.au</span>
+<span class="text-tertiary-container">[verified]</span>
+</div>
+<span class="text-on-surface-variant shrink-0 ml-4">112,430 datasets</span>
+</li>
+<!-- Row 3 -->
+<li class="site-row cursor-pointer flex items-center justify-between px-3 py-1.5 text-on-surface hover:bg-surface-container-low/60" data-index="2">
+<div class="flex items-center gap-2 min-w-0">
+<span class="indicator text-transparent font-bold select-none">▌</span>
+<span class="site-title text-on-surface truncate">Example City Open Data</span>
+<span class="text-on-surface-variant">[community]</span>
+</div>
+<span class="text-on-surface-variant shrink-0 ml-4"></span>
+</li>
+<!-- Row 4: Dim action line -->
+<li class="site-row cursor-pointer flex items-center justify-between px-3 py-1.5 text-on-surface-variant/70 hover:bg-surface-container-low/60" data-index="3">
+<div class="flex items-center gap-2 min-w-0">
+<span class="indicator text-transparent font-bold select-none">▌</span>
+<span class="site-title">+ paste any portal address</span>
+</div>
+</li>
+</ul>
+</div>
+<!-- Input Line -->
+<div class="px-1 flex items-center text-sm">
+<span class="text-primary-container font-bold mr-2">›</span>
+<span class="text-on-surface">https://</span>
+<span class="inline-block w-2.5 h-4 bg-primary-container ml-0.5 cursor-blink"></span>
+</div>
+</main>
+<!-- Footer (Shared Component) -->
+<footer class="bg-surface-container-lowest dark:bg-surface-container-lowest border-t border-outline-variant dark:border-outline-variant flex items-center justify-between px-3 py-1.5 w-full text-xs">
+<div class="flex items-center gap-2 flex-wrap">
+<span><span class="text-primary-container font-bold">↵</span> <span class="text-on-surface-variant">open</span></span>
+<span class="text-outline-variant">•</span>
+<span><span class="text-primary-container font-bold">a</span> <span class="text-on-surface-variant">add</span></span>
+<span class="text-outline-variant">•</span>
+<span><span class="text-primary-container font-bold">/</span> <span class="text-on-surface-variant">filter</span></span>
+<span class="text-outline-variant">•</span>
+<span><span class="text-primary-container font-bold">q</span> <span class="text-on-surface-variant">quit</span></span>
+</div>
+<div class="text-on-surface-variant shrink-0">
+          ↑/↓ navigate
+        </div>
+</footer>
+</div>
+</div>
+<script>
+    (function () {
+      const rows = Array.from(document.querySelectorAll('.site-row'));
+      let activeIndex = 0;
+
+      function updateSelection(newIndex) {
+        activeIndex = (newIndex + rows.length) % rows.length;
+        rows.forEach((row, idx) => {
+          const indicator = row.querySelector('.indicator');
+          const title = row.querySelector('.site-title');
+          if (idx === activeIndex) {
+            row.classList.add('bg-surface-container-low');
+            indicator.classList.remove('text-transparent');
+            indicator.classList.add('text-primary-container');
+            title.classList.add('font-bold');
+          } else {
+            row.classList.remove('bg-surface-container-low');
+            indicator.classList.add('text-transparent');
+            indicator.classList.remove('text-primary-container');
+            title.classList.remove('font-bold');
+          }
+        });
+      }
+
+      rows.forEach((row, idx) => {
+        row.addEventListener('click', () => updateSelection(idx));
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' || e.key === 'j') {
+          e.preventDefault();
+          updateSelection(activeIndex + 1);
+        } else if (e.key === 'ArrowUp' || e.key === 'k') {
+          e.preventDefault();
+          updateSelection(activeIndex - 1);
+        }
+      });
+    })();
+  </script>
+</body></html>
