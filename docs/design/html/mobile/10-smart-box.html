@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Pelickan — Smart Search</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary": "#ffffff",
+            "surface": "#fef9f1",
+            "surface-container-lowest": "#ffffff",
+            "on-primary-container": "#ffffff",
+            "inverse-primary": "#c8c6c5",
+            "surface-variant": "#e7e2da",
+            "surface-container-highest": "#e7e2da",
+            "outline-variant": "#c6c6c6",
+            "tertiary-container": "#008649",
+            "secondary": "#775a00",
+            "primary-fixed-dim": "#474646",
+            "surface-tint": "#5f5e5e",
+            "on-surface-variant": "#474747",
+            "surface-bright": "#fef9f1",
+            "inverse-on-surface": "#f5f0e8",
+            "on-tertiary-container": "#ffffff",
+            "on-tertiary-fixed": "#ffffff",
+            "inverse-surface": "#32302b",
+            "surface-container-high": "#ede7e0",
+            "secondary-fixed": "#f6bf22",
+            "on-tertiary-fixed-variant": "#85faac",
+            "surface-container": "#f3ede5",
+            "tertiary-fixed-dim": "#00522a",
+            "on-secondary-fixed": "#251a00",
+            "surface-container-low": "#f8f3eb",
+            "on-secondary-fixed-variant": "#4c3800",
+            "secondary-fixed-dim": "#d6a400",
+            "on-error-container": "#410002",
+            "primary": "#000000",
+            "tertiary": "#004523",
+            "secondary-container": "#ffce54",
+            "on-primary": "#e5e2e1",
+            "primary-container": "#3c3b3b",
+            "tertiary-fixed": "#006d3a",
+            "primary-fixed": "#5f5e5e",
+            "on-primary-fixed": "#ffffff",
+            "on-secondary-container": "#251a00",
+            "on-primary-fixed-variant": "#e5e2e1",
+            "on-error": "#ffffff",
+            "on-tertiary": "#85faac",
+            "outline": "#777777",
+            "error": "#ba1a1a",
+            "on-background": "#1d1b17",
+            "on-surface": "#1d1b17",
+            "background": "#fef9f1",
+            "error-container": "#ffdad6",
+            "surface-dim": "#ded9d2"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Geist"
+            ],
+            "display": [
+              "Geist"
+            ],
+            "body": [
+              "Geist"
+            ],
+            "label": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .cursor-blink {
+      animation: blink 1s step-end infinite;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-secondary-container selection:text-on-secondary-container flex justify-center min-h-screen">
+<!-- Mobile Viewport Container -->
+<div class="w-full max-w-md min-h-screen flex flex-col justify-between bg-surface relative overflow-hidden">
+<!-- Top Header + Search Input -->
+<div class="flex flex-col flex-1">
+<header class="px-3 pt-3 pb-2.5 bg-surface flex items-center gap-2">
+<button aria-label="Go back" class="w-9 h-9 flex items-center justify-center rounded-lg text-on-surface hover:bg-surface-container-low active:scale-95 transition-transform duration-150 shrink-0" type="button">
+<span class="material-symbols-outlined text-[22px]">arrow_back</span>
+</button>
+<!-- Focused Search Input Box -->
+<div class="flex-1 flex items-center gap-1.5 bg-surface-container-lowest border border-secondary-fixed ring-2 ring-secondary-container/60 rounded-lg px-2.5 py-2 min-h-[42px]">
+<!-- Report ID Chip -->
+<button class="inline-flex items-center gap-1 bg-surface-container text-on-surface border border-outline-variant/60 rounded px-2 py-0.5 text-xs font-medium shrink-0 hover:bg-surface-container-high active:scale-95 transition-transform" type="button">
+<span>Report ID</span>
+<span class="text-on-surface-variant text-[13px] leading-none">×</span>
+</button>
+<!-- Search Query Text + Blinking Cursor -->
+<div class="flex items-center flex-1 min-w-0">
+<span class="font-label text-sm font-medium text-on-surface tracking-tight truncate" id="search-query">CR122290</span>
+<span class="inline-block w-[1.5px] h-4 bg-primary ml-0.5 cursor-blink shrink-0"></span>
+</div>
+<!-- Clear Icon -->
+<button aria-label="Clear search" class="w-6 h-6 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-transform shrink-0" id="clear-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+</header>
+<!-- Suggestion List Area -->
+<main class="flex-1 px-3 pt-1 pb-4 space-y-4 overflow-y-auto">
+<!-- Primary & Secondary Matches -->
+<section class="space-y-1.5">
+<!-- 1. Highlighted Primary Match Row -->
+<button class="w-full text-left flex items-center justify-between gap-3 px-3 py-3 rounded-lg bg-secondary-container/30 border border-secondary-fixed/50 hover:bg-secondary-container/45 active:scale-[0.99] transition-all" type="button">
+<div class="flex items-start gap-2.5 min-w-0">
+<span class="material-symbols-outlined text-[20px] text-secondary shrink-0 mt-0.5">description</span>
+<div class="text-sm text-on-surface leading-snug">
+<span class="font-semibold">Open</span>
+<span class="text-on-surface-variant"> · </span>
+<span>Cameron 132 well completion report</span>
+<span class="text-on-surface-variant"> · </span>
+<span class="font-label text-xs font-medium bg-surface-container-lowest/80 px-1.5 py-0.5 rounded border border-outline-variant/40">CR122290</span>
+<span class="text-on-surface-variant"> · </span>
+<span class="font-label text-xs text-on-surface-variant">7 files</span>
+</div>
+</div>
+<span class="font-label text-sm text-secondary font-semibold shrink-0 pl-1">↵</span>
+</button>
+<!-- 2. Second Row: Full Text Search -->
+<button class="w-full text-left flex items-center gap-2.5 px-3 py-2.5 rounded-lg hover:bg-surface-container-low active:scale-[0.99] transition-all" type="button">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant shrink-0">search</span>
+<span class="text-sm text-on-surface">
+              Search "<span class="font-label font-medium">CR122290</span>" in all text
+            </span>
+</button>
+</section>
+<!-- 3. RECENT Section -->
+<section class="pt-1">
+<h2 class="px-3 pb-1.5 text-[11px] font-semibold tracking-wider text-on-surface-variant uppercase">RECENT</h2>
+<div class="space-y-0.5">
+<button class="w-full text-left flex items-center gap-2.5 px-3 py-2.5 rounded-lg hover:bg-surface-container-low active:scale-[0.99] transition-all" type="button">
+<span class="material-symbols-outlined text-[19px] text-on-surface-variant shrink-0">history</span>
+<span class="text-sm text-on-surface">Cameron 132</span>
+</button>
+<button class="w-full text-left flex items-center gap-2.5 px-3 py-2.5 rounded-lg hover:bg-surface-container-low active:scale-[0.99] transition-all" type="button">
+<span class="material-symbols-outlined text-[19px] text-on-surface-variant shrink-0">history</span>
+<span class="text-sm text-on-surface">Surat Basin porosity logs</span>
+</button>
+</div>
+</section>
+<!-- 4. Quick Filter Chips Row -->
+<section class="px-3 pt-1">
+<div class="flex items-center gap-2 flex-wrap">
+<button class="filter-chip inline-flex items-center px-3 py-1.5 rounded-full border border-outline-variant bg-surface-container-lowest text-xs font-medium text-on-surface hover:bg-surface-container-low active:scale-95 transition-all" type="button">
+              PDF only
+            </button>
+<button class="filter-chip inline-flex items-center px-3 py-1.5 rounded-full border border-outline-variant bg-surface-container-lowest text-xs font-medium text-on-surface hover:bg-surface-container-low active:scale-95 transition-all" type="button">
+              This year
+            </button>
+</div>
+</section>
+</main>
+</div>
+<!-- Bottom Docked Mobile QWERTY Keyboard -->
+<div class="w-full bg-surface-container-high border-t border-outline-variant/60 px-1.5 pt-2 pb-3 select-none shrink-0">
+<!-- Row 1: Q W E R T Y U I O P -->
+<div class="grid grid-cols-10 gap-1 mb-1.5">
+<button class="key-btn h-10 rounded bg-surface-container-lowest text-on-surface text-base font-normal shadow-sm border-b border-outline-variant/70 active:bg-surface-container-low flex items-center justify-center" type="button">Q</button>
+<button class="key-btn h-10 rounded bg-surface-container-lowest text-on-surface text-base font-normal shadow-sm border-b border-outline-variant/70 active:bg-surface-container-low flex items-center justify-center" type="button">W</button>
+<button class="key-btn h-10 rounded bg-surface-container-lowest text-on-surface text-base font-normal shadow-sm border-b border-outline-variant/70 active:bg-surface-container-low flex items-center justify-center" type="button">E</button>
+<button class="key-btn h-10 rounded bg-surface-container-lowest text-on-surface text-base font-normal shadow-sm border-b border-outline-variant/70 active:bg-surface-container-low flex items-center justify-center" type="button">R</button>
+<button class="key-btn h-10 rounded bg-surface-container-lowest text-on-surface text-base font-normal shadow-sm border-b border-outline-variant/70 active:bg-surface-container-low flex items-center justify-center" type="button">T</button>
+<button class="key-btn h-10 rounded bg-surface-container-lowest text-on-surface text-base font-normal shadow-sm border-b border-outline-variant/70 active:bg-surface-container-low flex items-center justify-center" type="button">Y</button>
+<button class="key-btn h-10 rounded bg-surface-container-lowest text-on-surface text-base font-normal shadow-sm border-b border-outline-variant/70 active:bg-surface-container-low flex items-center justify-center" type="button">U</button>
+<button class="key-btn h-10 rounded bg-surface-container-lowest text-on-surface text-base font-normal shadow-sm border-b border-outline-variant/70 active:bg-surface-container-low flex items-center justify-center" type="button">I</button>
+<button class="key-btn h-10 rounded bg-surface-container-lowest text-on-surface text-base font-normal shadow-sm border-b border-outline-variant/70 active:bg-surface-container-low flex items-center justify-center" type="button">O</button>
+<button class="key-btn h-10 rounded bg-surface-container-lowest text-on-surface text-base font-normal shadow-sm border-b border-outline-variant/70 active:bg-surface-container-low flex items-center justify-center" type="button">P</button>
+</div>
+<!-- Row 2: A S D F G H J K L -->
+<div class="grid grid-cols-9 gap-1 px-4 mb-1.5">
+<button class="key-btn h-10 rounded bg-surface-container-lowest text-on-surface text-base font-normal shadow-sm border-b border-outline-variant/70 active:bg-surface-container-low flex items-center justify-center" type="button">A</button>
+<button class="key-btn h-10 rounded bg-surface-container-lowest text-on-surface text-base font-normal shadow-sm border-b border-outline-variant/70 active:bg-surface-container-low flex items-center justify-center" type="button">S</button>
+<button class="key-btn h-10 rounded bg-surface-container-lowest text-on-surface text-base font-normal shadow-sm border-b border-outline-variant/70 active:bg-surface-container-low flex items-center justify-center" type="button">D</button>
+<button class="key-btn h-10 rounded bg-surface-container-lowest text-on-surface text-base font-normal shadow-sm border-b border-outline-variant/70 active:bg-surface-container-low flex items-center justify-center" type="button">F</button>
+<button class="key-btn h-10 rounded bg-surface-container-lowest text-on-surface text-base font-normal shadow-sm border-b border-outline-variant/70 active:bg-surface-container-low flex items-center justify-center" type="button">G</button>
+<button class="key-btn h-10 rounded bg-surface-container-lowest text-on-surface text-base font-normal shadow-sm border-b border-outline-variant/70 active:bg-surface-container-low flex items-center justify-center" type="button">H</button>
+<button class="key-btn h-10 rounded bg-surface-container-lowest text-on-surface text-base font-normal shadow-sm border-b border-outline-variant/70 active:bg-surface-container-low flex items-center justify-center" type="button">J</button>
+<button class="key-btn h-10 rounded bg-surface-container-lowest text-on-surface text-base font-normal shadow-sm border-b border-outline-variant/70 active:bg-surface-container-low flex items-center justify-center" type="button">K</button>
+<button class="key-btn h-10 rounded bg-surface-container-lowest text-on-surface text-base font-normal shadow-sm border-b border-outline-variant/70 active:bg-surface-container-low flex items-center justify-center" type="button">L</button>
+</div>
+<!-- Row 3: Shift + Z X C V B N M + Backspace -->
+<div class="flex items-center gap-1 mb-1.5">
+<button aria-label="Shift" class="w-11 h-10 rounded bg-surface-dim text-on-surface shadow-sm border-b border-outline-variant/70 active:bg-surface-container flex items-center justify-center shrink-0" type="button">
+<span class="material-symbols-outlined text-[20px]">shift</span>
+</button>
+<div class="grid grid-cols-7 gap-1 flex-1">
+<button class="key-btn h-10 rounded bg-surface-container-lowest text-on-surface text-base font-normal shadow-sm border-b border-outline-variant/70 active:bg-surface-container-low flex items-center justify-center" type="button">Z</button>
+<button class="key-btn h-10 rounded bg-surface-container-lowest text-on-surface text-base font-normal shadow-sm border-b border-outline-variant/70 active:bg-surface-container-low flex items-center justify-center" type="button">X</button>
+<button class="key-btn h-10 rounded bg-surface-container-lowest text-on-surface text-base font-normal shadow-sm border-b border-outline-variant/70 active:bg-surface-container-low flex items-center justify-center" type="button">C</button>
+<button class="key-btn h-10 rounded bg-surface-container-lowest text-on-surface text-base font-normal shadow-sm border-b border-outline-variant/70 active:bg-surface-container-low flex items-center justify-center" type="button">V</button>
+<button class="key-btn h-10 rounded bg-surface-container-lowest text-on-surface text-base font-normal shadow-sm border-b border-outline-variant/70 active:bg-surface-container-low flex items-center justify-center" type="button">B</button>
+<button class="key-btn h-10 rounded bg-surface-container-lowest text-on-surface text-base font-normal shadow-sm border-b border-outline-variant/70 active:bg-surface-container-low flex items-center justify-center" type="button">N</button>
+<button class="key-btn h-10 rounded bg-surface-container-lowest text-on-surface text-base font-normal shadow-sm border-b border-outline-variant/70 active:bg-surface-container-low flex items-center justify-center" type="button">M</button>
+</div>
+<button aria-label="Backspace" class="w-11 h-10 rounded bg-surface-dim text-on-surface shadow-sm border-b border-outline-variant/70 active:bg-surface-container flex items-center justify-center shrink-0" id="backspace-btn" type="button">
+<span class="material-symbols-outlined text-[20px]">backspace</span>
+</button>
+</div>
+<!-- Row 4: 123 + Space + Search -->
+<div class="flex items-center gap-1.5">
+<button class="w-16 h-10 rounded bg-surface-dim text-on-surface text-xs font-medium shadow-sm border-b border-outline-variant/70 active:bg-surface-container flex items-center justify-center shrink-0" type="button">
+          123
+        </button>
+<button class="flex-1 h-10 rounded bg-surface-container-lowest text-on-surface-variant text-xs font-normal shadow-sm border-b border-outline-variant/70 active:bg-surface-container-low flex items-center justify-center" type="button">
+          space
+        </button>
+<button class="w-20 h-10 rounded bg-primary text-on-primary text-xs font-semibold shadow-sm active:scale-95 transition-transform flex items-center justify-center shrink-0" type="button">
+          Search
+        </button>
+</div>
+</div>
+</div>
+<script>
+    const queryEl = document.getElementById('search-query');
+    const clearBtn = document.getElementById('clear-btn');
+    const backspaceBtn = document.getElementById('backspace-btn');
+
+    document.querySelectorAll('.key-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        queryEl.textContent += btn.textContent.trim();
+      });
+    });
+
+    backspaceBtn.addEventListener('click', () => {
+      queryEl.textContent = queryEl.textContent.slice(0, -1);
+    });
+
+    clearBtn.addEventListener('click', () => {
+      queryEl.textContent = '';
+    });
+
+    document.querySelectorAll('.filter-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        chip.classList.toggle('bg-secondary-container');
+        chip.classList.toggle('border-secondary-fixed');
+        chip.classList.toggle('text-on-secondary-container');
+        chip.classList.toggle('bg-surface-container-lowest');
+        chip.classList.toggle('border-outline-variant');
+      });
+    });
+  </script>
+</body></html>

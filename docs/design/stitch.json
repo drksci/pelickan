@@ -201,6 +201,54 @@
       "screen": "projects/12652747923012972028/screens/ff31fcc20f9b4590830e4848e367cef9",
       "png": "screens/tui/06-ask.png",
       "html": "html/tui/06-ask.html"
+    },
+    {
+      "slug": "desktop-11-site-home-start",
+      "title": "Pelickan \u2014 GSQ Returning User Home (Pelican)",
+      "deviceType": "DESKTOP",
+      "screen": "projects/12652747923012972028/screens/c58975556ad14aa4b184f34f5987859d",
+      "png": "screens/desktop/11-site-home-start.png",
+      "html": "html/desktop/11-site-home-start.html"
+    },
+    {
+      "slug": "desktop-12-smart-box",
+      "title": "Pelickan \u2014 Smart Search Dropdown (Pelican)",
+      "deviceType": "DESKTOP",
+      "screen": "projects/12652747923012972028/screens/b13e942b0f0d49d291fdeb7f81ad11c6",
+      "png": "screens/desktop/12-smart-box.png",
+      "html": "html/desktop/12-smart-box.html"
+    },
+    {
+      "slug": "desktop-13-dataset-primary",
+      "title": "Cameron 132 Well Completion Report \u2014 Shortcuts & Preview (Pelican)",
+      "deviceType": "DESKTOP",
+      "screen": "projects/12652747923012972028/screens/aa0234c3a12d407fb430a1b14eff1a13",
+      "png": "screens/desktop/13-dataset-primary.png",
+      "html": "html/desktop/13-dataset-primary.html"
+    },
+    {
+      "slug": "desktop-14-saved-search-basket",
+      "title": "Pelickan \u2014 Search Results & Basket (Pelican)",
+      "deviceType": "DESKTOP",
+      "screen": "projects/12652747923012972028/screens/31cd83817f784ff38240b08240a7670a",
+      "png": "screens/desktop/14-saved-search-basket.png",
+      "html": "html/desktop/14-saved-search-basket.html"
+    },
+    {
+      "slug": "mobile-09-home-start",
+      "title": "Pelickan \u2014 Mobile Site Home (Returning)",
+      "deviceType": "MOBILE",
+      "screen": "projects/12652747923012972028/screens/b67511e77f6f4b909d45ad331558c1f6",
+      "png": "screens/mobile/09-home-start.png",
+      "html": "html/mobile/09-home-start.html"
+    },
+    {
+      "slug": "mobile-10-smart-box",
+      "title": "Pelickan \u2014 Mobile Smart Search (Pelican)",
+      "deviceType": "MOBILE",
+      "screen": "projects/12652747923012972028/screens/aba3055cb681442ca5f12b70a9229866",
+      "png": "screens/mobile/10-smart-box.png",
+      "html": "html/mobile/10-smart-box.html"
     }
   ]
 }

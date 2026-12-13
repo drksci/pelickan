@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Pelickan — las near Roma · Geological Survey of Queensland</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-dim": "#ded9d2",
+            "outline-variant": "#c6c6c6",
+            "surface-container-highest": "#e7e2da",
+            "on-secondary-container": "#251a00",
+            "primary": "#000000",
+            "background": "#fef9f1",
+            "on-primary-container": "#ffffff",
+            "secondary-fixed-dim": "#d6a400",
+            "on-secondary-fixed-variant": "#4c3800",
+            "surface-container-lowest": "#ffffff",
+            "tertiary-fixed-dim": "#00522a",
+            "surface-container-high": "#ede7e0",
+            "surface": "#fef9f1",
+            "on-primary-fixed-variant": "#e5e2e1",
+            "tertiary": "#004523",
+            "inverse-on-surface": "#f5f0e8",
+            "primary-fixed-dim": "#474646",
+            "on-surface": "#1d1b17",
+            "on-secondary": "#ffffff",
+            "on-tertiary": "#85faac",
+            "on-primary": "#e5e2e1",
+            "secondary-fixed": "#f6bf22",
+            "tertiary-container": "#008649",
+            "surface-bright": "#fef9f1",
+            "secondary-container": "#ffce54",
+            "surface-container": "#f3ede5",
+            "on-surface-variant": "#474747",
+            "on-background": "#1d1b17",
+            "error-container": "#ffdad6",
+            "on-primary-fixed": "#ffffff",
+            "surface-container-low": "#f8f3eb",
+            "secondary": "#775a00",
+            "on-tertiary-fixed-variant": "#85faac",
+            "inverse-surface": "#32302b",
+            "on-error-container": "#410002",
+            "primary-fixed": "#5f5e5e",
+            "surface-variant": "#e7e2da",
+            "tertiary-fixed": "#006d3a",
+            "on-secondary-fixed": "#251a00",
+            "on-tertiary-fixed": "#ffffff",
+            "on-tertiary-container": "#ffffff",
+            "on-error": "#ffffff",
+            "outline": "#777777",
+            "surface-tint": "#5f5e5e",
+            "inverse-primary": "#c8c6c5",
+            "primary-container": "#3c3b3b",
+            "error": "#ba1a1a"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Geist"
+            ],
+            "display": [
+              "Geist"
+            ],
+            "body": [
+              "Geist"
+            ],
+            "label": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-screen flex flex-col">
+<!-- TopNavBar -->
+<header class="bg-surface-container-lowest dark:bg-inverse-surface sticky top-0 z-30 w-full shadow-[0_1px_0_0_rgba(198,198,198,0.45)]">
+<div class="flex justify-between items-center w-full px-6 max-w-[1440px] mx-auto h-14 gap-6">
+<!-- Left: Brand + Search -->
+<div class="flex items-center gap-6 flex-1 min-w-0">
+<a class="flex items-center gap-2.5 shrink-0 group" href="#">
+<div class="w-7 h-7 rounded-lg bg-primary flex items-center justify-center relative overflow-hidden">
+<span class="w-3.5 h-3.5 rounded-full bg-surface-container-lowest block -translate-x-0.5"></span>
+<span class="w-3 h-2 bg-secondary-container rounded-r-full block -ml-1"></span>
+</div>
+<span class="text-xl font-bold font-headline text-on-surface dark:text-inverse-on-surface tracking-tight">Pelickan</span>
+</a>
+<!-- Search Bar on left -->
+<div class="relative flex-1 max-w-xl">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+<input aria-label="Search geological reports" class="w-full h-9 pl-9 pr-10 bg-surface-container-low border border-outline-variant rounded-lg text-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-secondary-container focus:border-primary transition-colors duration-150" id="search-input" type="text" value="las near Roma"/>
+<kbd class="font-label text-[11px] text-on-surface-variant bg-surface-container-lowest border border-outline-variant rounded px-1.5 py-0.5 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none">/</kbd>
+</div>
+</div>
+<!-- Right: Navigation Links -->
+<nav aria-label="Primary navigation" class="hidden md:flex items-center gap-6 shrink-0">
+<a class="text-sm text-on-surface-variant dark:text-surface-variant hover:bg-surface-container dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface px-2 py-1 rounded transition-colors duration-150" href="#">Collections</a>
+<a class="text-sm border-b-2 border-primary text-primary dark:border-inverse-primary dark:text-inverse-primary font-bold pb-1 transition-colors duration-150" href="#">Datasets</a>
+<a class="text-sm text-on-surface-variant dark:text-surface-variant hover:bg-surface-container dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface px-2 py-1 rounded transition-colors duration-150" href="#">Files</a>
+<a class="text-sm text-on-surface-variant dark:text-surface-variant hover:bg-surface-container dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface px-2 py-1 rounded transition-colors duration-150" href="#">About</a>
+</nav>
+</div>
+</header>
+<!-- Filter & Watch Bar -->
+<section class="bg-surface-container-low border-b border-outline-variant/60 w-full">
+<div class="max-w-[1440px] mx-auto px-6 py-2.5 flex flex-wrap items-center justify-between gap-4">
+<!-- Left: Active filter chips + count -->
+<div class="flex flex-wrap items-center gap-2">
+<button class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-surface-container-lowest border border-outline-variant text-xs font-medium text-on-surface hover:bg-surface-container transition-colors duration-150" type="button">
+<span>Logs (LAS)</span>
+<span class="text-on-surface-variant hover:text-on-surface font-label">×</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-surface-container-lowest border border-outline-variant text-xs font-medium text-on-surface hover:bg-surface-container transition-colors duration-150" type="button">
+<span>Area: Roma 50 km</span>
+<span class="text-on-surface-variant hover:text-on-surface font-label">×</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] bg-surface-container-lowest border border-outline-variant text-xs font-medium text-on-surface hover:bg-surface-container transition-colors duration-150" type="button">
+<span>This year</span>
+<span class="text-on-surface-variant hover:text-on-surface font-label">×</span>
+</button>
+<span class="font-label text-xs text-on-surface-variant ml-2">41 reports</span>
+</div>
+<!-- Right: Watch this search + Watching pill -->
+<div class="flex items-center gap-3">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-lowest border border-outline-variant text-xs text-on-surface">
+<span class="w-2 h-2 rounded-full bg-tertiary-container inline-block"></span>
+<span class="font-medium">Watching</span>
+<span class="text-on-surface-variant">·</span>
+<span class="px-1.5 py-0.5 rounded bg-secondary-container text-on-secondary-container font-label text-[11px] font-semibold">12 new</span>
+</div>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-xs font-medium text-on-surface hover:bg-surface-container transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">notifications</span>
+<span>Watch this search</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Main Split Layout -->
+<main class="flex-1 w-full max-w-[1440px] mx-auto flex flex-col lg:flex-row">
+<!-- Left: Results Table -->
+<div class="flex-1 min-w-0 bg-surface-container-lowest">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant/70 bg-surface-container-low/60 text-[11px] font-label uppercase tracking-wider text-on-surface-variant">
+<th class="w-10 py-2.5 pl-6 pr-2">
+<input aria-label="Select all visible reports" class="w-4 h-4 rounded border-outline text-primary focus:ring-secondary-container cursor-pointer" id="select-all" type="checkbox"/>
+</th>
+<th class="w-14 py-2.5 px-2">Preview</th>
+<th class="py-2.5 px-3">ID</th>
+<th class="py-2.5 px-3">Title</th>
+<th class="py-2.5 px-3">Formats</th>
+<th class="py-2.5 px-3 text-right">Size</th>
+<th class="py-2.5 px-3">Licence</th>
+<th class="py-2.5 pl-3 pr-6 text-right">Updated</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/50 text-sm" id="results-tbody">
+<!-- Row 1 (Ticked) -->
+<tr class="report-row bg-surface-container-low/80 hover:bg-surface-container transition-colors duration-150" data-files="2" data-id="CR122290" data-size="4.2" data-title="Cameron 132 well completion report">
+<td class="py-3 pl-6 pr-2 align-middle">
+<input checked="" class="row-checkbox w-4 h-4 rounded border-outline text-primary focus:ring-secondary-container cursor-pointer" type="checkbox"/>
+</td>
+<td class="py-3 px-2 align-middle">
+<img class="w-10 h-10 rounded object-cover border border-outline-variant/70 bg-surface-container-low" data-alt="A crisp, high-contrast scientific well log diagram on a clean white paper background showing fine black geophysical curve traces and subtle yellow calibration markers. Minimalist editorial aesthetic with sharp hairlines, flat lighting, and a calm scientific mood." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDM7Bz9MneNKtTQW27L8ZFcFmkvNOk-U5r72CrPXYXMrDNsNxl-AMHwwYCo9KKN1XomBJiP3_lbZWxKlvxJVmMomXmnkTE-k5JVzXegXTH4nshqfkpY1ftqPh5uNo0cKWXoBwgtluKplaspmoGfT8VIZZEj9Me-gqcVJhGYmThKOM0t6Upwl1OOYntMb4BBHw-1f63TrdNSyUt0-KH6DLOaMDCKrKK-8RejK-ImVTYjiQ_PqIvusuF70jsuIcN0YEA"/>
+</td>
+<td class="py-3 px-3 align-middle font-label text-xs font-medium text-on-surface whitespace-nowrap">CR122290</td>
+<td class="py-3 px-3 align-middle font-medium text-on-surface">
+<a class="hover:underline" href="#">Cameron 132 well completion report</a>
+</td>
+<td class="py-3 px-3 align-middle whitespace-nowrap">
+<div class="flex items-center gap-1">
+<span class="px-1.5 py-0.5 rounded-[6px] bg-secondary-container/60 text-on-secondary-container font-label text-[11px] font-medium">LAS</span>
+<span class="px-1.5 py-0.5 rounded-[6px] bg-surface-container text-on-surface-variant font-label text-[11px]">PDF</span>
+</div>
+</td>
+<td class="py-3 px-3 align-middle text-right font-label text-xs text-on-surface-variant whitespace-nowrap">4.2 MiB</td>
+<td class="py-3 px-3 align-middle text-xs text-on-surface-variant whitespace-nowrap">CC-BY 4.0</td>
+<td class="py-3 pl-3 pr-6 align-middle text-right font-label text-xs text-on-surface-variant whitespace-nowrap">2024-08-14</td>
+</tr>
+<!-- Row 2 (Ticked) -->
+<tr class="report-row bg-surface-container-low/80 hover:bg-surface-container transition-colors duration-150" data-files="1" data-id="CR139813" data-size="1.9" data-title="Roma North 4 wireline log">
+<td class="py-3 pl-6 pr-2 align-middle">
+<input checked="" class="row-checkbox w-4 h-4 rounded border-outline text-primary focus:ring-secondary-container cursor-pointer" type="checkbox"/>
+</td>
+<td class="py-3 px-2 align-middle">
+<img class="w-10 h-10 rounded object-cover border border-outline-variant/70 bg-surface-container-low" data-alt="A minimalist geological cross-section map of the Surat Basin near Roma on crisp white paper, featuring clean black contour lines, warm off-white shading, and a small yellow location pin. High-key scientific editorial style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBVLYQqLXTT8opE6InBg3C0NT2iv3cnJOSy2nEbXHA1IjZOPGhsvPzOI_8pJCHbzBTDc50cok1yVbWrwXAq0nAKILMofBA1M2aqtNswrVwbntQErX0yHv85_gBgx1Rruk4HDjuU5n2TiBXk4yB4iW7Qlhy-mwUFQnzaxV7ntjMTxYe9NQ1T-lVKD6sGppVrbNXzTS_iZUuKK_p41PvsOSI4aKC_HINi5HR3C2hnbyzmCMu_u5f4eJJSwFYMI1nYGYM"/>
+</td>
+<td class="py-3 px-3 align-middle font-label text-xs font-medium text-on-surface whitespace-nowrap">CR139813</td>
+<td class="py-3 px-3 align-middle font-medium text-on-surface">
+<a class="hover:underline" href="#">Roma North 4 wireline log</a>
+</td>
+<td class="py-3 px-3 align-middle whitespace-nowrap">
+<div class="flex items-center gap-1">
+<span class="px-1.5 py-0.5 rounded-[6px] bg-secondary-container/60 text-on-secondary-container font-label text-[11px] font-medium">LAS</span>
+</div>
+</td>
+<td class="py-3 px-3 align-middle text-right font-label text-xs text-on-surface-variant whitespace-nowrap">1.9 MiB</td>
+<td class="py-3 px-3 align-middle text-xs text-on-surface-variant whitespace-nowrap">CC-BY 4.0</td>
+<td class="py-3 pl-3 pr-6 align-middle text-right font-label text-xs text-on-surface-variant whitespace-nowrap">2024-07-29</td>
+</tr>
+<!-- Row 3 (Ticked) -->
+<tr class="report-row bg-surface-container-low/80 hover:bg-surface-container transition-colors duration-150" data-files="3" data-id="CR147375" data-size="12.4" data-title="Durham Ranch 412 hydraulic fracturing report">
+<td class="py-3 pl-6 pr-2 align-middle">
+<input checked="" class="row-checkbox w-4 h-4 rounded border-outline text-primary focus:ring-secondary-container cursor-pointer" type="checkbox"/>
+</td>
+<td class="py-3 px-2 align-middle">
+<img class="w-10 h-10 rounded object-cover border border-outline-variant/70 bg-surface-container-low" data-alt="A clean technical document page thumbnail on white paper showing structured engineering tables, pressure-time curves in ink black, and a subtle yellow header rule. Scientific archival aesthetic with crisp typography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD6ERBjdSMM_GP50h7c26FHwgowBxIfUmWp5ixVPnJE9B0-hNgdstW32_RykY1HtMr0p2t2j6jFZ0T7lxmECv11a27DOfqmPHLrH0nUs3TKl7b7kwE2P3YMEqX2Ocv9aYOe0Z9AAHppFDN5-2kjXBw05zqZqlql80hvgnKYlC31_iXcC45eW6-KwOAPbvVOHKufJGZJT2FU2necRAz0yviXR2j9rPW7melJeND-WbNCFDTY1D7PXGLquw4K6hfSJ9U"/>
+</td>
+<td class="py-3 px-3 align-middle font-label text-xs font-medium text-on-surface whitespace-nowrap">CR147375</td>
+<td class="py-3 px-3 align-middle font-medium text-on-surface">
+<a class="hover:underline" href="#">Durham Ranch 412 hydraulic fracturing report</a>
+</td>
+<td class="py-3 px-3 align-middle whitespace-nowrap">
+<div class="flex items-center gap-1">
+<span class="px-1.5 py-0.5 rounded-[6px] bg-secondary-container/60 text-on-secondary-container font-label text-[11px] font-medium">LAS</span>
+<span class="px-1.5 py-0.5 rounded-[6px] bg-surface-container text-on-surface-variant font-label text-[11px]">PDF</span>
+<span class="px-1.5 py-0.5 rounded-[6px] bg-surface-container text-on-surface-variant font-label text-[11px]">XLSX</span>
+</div>
+</td>
+<td class="py-3 px-3 align-middle text-right font-label text-xs text-on-surface-variant whitespace-nowrap">12.4 MiB</td>
+<td class="py-3 px-3 align-middle text-xs text-on-surface-variant whitespace-nowrap">CC-BY 4.0</td>
+<td class="py-3 pl-3 pr-6 align-middle text-right font-label text-xs text-on-surface-variant whitespace-nowrap">2024-06-18</td>
+</tr>
+<!-- Row 4 (Ticked) -->
+<tr class="report-row bg-surface-container-low/80 hover:bg-surface-container transition-colors duration-150" data-files="2" data-id="CR118402" data-size="6.8" data-title="Spring Gully 88 stratigraphic correlation">
+<td class="py-3 pl-6 pr-2 align-middle">
+<input checked="" class="row-checkbox w-4 h-4 rounded border-outline text-primary focus:ring-secondary-container cursor-pointer" type="checkbox"/>
+</td>
+<td class="py-3 px-2 align-middle">
+<img class="w-10 h-10 rounded object-cover border border-outline-variant/70 bg-surface-container-low" data-alt="A stratigraphic column chart on bright white paper with clean horizontal rock layer bands in warm off-white, light grey, and ink black, accented with a single yellow depth marker. Calm scientific editorial style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAOWtHOAA6MQnzVUY0V3bzCzomQv_pYcRFMngZVrY11vG4PjYWiPYH7Ivxm1M7DP-L2_HsaJtfadDX9wIfkWopjJHHre5Hv95RMAd6CQ8svT38-U8sPnE6pXLsaSo3wTNcf3yFaOpYUNEVGGKtd-84XePucObuB-tKcp9ZQWa8b1pjKX55byds9GhEyIH3XtWU-Qm1Hd9qYvvbY_9FTLF-wNP_Zk5oRrc9rM7mcobii7-g7TrA7aZu2o5Slxw7YnpM"/>
+</td>
+<td class="py-3 px-3 align-middle font-label text-xs font-medium text-on-surface whitespace-nowrap">CR118402</td>
+<td class="py-3 px-3 align-middle font-medium text-on-surface">
+<a class="hover:underline" href="#">Spring Gully 88 stratigraphic correlation</a>
+</td>
+<td class="py-3 px-3 align-middle whitespace-nowrap">
+<div class="flex items-center gap-1">
+<span class="px-1.5 py-0.5 rounded-[6px] bg-secondary-container/60 text-on-secondary-container font-label text-[11px] font-medium">LAS</span>
+<span class="px-1.5 py-0.5 rounded-[6px] bg-surface-container text-on-surface-variant font-label text-[11px]">PDF</span>
+</div>
+</td>
+<td class="py-3 px-3 align-middle text-right font-label text-xs text-on-surface-variant whitespace-nowrap">6.8 MiB</td>
+<td class="py-3 px-3 align-middle text-xs text-on-surface-variant whitespace-nowrap">CC-BY 4.0</td>
+<td class="py-3 pl-3 pr-6 align-middle text-right font-label text-xs text-on-surface-variant whitespace-nowrap">2024-05-11</td>
+</tr>
+<!-- Row 5 (Ticked) -->
+<tr class="report-row bg-surface-container-low/80 hover:bg-surface-container transition-colors duration-150" data-files="2" data-id="CR114509" data-size="8.1" data-title="Combabula 214 wireline log &amp; core analysis">
+<td class="py-3 pl-6 pr-2 align-middle">
+<input checked="" class="row-checkbox w-4 h-4 rounded border-outline text-primary focus:ring-secondary-container cursor-pointer" type="checkbox"/>
+</td>
+<td class="py-3 px-2 align-middle">
+<img class="w-10 h-10 rounded object-cover border border-outline-variant/70 bg-surface-container-low" data-alt="A high-key overhead photograph of a sedimentary rock core sample tray on a clean white laboratory table, accompanied by a small yellow scale bar and crisp black depth labels. Bright, neutral lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDeE7Ub6Ycxr9t8ybNOR6Ptbb1fzfW2-8DHUfDbitqqbm-X0ZfqEZo41bmEqSlQde-df6s9LXmLcZnxOfBlat6rPwU9gUpDuHcRNG7GRo2luiSRkgbKrRvfgnUzrrOxzjtUpra8ca1rTDHJyUPqaWA8eio0g32wkKnFXvRaQSYuFu2MdVtENWEOpPOpbvjKmlma3XSwa-TNfdCMEtTDVu6tl0q3h_KQvZi3FJ_yB5qvGmnNFJyk_d0uVg_ImSbNAwc"/>
+</td>
+<td class="py-3 px-3 align-middle font-label text-xs font-medium text-on-surface whitespace-nowrap">CR114509</td>
+<td class="py-3 px-3 align-middle font-medium text-on-surface">
+<a class="hover:underline" href="#">Combabula 214 wireline log &amp; core analysis</a>
+</td>
+<td class="py-3 px-3 align-middle whitespace-nowrap">
+<div class="flex items-center gap-1">
+<span class="px-1.5 py-0.5 rounded-[6px] bg-secondary-container/60 text-on-secondary-container font-label text-[11px] font-medium">LAS</span>
+<span class="px-1.5 py-0.5 rounded-[6px] bg-surface-container text-on-surface-variant font-label text-[11px]">XLSX</span>
+</div>
+</td>
+<td class="py-3 px-3 align-middle text-right font-label text-xs text-on-surface-variant whitespace-nowrap">8.1 MiB</td>
+<td class="py-3 px-3 align-middle text-xs text-on-surface-variant whitespace-nowrap">CC-BY 4.0</td>
+<td class="py-3 pl-3 pr-6 align-middle text-right font-label text-xs text-on-surface-variant whitespace-nowrap">2024-04-03</td>
+</tr>
+<!-- Row 6 (Ticked) -->
+<tr class="report-row bg-surface-container-low/80 hover:bg-surface-container transition-colors duration-150" data-files="1" data-id="CR109821" data-size="4.6" data-title="Pleasant Hills 19 well completion report">
+<td class="py-3 pl-6 pr-2 align-middle">
+<input checked="" class="row-checkbox w-4 h-4 rounded border-outline text-primary focus:ring-secondary-container cursor-pointer" type="checkbox"/>
+</td>
+<td class="py-3 px-2 align-middle">
+<img class="w-10 h-10 rounded object-cover border border-outline-variant/70 bg-surface-container-low" data-alt="A minimalist archival cover page of a Queensland geological survey report on warm off-white paper with crisp black sans-serif typography and a thin yellow accent line. Clean editorial aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD5-1w0zUea6GzlFZk3RCjtbWiQ3upkqgc4nH8t18PFN1o3QRAQ1zUqPT5qEPf6mZpGFgHLfCV4ki2YfgtDxymTDT4-2yp8r5KmP50l41loT3iUJlz2_4xlATz6qV8XgwHsFYWUKG_KxehxJnu78IMiOpR-CYJubhBUrwwnoQ9Nvb7JbrwWAar2dLVr2TPrkXrocO-EllrYuIWKWoUzioweJ4-XXsR9zgwuF3n3L5h_53I-l32JtUHGaUq0I4DZGlM"/>
+</td>
+<td class="py-3 px-3 align-middle font-label text-xs font-medium text-on-surface whitespace-nowrap">CR109821</td>
+<td class="py-3 px-3 align-middle font-medium text-on-surface">
+<a class="hover:underline" href="#">Pleasant Hills 19 well completion report</a>
+</td>
+<td class="py-3 px-3 align-middle whitespace-nowrap">
+<div class="flex items-center gap-1">
+<span class="px-1.5 py-0.5 rounded-[6px] bg-secondary-container/60 text-on-secondary-container font-label text-[11px] font-medium">LAS</span>
+<span class="px-1.5 py-0.5 rounded-[6px] bg-surface-container text-on-surface-variant font-label text-[11px]">PDF</span>
+</div>
+</td>
+<td class="py-3 px-3 align-middle text-right font-label text-xs text-on-surface-variant whitespace-nowrap">4.6 MiB</td>
+<td class="py-3 px-3 align-middle text-xs text-on-surface-variant whitespace-nowrap">CC-BY 4.0</td>
+<td class="py-3 pl-3 pr-6 align-middle text-right font-label text-xs text-on-surface-variant whitespace-nowrap">2024-03-19</td>
+</tr>
+<!-- Row 7 (Unticked) -->
+<tr class="report-row hover:bg-surface-container-low transition-colors duration-150" data-files="2" data-id="CR141055" data-size="3.4" data-title="Fairview 305 coal seam gas production log">
+<td class="py-3 pl-6 pr-2 align-middle">
+<input class="row-checkbox w-4 h-4 rounded border-outline text-primary focus:ring-secondary-container cursor-pointer" type="checkbox"/>
+</td>
+<td class="py-3 px-2 align-middle">
+<img class="w-10 h-10 rounded object-cover border border-outline-variant/70 bg-surface-container-low" data-alt="A clean time-series production graph on white paper showing fine black data lines and a subtle warm grey grid, representing coal seam gas flow rates. Crisp scientific aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCvWXfkYH7Sqx68BWDywONqSpzWUBpcaYtAOPtCP8aW3_grujLiHkr2y6AYEytCiBmSgRfTA6Bmttwxx5jye5l3hEej8fyeN9--363UE4kGFRTyRkMhomou5tXyf6oEUmi6UIg1Se4WLXftF_wgZyaViISYG-0Q5YUesYx1R0vHFXzJZj0bV_6GlwBpQjLZ3oQSfLfgKgrPWCw9XUBLS04i3Q0DWhgL8zFBjilfkCdNP7x7RQaPv64dqF2cpAT0xWc"/>
+</td>
+<td class="py-3 px-3 align-middle font-label text-xs font-medium text-on-surface whitespace-nowrap">CR141055</td>
+<td class="py-3 px-3 align-middle font-medium text-on-surface">
+<a class="hover:underline" href="#">Fairview 305 coal seam gas production log</a>
+</td>
+<td class="py-3 px-3 align-middle whitespace-nowrap">
+<div class="flex items-center gap-1">
+<span class="px-1.5 py-0.5 rounded-[6px] bg-secondary-container/60 text-on-secondary-container font-label text-[11px] font-medium">LAS</span>
+<span class="px-1.5 py-0.5 rounded-[6px] bg-surface-container text-on-surface-variant font-label text-[11px]">XLSX</span>
+</div>
+</td>
+<td class="py-3 px-3 align-middle text-right font-label text-xs text-on-surface-variant whitespace-nowrap">3.4 MiB</td>
+<td class="py-3 px-3 align-middle text-xs text-on-surface-variant whitespace-nowrap">CC-BY 4.0</td>
+<td class="py-3 pl-3 pr-6 align-middle text-right font-label text-xs text-on-surface-variant whitespace-nowrap">2024-02-27</td>
+</tr>
+<!-- Row 8 (Unticked) -->
+<tr class="report-row hover:bg-surface-container-low transition-colors duration-150" data-files="2" data-id="CR132904" data-size="5.7" data-title="Scotia 42 formation evaluation">
+<td class="py-3 pl-6 pr-2 align-middle">
+<input class="row-checkbox w-4 h-4 rounded border-outline text-primary focus:ring-secondary-container cursor-pointer" type="checkbox"/>
+</td>
+<td class="py-3 px-2 align-middle">
+<img class="w-10 h-10 rounded object-cover border border-outline-variant/70 bg-surface-container-low" data-alt="A clean geophysical well log plot on white paper with gamma ray and resistivity curves in ink black, framed by crisp hairline borders. Minimalist scientific document style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBn87uqF3acWbdgEnRsRFkgEuCy_mGNfa_qLuewfV8SnhTDrsCLs8Qk8VRB2qBAOfifHkRFEQDTNgkZNYX6BpIal5l4RnH_f88j2VCA5TjyJUo4jnvWlavL4Y1x--goVloze5OLxOdenfExfRJUgGvxDVGuHHSfwmU6xqXH7SijssI28C4kljriYW5m-UfT_DoPNtpvHuPafKY4az1XWCtvgjVzT7KObLTY1rQCgpoKlZLR6og2ZmI1QTfm2AbL37Q"/>
+</td>
+<td class="py-3 px-3 align-middle font-label text-xs font-medium text-on-surface whitespace-nowrap">CR132904</td>
+<td class="py-3 px-3 align-middle font-medium text-on-surface">
+<a class="hover:underline" href="#">Scotia 42 formation evaluation</a>
+</td>
+<td class="py-3 px-3 align-middle whitespace-nowrap">
+<div class="flex items-center gap-1">
+<span class="px-1.5 py-0.5 rounded-[6px] bg-secondary-container/60 text-on-secondary-container font-label text-[11px] font-medium">LAS</span>
+<span class="px-1.5 py-0.5 rounded-[6px] bg-surface-container text-on-surface-variant font-label text-[11px]">PDF</span>
+</div>
+</td>
+<td class="py-3 px-3 align-middle text-right font-label text-xs text-on-surface-variant whitespace-nowrap">5.7 MiB</td>
+<td class="py-3 px-3 align-middle text-xs text-on-surface-variant whitespace-nowrap">CC-BY 4.0</td>
+<td class="py-3 pl-3 pr-6 align-middle text-right font-label text-xs text-on-surface-variant whitespace-nowrap">2024-01-15</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Right: Docked 360px wide Basket Drawer -->
+<aside class="w-full lg:w-[360px] shrink-0 bg-surface-container-low border-t lg:border-t-0 lg:border-l border-outline-variant/70 flex flex-col justify-between">
+<div>
+<!-- Basket Header -->
+<div class="px-5 py-3.5 border-b border-outline-variant/60 bg-surface-container-lowest flex items-center justify-between">
+<h2 class="font-label text-xs font-semibold text-on-surface tracking-tight" id="basket-header">
+            Basket · 6 reports · 11 files · 38 MiB
+          </h2>
+</div>
+<!-- Basket Items List -->
+<ul class="divide-y divide-outline-variant/50 max-h-[420px] overflow-y-auto" id="basket-list">
+<!-- Populated by JS or initial state -->
+</ul>
+</div>
+<!-- Basket Bottom Controls -->
+<div class="p-5 border-t border-outline-variant/60 bg-surface-container-lowest space-y-3.5">
+<!-- Preset Selector -->
+<div class="flex items-center justify-between">
+<label class="text-xs text-on-surface-variant font-medium" for="preset-select">Preset</label>
+<button class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface-container-low border border-outline-variant text-xs font-medium text-on-surface hover:bg-surface-container transition-colors duration-150" id="preset-select" type="button">
+<span>Get: Logs (LAS)</span>
+<span class="text-[10px] text-on-surface-variant">▾</span>
+</button>
+</div>
+<!-- Free-space check bar -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between font-label text-[11px] text-on-surface-variant">
+<span id="space-check-text">38 MiB · 410 GiB free ✓</span>
+<span class="text-tertiary-container font-medium">Ready</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-secondary-container rounded-full" style="width: 14%;"></div>
+</div>
+</div>
+<!-- Primary Black CTA -->
+<button class="w-full py-2.5 px-4 rounded-lg bg-primary text-on-primary-fixed font-medium text-sm hover:bg-primary-container transition-colors duration-150 flex items-center justify-center gap-2" id="get-cta" type="button">
+<span class="material-symbols-outlined text-[18px]">download</span>
+<span id="get-cta-text">Get 11 files · 38 MiB</span>
+</button>
+</div>
+</aside>
+</main>
+<!-- Footer -->
+<footer class="bg-surface-container-low dark:bg-inverse-surface border-t border-outline-variant dark:border-outline w-full mt-auto">
+<div class="flex justify-between items-center w-full px-6 py-2 max-w-[1440px] mx-auto">
+<p class="font-label text-xs text-on-surface-variant dark:text-surface-variant">
+        ↵ open  g get  ␣ tick · Geological Survey of Queensland
+      </p>
+<div class="flex items-center gap-5">
+<a class="font-label text-xs text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">Collections</a>
+<a class="font-label text-xs text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">Datasets</a>
+<a class="font-label text-xs text-on-surface-variant dark:text-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">Help</a>
+</div>
+</div>
+</footer>
+<script>
+    (function () {
+      const tbody = document.getElementById('results-tbody');
+      const basketList = document.getElementById('basket-list');
+      const basketHeader = document.getElementById('basket-header');
+      const spaceCheckText = document.getElementById('space-check-text');
+      const getCtaText = document.getElementById('get-cta-text');
+      const selectAll = document.getElementById('select-all');
+      const searchInput = document.getElementById('search-input');
+
+      function updateBasket() {
+        const rows = Array.from(tbody.querySelectorAll('.report-row'));
+        const checkedRows = rows.filter(r => r.querySelector('.row-checkbox').checked);
+
+        let totalFiles = 0;
+        let totalSize = 0;
+        basketList.innerHTML = '';
+
+        checkedRows.forEach(row => {
+          const id = row.dataset.id;
+          const title = row.dataset.title;
+          const files = parseInt(row.dataset.files, 10);
+          const size = parseFloat(row.dataset.size);
+
+          totalFiles += files;
+          totalSize += size;
+
+          row.classList.add('bg-surface-container-low/80');
+
+          const li = document.createElement('li');
+          li.className = 'px-5 py-3 flex items-start justify-between gap-3 hover:bg-surface-container/60 transition-colors duration-150';
+          li.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <span class="font-label text-xs font-semibold text-on-surface">${id}</span>
+                <span class="font-label text-[11px] text-on-surface-variant">${files} ${files === 1 ? 'file' : 'files'} · ${size.toFixed(1)} MiB</span>
+              </div>
+              <p class="text-xs text-on-surface-variant truncate mt-0.5">${title}</p>
+            </div>
+            <button type="button" data-remove-id="${id}" aria-label="Remove ${id} from basket" class="remove-btn text-on-surface-variant hover:text-on-surface font-label text-sm leading-none px-1 py-0.5 rounded hover:bg-surface-container-high transition-colors">×</button>
+          `;
+          basketList.appendChild(li);
+        });
+
+        rows.filter(r => !r.querySelector('.row-checkbox').checked).forEach(r => {
+          r.classList.remove('bg-surface-container-low/80');
+        });
+
+        const roundedSize = Math.round(totalSize);
+        const reportCount = checkedRows.length;
+        basketHeader.textContent = `Basket · ${reportCount} ${reportCount === 1 ? 'report' : 'reports'} · ${totalFiles} ${totalFiles === 1 ? 'file' : 'files'} · ${roundedSize} MiB`;
+        spaceCheckText.textContent = `${roundedSize} MiB · 410 GiB free ✓`;
+        getCtaText.textContent = `Get ${totalFiles} ${totalFiles === 1 ? 'file' : 'files'} · ${roundedSize} MiB`;
+
+        selectAll.checked = checkedRows.length === rows.length && rows.length > 0;
+        selectAll.indeterminate = checkedRows.length > 0 && checkedRows.length < rows.length;
+      }
+
+      tbody.addEventListener('change', (e) => {
+        if (e.target.classList.contains('row-checkbox')) {
+          updateBasket();
+        }
+      });
+
+      basketList.addEventListener('click', (e) => {
+        const btn = e.target.closest('.remove-btn');
+        if (!btn) return;
+        const id = btn.dataset.removeId;
+        const row = tbody.querySelector(`.report-row[data-id="${id}"]`);
+        if (row) {
+          row.querySelector('.row-checkbox').checked = false;
+          updateBasket();
+        }
+      });
+
+      selectAll.addEventListener('change', () => {
+        const checkboxes = tbody.querySelectorAll('.row-checkbox');
+        checkboxes.forEach(cb => { cb.checked = selectAll.checked; });
+        updateBasket();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && document.activeElement !== searchInput) {
+          e.preventDefault();
+          searchInput.focus();
+          searchInput.select();
+        }
+      });
+
+      updateBasket();
+    })();
+  </script>
+</body></html>

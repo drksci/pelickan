@@ -36,6 +36,14 @@ Collections for the site, with counts. `--sort count|name`, `--limit N`.
 
 Server search with `package_search`. Filters as `--filter field=value` (repeatable), `--bbox minx,miny,maxx,maxy`, `--since YYYY-MM-DD`, `--sort`, `--limit`, `--page`. `--local` searches the offline index instead and prints how much of the site it covers.
 
+### `pelickan open <link-or-id>`
+
+The smart box on the command line. Takes a portal link, an identifier matching the template's `identifiers` (`CR122290`), or a DOI, and prints the dataset as `show` does. With no single match it lists the best ones. `--get` then runs the preflight for the primary files.
+
+### `pelickan cite <dataset>`
+
+Prints a citation. `--format bibtex|ris|csl-json|text` (default from the template's `citation.formats`). `--copy` puts it on the clipboard.
+
 ### `pelickan packages <collection>`
 
 Datasets in a collection: same paging, sort and filter options as `search`.
@@ -50,7 +58,7 @@ Text preview: PDF text with page numbers, aligned tables, LAS headers and curves
 
 ### `pelickan get <target>`
 
-Target is a file (`<dataset>/<file>`), a dataset or a collection (`--collection <slug>`). Runs the preflight: count, total size where known, free space, any new hosts. `--formats pdf,las` limits by format, `--dry-run` prints the plan, `--parallel N`, `--limit-rate 2M`. Interrupted gets resume on the next run.
+Target is a file (`<dataset>/<file>`), a dataset or a collection (`--collection <slug>`). A dataset target fetches its primary files (`files.primary`); `--all` fetches every file and `--preset "Logs (LAS)"` uses a template preset. Runs the preflight: count, total size where known, free space, any new hosts. `--formats pdf,las` limits by format, `--dry-run` prints the plan, `--parallel N`, `--limit-rate 2M`. Interrupted gets resume on the next run.
 
 A file whose portal asks for a person ([File fetch](architecture.md#file-fetch)) uses the desktop app's session for that site, or one set with `pelickan session set`. With neither, the get stops at that file with exit code 7. `--browser` instead opens each such file in the system browser and watches the download folder.
 
@@ -66,7 +74,7 @@ Pelickan never fetches or solves the check itself. A session is sent only to the
 
 ### `pelickan watch <collection>` / `pelickan unwatch <collection>`
 
-Watch a collection for new or changed datasets. `--mirror` also keeps its files in sync.
+Watch a collection for new or changed datasets. `--mirror` also keeps its files in sync. `pelickan watch --search <query>` (with the same filters as `search`, or `--bbox`) watches a saved search instead.
 
 ### `pelickan sync`
 
