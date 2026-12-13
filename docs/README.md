@@ -7,6 +7,8 @@ Design documents for Pelickan, a CKAN explorer for Android, iOS, Windows, macOS,
 - [Product](product.md): audience, platforms, user path, desktop and phone wireframes, optional AI assistance, keys.
 - [Features](features.md): every specified feature and where it lives.
 - [Terminal: TUI and CLI](cli.md): commands, options, exit codes, TUI.
+- [User journeys](design/journeys.md): screen designs for desktop, phone and terminal, made with Google Stitch.
+- [Design system](design/DESIGN.md): colours, type, components and the terminal theme.
 
 **Templates**
 

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>pelickan — Pick a site</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-background": "#e7dff2",
+            "on-secondary-fixed": "#3f001c",
+            "tertiary-fixed-dim": "#4fdf9a",
+            "error": "#ffb4ab",
+            "primary-container": "#7d56f4",
+            "on-primary-container": "#fffbff",
+            "on-tertiary-fixed": "#002111",
+            "inverse-on-surface": "#322e3c",
+            "outline": "#948ea0",
+            "secondary-container": "#91074a",
+            "on-tertiary-container": "#f2fff3",
+            "on-tertiary": "#003921",
+            "error-container": "#93000a",
+            "primary-fixed": "#e7deff",
+            "on-tertiary-fixed-variant": "#005232",
+            "background": "#14121e",
+            "surface-container-highest": "#363341",
+            "on-surface-variant": "#cac3d7",
+            "on-secondary-fixed-variant": "#8d0348",
+            "tertiary": "#4fdf9a",
+            "surface": "#14121e",
+            "surface-container-low": "#1d1a27",
+            "on-primary-fixed-variant": "#4e17c4",
+            "inverse-primary": "#663cdc",
+            "primary-fixed-dim": "#cdbdff",
+            "surface-dim": "#14121e",
+            "on-error": "#690005",
+            "on-error-container": "#ffdad6",
+            "secondary-fixed": "#ffd9e2",
+            "on-primary": "#360096",
+            "primary": "#cdbdff",
+            "on-secondary": "#650031",
+            "on-primary-fixed": "#1f005f",
+            "on-surface": "#e7dff2",
+            "surface-container-high": "#2b2836",
+            "secondary-fixed-dim": "#ffb1c7",
+            "on-secondary-container": "#ff9bb9",
+            "surface-tint": "#cdbdff",
+            "tertiary-container": "#008555",
+            "surface-variant": "#363341",
+            "surface-container-lowest": "#0f0c19",
+            "outline-variant": "#494455",
+            "surface-container": "#211e2b",
+            "tertiary-fixed": "#70fcb5",
+            "inverse-surface": "#e7dff2",
+            "secondary": "#ffb1c7",
+            "surface-bright": "#3b3745"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-xl": "2rem",
+            "margin": "1.5rem",
+            "space-lg": "1.5rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "gutter": "1rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "body-lg": ["JetBrains Mono"],
+            "body-sm": ["JetBrains Mono"],
+            "headline-sm": ["JetBrains Mono"],
+            "label-lg": ["JetBrains Mono"],
+            "headline-md": ["JetBrains Mono"],
+            "body-md": ["JetBrains Mono"],
+            "label-sm": ["JetBrains Mono"],
+            "headline-lg": ["JetBrains Mono"],
+            "label-md": ["JetBrains Mono"]
+          },
+          "fontSize": {
+            "body-lg": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-sm": ["13px", { "lineHeight": "18px", "fontWeight": "700" }],
+            "label-lg": ["13px", { "lineHeight": "18px", "fontWeight": "700" }],
+            "headline-md": ["14px", { "lineHeight": "20px", "fontWeight": "700" }],
+            "body-md": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "400" }],
+            "headline-lg": ["16px", { "lineHeight": "24px", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    @keyframes blink-cursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .tui-cursor {
+      animation: blink-cursor 1.05s steps(1, end) infinite;
+    }
+    .tui-grid {
+      font-variant-ligatures: none;
+      font-feature-settings: "liga" 0, "calt" 0;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-background font-body-md text-body-md min-h-screen flex items-center justify-center p-space-md sm:p-space-xl antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- macOS-style Terminal Window -->
+<div class="w-full max-w-[920px] bg-surface border border-outline-variant rounded-xl overflow-hidden flex flex-col tui-grid">
+<!-- Minimal Terminal Title Bar -->
+<div class="bg-surface-container-low border-b border-outline-variant px-space-md py-2.5 flex items-center justify-between select-none">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-error inline-block"></span>
+<span class="w-3 h-3 rounded-full bg-secondary inline-block"></span>
+<span class="w-3 h-3 rounded-full bg-tertiary inline-block"></span>
+</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant tracking-tight">
+        pelickan — zsh — 120×36
+      </div>
+<div class="w-12"></div>
+</div>
+<!-- TUI Viewport -->
+<div class="flex flex-col min-h-[480px] justify-between bg-surface">
+<!-- TopNavBar (Shared Component) -->
+<header class="bg-surface-container-low border-b border-outline-variant flex justify-between items-center w-full px-space-md py-space-xs">
+<div class="flex items-center gap-space-sm">
+<span class="text-label-lg font-label-lg bg-primary-container text-on-primary-container px-2 py-0.5 rounded">◆ pelickan</span>
+<span class="text-on-primary bg-primary px-2 py-0.5 rounded font-label-md text-label-md">Pick a site</span>
+</div>
+<div class="hidden sm:block font-label-sm text-label-sm text-outline">
+          v0.4.2
+        </div>
+</header>
+<!-- Main TUI Canvas -->
+<main class="flex-1 px-space-md py-space-lg flex flex-col gap-space-md">
+<!-- Rounded Box-Drawing Panel: ╭─ Sites ─╮ -->
+<section aria-label="Sites" class="w-full">
+<!-- Top Border -->
+<div class="flex items-center text-primary-container font-body-md text-body-md leading-none select-none overflow-hidden whitespace-nowrap">
+<span>╭─</span>
+<span class="text-primary font-label-md text-label-md px-1.5">Sites</span>
+<span class="flex-1 overflow-hidden">────────────────────────────────────────────────────────────────────────────────────────────────────────────</span>
+<span>╮</span>
+</div>
+<!-- Panel Body with Left/Right Box-Drawing Borders -->
+<div class="border-l border-r border-primary-container/70 bg-surface-container-low/40 py-space-sm">
+<ul aria-label="Available open data portals" class="flex flex-col" id="site-list" role="listbox">
+<!-- Selected Row -->
+<li aria-selected="true" class="site-row cursor-pointer flex items-center justify-between px-space-sm py-1.5 bg-surface-container-high text-on-primary-container transition-none" data-index="0" role="option">
+<div class="flex items-center gap-2 min-w-0">
+<span class="indicator text-primary-container font-headline-md text-headline-md select-none w-3 inline-block">▌</span>
+<span class="site-name font-headline-sm text-headline-sm text-on-primary-container truncate">Geological Survey of Queensland</span>
+<span class="site-host font-body-md text-body-md text-on-surface-variant hidden sm:inline">data.qld.gov.au</span>
+<span class="font-label-sm text-label-sm text-tertiary">[verified]</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant whitespace-nowrap ml-space-md">104,806 reports</span>
+</li>
+<!-- Second Row -->
+<li aria-selected="false" class="site-row cursor-pointer flex items-center justify-between px-space-sm py-1.5 text-on-surface hover:bg-surface-container transition-none" data-index="1" role="option">
+<div class="flex items-center gap-2 min-w-0">
+<span class="indicator text-primary-container font-headline-md text-headline-md select-none w-3 inline-block opacity-0">▌</span>
+<span class="site-name font-body-md text-body-md text-on-surface truncate">data.gov.au</span>
+<span class="font-label-sm text-label-sm text-tertiary">[verified]</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant whitespace-nowrap ml-space-md">112,430 datasets</span>
+</li>
+<!-- Third Row -->
+<li aria-selected="false" class="site-row cursor-pointer flex items-center justify-between px-space-sm py-1.5 text-on-surface hover:bg-surface-container transition-none" data-index="2" role="option">
+<div class="flex items-center gap-2 min-w-0">
+<span class="indicator text-primary-container font-headline-md text-headline-md select-none w-3 inline-block opacity-0">▌</span>
+<span class="site-name font-body-md text-body-md text-on-surface truncate">Example City Open Data</span>
+<span class="font-label-sm text-label-sm text-primary">[community]</span>
+</div>
+<span class="font-body-sm text-body-sm text-outline whitespace-nowrap ml-space-md"></span>
+</li>
+</ul>
+<!-- Dim helper line at bottom of list -->
+<div class="px-space-sm pt-space-sm pb-0.5 flex items-center gap-2 text-outline font-body-sm text-body-sm select-none">
+<span class="w-3 inline-block"></span>
+<span>+ paste any portal address</span>
+</div>
+</div>
+<!-- Bottom Border -->
+<div class="flex items-center text-primary-container font-body-md text-body-md leading-none select-none overflow-hidden whitespace-nowrap">
+<span>╰</span>
+<span class="flex-1 overflow-hidden">────────────────────────────────────────────────────────────────────────────────────────────────────────────────────</span>
+<span>╯</span>
+</div>
+</section>
+<!-- Input Line: › https://█ -->
+<div class="flex items-center gap-2 px-space-xs pt-space-xs font-body-md text-body-md">
+<span class="text-primary font-headline-md text-headline-md select-none">›</span>
+<div class="flex items-center text-on-surface">
+<span class="text-on-surface-variant" id="url-prefix">https://</span><span class="text-on-surface" id="url-input"></span><span aria-hidden="true" class="tui-cursor inline-block w-2 h-4 bg-primary-container ml-0.5 align-middle"></span>
+</div>
+</div>
+</main>
+<!-- Footer (Shared Component: tui_key_hints) -->
+<footer class="bg-surface border-t border-outline-variant w-full flex justify-between items-center px-space-md py-space-xs font-label-sm text-label-sm select-none">
+<div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-on-surface-variant">
+<span><span class="text-primary font-label-md text-label-md">↵</span> open</span>
+<span class="text-outline-variant">•</span>
+<span><span class="text-primary font-label-md text-label-md">a</span> add</span>
+<span class="text-outline-variant">•</span>
+<span><span class="text-primary font-label-md text-label-md">/</span> filter</span>
+<span class="text-outline-variant">•</span>
+<span><span class="text-primary font-label-md text-label-md">q</span> quit</span>
+</div>
+<div class="hidden sm:block text-outline font-label-sm text-label-sm">
+          ↑/↓ navigate
+        </div>
+</footer>
+</div>
+</div>
+<script>
+    (function () {
+      const rows = Array.from(document.querySelectorAll('.site-row'));
+      let activeIndex = 0;
+
+      function selectRow(index) {
+        activeIndex = (index + rows.length) % rows.length;
+        rows.forEach((row, i) => {
+          const indicator = row.querySelector('.indicator');
+          const name = row.querySelector('.site-name');
+          if (i === activeIndex) {
+            row.setAttribute('aria-selected', 'true');
+            row.classList.add('bg-surface-container-high', 'text-on-primary-container');
+            row.classList.remove('text-on-surface', 'hover:bg-surface-container');
+            indicator.classList.remove('opacity-0');
+            name.classList.add('font-headline-sm', 'text-headline-sm', 'text-on-primary-container');
+            name.classList.remove('font-body-md', 'text-body-md', 'text-on-surface');
+          } else {
+            row.setAttribute('aria-selected', 'false');
+            row.classList.remove('bg-surface-container-high', 'text-on-primary-container');
+            row.classList.add('text-on-surface', 'hover:bg-surface-container');
+            indicator.classList.add('opacity-0');
+            name.classList.remove('font-headline-sm', 'text-headline-sm', 'text-on-primary-container');
+            name.classList.add('font-body-md', 'text-body-md', 'text-on-surface');
+          }
+        });
+      }
+
+      rows.forEach((row, i) => {
+        row.addEventListener('click', () => selectRow(i));
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' || e.key === 'j') {
+          e.preventDefault();
+          selectRow(activeIndex + 1);
+        } else if (e.key === 'ArrowUp' || e.key === 'k') {
+          e.preventDefault();
+          selectRow(activeIndex - 1);
+        }
+      });
+    })();
+  </script>
+</body></html>

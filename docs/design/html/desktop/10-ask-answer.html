@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Pelickan — GSQ Open-Data Explorer</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-error": "#fff7f7",
+            "outline": "#7d74a7",
+            "on-secondary-container": "#9d1653",
+            "on-error-container": "#6e0523",
+            "error-container": "#f97386",
+            "on-secondary": "#fff7f7",
+            "on-surface-variant": "#615989",
+            "on-tertiary": "#e7ffec",
+            "error": "#a8364b",
+            "primary-fixed": "#8861ff",
+            "primary-dim": "#5b2dd1",
+            "tertiary-fixed": "#73ffb7",
+            "surface-container-lowest": "#ffffff",
+            "surface-container": "#f1ebff",
+            "error-dim": "#6b0221",
+            "surface-tint": "#673ddd",
+            "tertiary-container": "#73ffb7",
+            "on-tertiary-fixed": "#004b2e",
+            "surface-variant": "#e6deff",
+            "secondary-container": "#ffd9e2",
+            "surface-dim": "#ddd5ff",
+            "on-secondary-fixed-variant": "#aa235d",
+            "secondary-dim": "#9f1854",
+            "tertiary": "#006d45",
+            "on-surface": "#332c59",
+            "surface-container-high": "#ebe4ff",
+            "surface-container-low": "#f7f1ff",
+            "surface-container-highest": "#e6deff",
+            "surface": "#fdf8ff",
+            "outline-variant": "#b5abe1",
+            "surface-bright": "#fdf8ff",
+            "secondary-fixed-dim": "#ffc5d4",
+            "secondary": "#af2760",
+            "inverse-primary": "#997bff",
+            "on-primary-fixed-variant": "#fcf6ff",
+            "on-primary-container": "#000000",
+            "tertiary-fixed-dim": "#63f0aa",
+            "primary-fixed-dim": "#7b53f1",
+            "tertiary-dim": "#00603c",
+            "on-tertiary-container": "#00603c",
+            "primary-container": "#8861ff",
+            "inverse-surface": "#0f0b20",
+            "on-primary-fixed": "#ffffff",
+            "primary": "#673ddd",
+            "on-primary": "#fdf7ff",
+            "background": "#fdf8ff",
+            "on-background": "#332c59",
+            "on-tertiary-fixed-variant": "#006b43",
+            "inverse-on-surface": "#9f99b5",
+            "on-secondary-fixed": "#800040",
+            "secondary-fixed": "#ffd9e2"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Geist"
+            ],
+            "display": [
+              "Geist"
+            ],
+            "body": [
+              "Geist"
+            ],
+            "label": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased selection:bg-primary/20 selection:text-primary overflow-x-hidden">
+<!-- Main 1440px Desktop Workspace -->
+<div class="max-w-[1440px] mx-auto min-h-screen flex pb-10">
+<!-- LEFT SIDE (~880px wide, dimmed slightly so focus is on the Ask panel) -->
+<div class="flex-1 min-w-0 flex flex-col bg-surface relative">
+<!-- Subtle dimming overlay for focus on Ask panel -->
+<div class="pointer-events-none absolute inset-0 bg-surface/40 z-20 transition-opacity duration-200" id="left-dim-overlay"></div>
+<!-- TopNavBar -->
+<header class="bg-surface dark:bg-inverse-surface w-full z-10">
+<div class="flex justify-between items-center w-full max-w-7xl mx-auto px-6 h-14 gap-4">
+<!-- Left: Brand + Search -->
+<div class="flex items-center gap-5 min-w-0">
+<a class="font-headline text-lg font-bold tracking-tight text-on-surface dark:text-inverse-on-surface flex items-center gap-2 shrink-0" href="#">
+<span class="w-2.5 h-2.5 rounded-full bg-primary inline-block"></span>
+              Pelickan
+            </a>
+<!-- Search bar on left with "/" key hint -->
+<div class="relative flex items-center w-64">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px] absolute left-2.5 pointer-events-none">search</span>
+<input aria-label="Search datasets" class="w-full h-8 pl-8 pr-8 text-sm bg-surface-container-lowest border border-outline-variant rounded-lg text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary font-body" type="text" value="cameron"/>
+<kbd class="font-label text-[11px] text-on-surface-variant bg-surface-container-low border border-outline-variant rounded px-1.5 py-0.5 absolute right-1.5 pointer-events-none">/</kbd>
+</div>
+</div>
+<!-- Center/Right: Navigation Links -->
+<nav class="hidden md:flex items-center gap-6 text-sm">
+<a class="text-on-surface-variant dark:text-inverse-on-surface hover:text-on-surface transition-colors duration-150" href="#">Collections</a>
+<a class="text-primary dark:text-inverse-primary font-semibold pb-1" href="#">Datasets</a>
+<a class="text-on-surface-variant dark:text-inverse-on-surface hover:text-on-surface transition-colors duration-150" href="#">Downloads</a>
+</nav>
+<!-- Trailing Primary Action & Icon Actions -->
+<div class="flex items-center gap-2 shrink-0">
+<button class="h-8 px-3 rounded-lg bg-primary text-on-primary text-xs font-medium hover:bg-primary-dim transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary flex items-center gap-1.5" type="button">
+<span>Get</span>
+<span class="font-label text-[11px] bg-on-primary/20 px-1 rounded" id="selected-count-badge">0</span>
+</button>
+<button aria-label="Help" class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]">help_outline</span>
+</button>
+<button aria-label="Settings" class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]">settings</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Left Content Canvas -->
+<main class="flex-1 px-6 py-5 opacity-75">
+<!-- Breadcrumb & Result Summary -->
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-2 text-xs text-on-surface-variant font-label">
+<span class="text-on-surface font-medium">GSQ</span>
+<span>&gt;</span>
+<span>Well completion report</span>
+</div>
+<div class="font-label text-xs text-on-surface-variant">
+            41 reports matching <span class="text-on-surface font-medium">"cameron"</span>
+</div>
+</div>
+<!-- Dataset List -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+<!-- Table Header -->
+<div class="grid grid-cols-[28px_96px_1fr_140px_76px] items-center gap-3 px-4 py-2.5 bg-surface-container-low border-b border-outline-variant text-[11px] font-label text-on-surface-variant uppercase tracking-wider">
+<div></div>
+<div>ID</div>
+<div>Report</div>
+<div>Files</div>
+<div class="text-right">Size</div>
+</div>
+<!-- Row 1: CR122290 -->
+<label class="report-row grid grid-cols-[28px_96px_1fr_140px_76px] items-center gap-3 px-4 py-3 border-b border-outline-variant/60 hover:bg-surface-container-low/70 transition-colors cursor-pointer" data-report-id="CR122290">
+<input class="report-checkbox w-4 h-4 rounded border-outline-variant text-primary focus:ring-primary" type="checkbox"/>
+<span class="font-label text-xs font-medium text-primary">CR122290</span>
+<div class="min-w-0">
+<div class="text-sm font-medium text-on-surface truncate">Cameron 132 well completion report</div>
+<div class="text-xs text-on-surface-variant truncate">Cooper–Eromanga Basin · 2021 · cmrt-ldm.las</div>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="font-label text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface border border-outline-variant/60">LAS</span>
+<span class="font-label text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface border border-outline-variant/60">PDF</span>
+</div>
+<span class="font-label text-xs text-on-surface-variant text-right">2.4 MiB</span>
+</label>
+<!-- Row 2: CR139813 -->
+<label class="report-row grid grid-cols-[28px_96px_1fr_140px_76px] items-center gap-3 px-4 py-3 border-b border-outline-variant/60 hover:bg-surface-container-low/70 transition-colors cursor-pointer" data-report-id="CR139813">
+<input class="report-checkbox w-4 h-4 rounded border-outline-variant text-primary focus:ring-primary" type="checkbox"/>
+<span class="font-label text-xs font-medium text-primary">CR139813</span>
+<div class="min-w-0">
+<div class="text-sm font-medium text-on-surface truncate">Cameron 140 appendix data workbook</div>
+<div class="text-xs text-on-surface-variant truncate">Cooper–Eromanga Basin · 2023 · c140-log.las</div>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="font-label text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface border border-outline-variant/60">LAS</span>
+<span class="font-label text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface border border-outline-variant/60">XLSX</span>
+</div>
+<span class="font-label text-xs text-on-surface-variant text-right">1.9 MiB</span>
+</label>
+<!-- Row 3: CR147375 -->
+<label class="report-row grid grid-cols-[28px_96px_1fr_140px_76px] items-center gap-3 px-4 py-3 border-b border-outline-variant/60 hover:bg-surface-container-low/70 transition-colors cursor-pointer" data-report-id="CR147375">
+<input class="report-checkbox w-4 h-4 rounded border-outline-variant text-primary focus:ring-primary" type="checkbox"/>
+<span class="font-label text-xs font-medium text-primary">CR147375</span>
+<div class="min-w-0">
+<div class="text-sm font-medium text-on-surface truncate">Cameron East annual report</div>
+<div class="text-xs text-on-surface-variant truncate">ATP 1056 · 2024 · Summary &amp; petrophysics</div>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="font-label text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface border border-outline-variant/60">PDF</span>
+</div>
+<span class="font-label text-xs text-on-surface-variant text-right">2.5 MiB</span>
+</label>
+<!-- Row 4: CR118402 -->
+<label class="report-row grid grid-cols-[28px_96px_1fr_140px_76px] items-center gap-3 px-4 py-3 border-b border-outline-variant/60 hover:bg-surface-container-low/70 transition-colors cursor-pointer" data-report-id="CR118402">
+<input class="report-checkbox w-4 h-4 rounded border-outline-variant text-primary focus:ring-primary" type="checkbox"/>
+<span class="font-label text-xs font-medium text-on-surface-variant">CR118402</span>
+<div class="min-w-0">
+<div class="text-sm font-medium text-on-surface truncate">Cameron 128 well completion report</div>
+<div class="text-xs text-on-surface-variant truncate">Cooper–Eromanga Basin · 2020 · Basic mudlog only</div>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="font-label text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface border border-outline-variant/60">PDF</span>
+<span class="font-label text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface border border-outline-variant/60">ZIP</span>
+</div>
+<span class="font-label text-xs text-on-surface-variant text-right">8.1 MiB</span>
+</label>
+<!-- Row 5: CR114509 -->
+<label class="report-row grid grid-cols-[28px_96px_1fr_140px_76px] items-center gap-3 px-4 py-3 border-b border-outline-variant/60 hover:bg-surface-container-low/70 transition-colors cursor-pointer" data-report-id="CR114509">
+<input class="report-checkbox w-4 h-4 rounded border-outline-variant text-primary focus:ring-primary" type="checkbox"/>
+<span class="font-label text-xs font-medium text-on-surface-variant">CR114509</span>
+<div class="min-w-0">
+<div class="text-sm font-medium text-on-surface truncate">Cameron 121 well completion report</div>
+<div class="text-xs text-on-surface-variant truncate">Cooper–Eromanga Basin · 2019 · Directional survey</div>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="font-label text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface border border-outline-variant/60">PDF</span>
+<span class="font-label text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface border border-outline-variant/60">XLSX</span>
+</div>
+<span class="font-label text-xs text-on-surface-variant text-right">3.2 MiB</span>
+</label>
+<!-- Row 6: CR109821 -->
+<label class="report-row grid grid-cols-[28px_96px_1fr_140px_76px] items-center gap-3 px-4 py-3 hover:bg-surface-container-low/70 transition-colors cursor-pointer" data-report-id="CR109821">
+<input class="report-checkbox w-4 h-4 rounded border-outline-variant text-primary focus:ring-primary" type="checkbox"/>
+<span class="font-label text-xs font-medium text-on-surface-variant">CR109821</span>
+<div class="min-w-0">
+<div class="text-sm font-medium text-on-surface truncate">Cameron North 2D seismic interpretation</div>
+<div class="text-xs text-on-surface-variant truncate">ATP 1056 · 2018 · Horizon picks &amp; velocity</div>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="font-label text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface border border-outline-variant/60">PDF</span>
+</div>
+<span class="font-label text-xs text-on-surface-variant text-right">5.7 MiB</span>
+</label>
+</div>
+</main>
+</div>
+<!-- RIGHT SIDE: 560px wide docked Ask panel -->
+<aside class="w-[560px] shrink-0 bg-surface-container-lowest border-l border-outline-variant flex flex-col justify-between z-30">
+<!-- Top & Scrollable Body -->
+<div class="flex-1 flex flex-col min-h-0">
+<!-- 1. Panel Header -->
+<div class="h-14 px-5 border-b border-outline-variant flex items-center justify-between shrink-0">
+<button class="flex items-center gap-1.5 text-sm font-medium text-on-surface hover:text-primary transition-colors" type="button">
+<span>Ask · claude-sonnet via OpenRouter ▾</span>
+</button>
+<button class="font-label text-xs text-on-surface-variant bg-surface-container-low border border-outline-variant rounded px-2 py-0.5 hover:text-on-surface hover:border-outline transition-colors" type="button">
+            esc
+          </button>
+</div>
+<!-- Conversation Content -->
+<div class="p-5 space-y-5 overflow-y-auto flex-1">
+<!-- 2. User Question Bubble (soft violet tint) -->
+<div class="bg-surface-container-low border border-outline-variant/60 rounded-lg px-4 py-3">
+<p class="text-sm font-medium text-on-surface">Which Cameron wells have porosity logs?</p>
+</div>
+<!-- 3. Collapsible Steps List -->
+<div class="space-y-1.5">
+<div class="flex items-center justify-between text-xs text-on-surface-variant px-2 py-1.5 rounded-lg hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-[16px] text-primary shrink-0">search</span>
+<span class="truncate">Searched "cameron" · File type LAS · 41 reports</span>
+</div>
+<button class="font-label text-[11px] text-primary hover:underline shrink-0 ml-2" type="button">[Open]</button>
+</div>
+<div class="flex items-center justify-between text-xs text-on-surface-variant px-2 py-1.5 rounded-lg hover:bg-surface-container-low transition-colors">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-[16px] text-primary shrink-0">description</span>
+<span class="truncate">Read 6 LAS headers, 2 PDF summaries</span>
+<button class="font-label text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface border border-outline-variant/70 hover:border-primary transition-colors shrink-0" id="toggle-steps-btn" type="button">
+                  [Steps]
+                </button>
+</div>
+<button class="font-label text-[11px] text-primary hover:underline shrink-0 ml-2" type="button">[Open]</button>
+</div>
+</div>
+<!-- 4. Answer Section -->
+<div class="space-y-3">
+<p class="text-sm text-on-surface">Three reports include porosity curves:</p>
+<!-- Cited Table -->
+<div class="border border-outline-variant rounded-lg overflow-hidden bg-surface-container-lowest">
+<div class="divide-y divide-outline-variant/60">
+<!-- Row 1 -->
+<div class="flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs hover:bg-surface-container-low/50 transition-colors">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="font-label font-medium text-primary shrink-0">CR122290</span>
+<span class="text-outline-variant">|</span>
+<span class="text-on-surface truncate">Cameron 132 — NPHI, DPHI in cmrt-ldm.las</span>
+</div>
+<button class="citation-chip font-label text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-primary border border-outline-variant hover:border-primary shrink-0 transition-colors" type="button">
+                    [rows 1–40]
+                  </button>
+</div>
+<!-- Row 2 -->
+<div class="flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs hover:bg-surface-container-low/50 transition-colors">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="font-label font-medium text-primary shrink-0">CR139813</span>
+<span class="text-outline-variant">|</span>
+<span class="text-on-surface truncate">Cameron 140 — NPHI in c140-log.las</span>
+</div>
+<button class="citation-chip font-label text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-primary border border-outline-variant hover:border-primary shrink-0 transition-colors" type="button">
+                    [rows 1–38]
+                  </button>
+</div>
+<!-- Row 3 -->
+<div class="flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs hover:bg-surface-container-low/50 transition-colors">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="font-label font-medium text-primary shrink-0">CR147375</span>
+<span class="text-outline-variant">|</span>
+<span class="text-on-surface truncate">Cameron East — porosity table, p. 14</span>
+</div>
+<button class="citation-chip font-label text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-primary border border-outline-variant hover:border-primary shrink-0 transition-colors" type="button">
+                    [page 14]
+                  </button>
+</div>
+</div>
+</div>
+</div>
+<!-- 5. Proposal Card -->
+<div class="border border-primary/40 bg-surface-container-low/70 rounded-lg p-4 space-y-3">
+<div class="flex items-center justify-between">
+<span class="font-label text-xs font-medium text-on-surface">Proposed: tick these 3 files · 6.8 MiB</span>
+<span class="w-2 h-2 rounded-full bg-tertiary" title="Verified"></span>
+</div>
+<button class="w-full h-9 rounded-lg bg-primary text-on-primary text-sm font-medium hover:bg-primary-dim transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary flex items-center justify-center gap-2" id="tick-proposed-btn" type="button">
+<span>Tick these 3 files</span>
+</button>
+<p class="text-[11px] text-on-surface-variant text-center">Ask proposes; you decide. It can't start a get.</p>
+</div>
+</div>
+</div>
+<!-- 6. Footer / Meta & Follow-up -->
+<div class="p-4 border-t border-outline-variant bg-surface-container-lowest space-y-2.5 shrink-0">
+<div class="flex items-center justify-between font-label text-[11px] text-on-surface-variant">
+<span>2.1k tokens sent · about US$0.01 · <a class="underline hover:text-on-surface" href="#">What was sent</a></span>
+</div>
+<div class="relative flex items-center">
+<input class="w-full h-10 pl-3.5 pr-10 text-sm bg-surface-container-low border border-outline-variant rounded-lg text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Ask a follow-up…" type="text"/>
+<button aria-label="Send follow-up" class="w-7 h-7 rounded flex items-center justify-center text-primary hover:bg-surface-container absolute right-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">arrow_upward</span>
+</button>
+</div>
+</div>
+</aside>
+</div>
+<!-- Shared Footer -->
+<footer class="bg-surface-container-low dark:bg-inverse-surface border-t border-outline-variant dark:border-outline fixed bottom-0 left-0 w-full z-50 h-10">
+<div class="flex justify-between items-center max-w-[1440px] mx-auto px-6 h-10 font-label text-xs text-on-surface-variant dark:text-inverse-on-surface">
+<span>↵ open  g get  ␣ tick</span>
+<div class="flex items-center gap-5">
+<a class="hover:text-on-surface dark:hover:text-on-primary transition-colors duration-150" href="#">Collections</a>
+<a class="hover:text-on-surface dark:hover:text-on-primary transition-colors duration-150" href="#">Keyboard Shortcuts</a>
+<a class="hover:text-on-surface dark:hover:text-on-primary transition-colors duration-150" href="#">GSQ Portal</a>
+</div>
+</div>
+</footer>
+<script>
+    (function () {
+      const tickBtn = document.getElementById('tick-proposed-btn');
+      const countBadge = document.getElementById('selected-count-badge');
+      const proposedIds = ['CR122290', 'CR139813', 'CR147375'];
+
+      function updateSelectedCount() {
+        const checked = document.querySelectorAll('.report-checkbox:checked').length;
+        if (countBadge) countBadge.textContent = String(checked);
+      }
+
+      document.querySelectorAll('.report-checkbox').forEach((cb) => {
+        cb.addEventListener('change', updateSelectedCount);
+      });
+
+      if (tickBtn) {
+        tickBtn.addEventListener('click', () => {
+          proposedIds.forEach((id) => {
+            const row = document.querySelector(`.report-row[data-report-id="${id}"]`);
+            if (row) {
+              const cb = row.querySelector('.report-checkbox');
+              if (cb) cb.checked = true;
+              row.classList.add('bg-surface-container-low');
+            }
+          });
+          updateSelectedCount();
+          tickBtn.textContent = 'Ticked 3 files ✓';
+          tickBtn.classList.remove('bg-primary', 'hover:bg-primary-dim');
+          tickBtn.classList.add('bg-tertiary', 'text-on-tertiary');
+        });
+      }
+    })();
+  </script>
+</body></html>

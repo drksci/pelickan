@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/>
+<title>Cameron 132 well completion report — Pelickan</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-background": "#332c59",
+            "surface": "#fdf8ff",
+            "error-dim": "#6b0221",
+            "error": "#a8364b",
+            "surface-container-low": "#f7f1ff",
+            "surface-bright": "#fdf8ff",
+            "outline": "#7d74a7",
+            "on-primary": "#fdf7ff",
+            "on-secondary-fixed-variant": "#aa235d",
+            "error-container": "#f97386",
+            "background": "#fdf8ff",
+            "tertiary-fixed-dim": "#63f0aa",
+            "surface-tint": "#673ddd",
+            "surface-dim": "#ddd5ff",
+            "on-primary-container": "#000000",
+            "on-primary-fixed-variant": "#fcf6ff",
+            "on-tertiary": "#e7ffec",
+            "on-tertiary-container": "#00603c",
+            "primary-container": "#8861ff",
+            "surface-container": "#f1ebff",
+            "on-tertiary-fixed-variant": "#006b43",
+            "secondary-fixed": "#ffd9e2",
+            "inverse-on-surface": "#9f99b5",
+            "on-secondary": "#fff7f7",
+            "tertiary-dim": "#00603c",
+            "secondary-fixed-dim": "#ffc5d4",
+            "on-surface-variant": "#615989",
+            "surface-container-highest": "#e6deff",
+            "surface-container-high": "#ebe4ff",
+            "on-secondary-container": "#9d1653",
+            "on-surface": "#332c59",
+            "primary-fixed-dim": "#7b53f1",
+            "primary-dim": "#5b2dd1",
+            "inverse-primary": "#997bff",
+            "on-secondary-fixed": "#800040",
+            "tertiary": "#006d45",
+            "outline-variant": "#b5abe1",
+            "secondary-dim": "#9f1854",
+            "on-primary-fixed": "#ffffff",
+            "secondary": "#af2760",
+            "surface-variant": "#e6deff",
+            "tertiary-container": "#73ffb7",
+            "secondary-container": "#ffd9e2",
+            "on-error": "#fff7f7",
+            "tertiary-fixed": "#73ffb7",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-fixed": "#004b2e",
+            "inverse-surface": "#0f0b20",
+            "primary": "#673ddd",
+            "primary-fixed": "#8861ff",
+            "on-error-container": "#6e0523"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Geist"
+            ],
+            "display": [
+              "Geist"
+            ],
+            "body": [
+              "Geist"
+            ],
+            "label": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface min-h-screen flex flex-col">
+<!-- Top App Bar (No border-b per shell border ban, uses subtle tonal shift) -->
+<header class="sticky top-0 z-40 bg-surface/95 backdrop-blur-md">
+<div class="flex justify-between items-center w-full px-3 h-14 max-w-md mx-auto">
+<button class="flex items-center gap-0.5 px-2 py-1.5 rounded-lg text-on-surface hover:bg-surface-container active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="chevron_left">chevron_left</span>
+<span class="font-headline text-sm font-medium">Back</span>
+</button>
+<div class="flex items-center gap-1">
+<button class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container active:scale-95 transition-transform duration-150" id="watch-btn" type="button">
+<span class="material-symbols-outlined text-lg" data-icon="visibility">visibility</span>
+<span class="font-headline text-sm font-medium">Watch</span>
+</button>
+<button aria-label="More options" class="flex items-center justify-center w-9 h-9 rounded-lg text-on-surface-variant hover:bg-surface-container active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-xl" data-icon="more_horiz">more_horiz</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-md mx-auto px-4 pt-2 pb-28">
+<!-- Header Section -->
+<section class="mb-5">
+<h1 class="font-headline text-xl font-bold tracking-tight text-on-surface leading-snug">
+        Cameron 132 well completion report
+      </h1>
+<p class="font-label text-xs text-on-surface-variant mt-1.5 tracking-tight">
+        CR122290 · 12 Jan 2021 · CC-BY
+      </p>
+</section>
+<!-- Segmented Tabs -->
+<section class="mb-4">
+<div class="grid grid-cols-3 p-1 bg-surface-container rounded-lg border border-outline-variant/40">
+<button class="py-1.5 px-3 rounded text-xs font-headline font-medium text-on-surface-variant hover:text-on-surface transition-colors" type="button">
+          About
+        </button>
+<button class="py-1.5 px-3 rounded text-xs font-headline font-semibold bg-surface-container-lowest text-primary shadow-sm border border-outline-variant/30 flex items-center justify-center gap-1.5" type="button">
+<span>Files</span>
+<span class="font-label text-[11px] bg-primary/10 text-primary px-1.5 py-0.5 rounded">7</span>
+</button>
+<button class="py-1.5 px-3 rounded text-xs font-headline font-medium text-on-surface-variant hover:text-on-surface transition-colors" type="button">
+          Where
+        </button>
+</div>
+</section>
+<!-- Filter Pills (Horizontal Scrollable Row) -->
+<section class="mb-4 -mx-4 px-4 overflow-x-auto no-scrollbar">
+<div class="flex items-center gap-2 w-max" id="filter-pills">
+<button class="filter-pill active px-3 py-1.5 rounded-lg text-xs font-headline font-medium bg-primary text-on-primary border border-primary transition-colors" data-filter="ALL" type="button">
+          All <span class="font-label ml-0.5 opacity-90">7</span>
+</button>
+<button class="filter-pill px-3 py-1.5 rounded-lg text-xs font-headline font-medium bg-surface-container-lowest text-on-surface-variant border border-outline-variant/60 hover:bg-surface-container transition-colors" data-filter="PDF" type="button">
+          PDF <span class="font-label ml-0.5">3</span>
+</button>
+<button class="filter-pill px-3 py-1.5 rounded-lg text-xs font-headline font-medium bg-surface-container-lowest text-on-surface-variant border border-outline-variant/60 hover:bg-surface-container transition-colors" data-filter="XLSX" type="button">
+          XLSX <span class="font-label ml-0.5">1</span>
+</button>
+<button class="filter-pill px-3 py-1.5 rounded-lg text-xs font-headline font-medium bg-surface-container-lowest text-on-surface-variant border border-outline-variant/60 hover:bg-surface-container transition-colors" data-filter="LAS" type="button">
+          LAS <span class="font-label ml-0.5">2</span>
+</button>
+</div>
+</section>
+<!-- File List -->
+<section class="bg-surface-container-lowest rounded-lg border border-outline-variant/60 divide-y divide-outline-variant/40 overflow-hidden" id="file-list">
+<!-- 1. report-body.pdf (TICKED) -->
+<div class="file-row flex items-center gap-3 px-3.5 py-3 hover:bg-surface-container-low/60 transition-colors cursor-pointer" data-checked="true" data-size-kb="4300.8" data-type="PDF">
+<button aria-checked="true" class="checkbox-btn w-5 h-5 rounded flex items-center justify-center border border-primary bg-primary text-on-primary shrink-0 transition-colors" role="checkbox" type="button">
+<span class="material-symbols-outlined text-sm font-bold check-icon" data-icon="check">check</span>
+</button>
+<div class="flex-1 min-w-0">
+<p class="font-label text-sm font-medium text-on-surface truncate">report-body.pdf</p>
+<p class="font-label text-xs text-on-surface-variant mt-0.5">PDF · 4.2 MiB</p>
+</div>
+<span class="material-symbols-outlined text-lg text-on-surface-variant/70 shrink-0" data-icon="chevron_right">chevron_right</span>
+</div>
+<!-- 2. cmrt-ldm.las (TICKED) -->
+<div class="file-row flex items-center gap-3 px-3.5 py-3 hover:bg-surface-container-low/60 transition-colors cursor-pointer" data-checked="true" data-size-kb="2048" data-type="LAS">
+<button aria-checked="true" class="checkbox-btn w-5 h-5 rounded flex items-center justify-center border border-primary bg-primary text-on-primary shrink-0 transition-colors" role="checkbox" type="button">
+<span class="material-symbols-outlined text-sm font-bold check-icon" data-icon="check">check</span>
+</button>
+<div class="flex-1 min-w-0">
+<p class="font-label text-sm font-medium text-on-surface truncate">cmrt-ldm.las</p>
+<p class="font-label text-xs text-on-surface-variant mt-0.5">LAS · 2.0 MiB</p>
+</div>
+<span class="material-symbols-outlined text-lg text-on-surface-variant/70 shrink-0" data-icon="chevron_right">chevron_right</span>
+</div>
+<!-- 3. geometry_shp.zip (UNTICKED) -->
+<div class="file-row flex items-center gap-3 px-3.5 py-3 hover:bg-surface-container-low/60 transition-colors cursor-pointer" data-checked="false" data-size-kb="1126.4" data-type="ZIP">
+<button aria-checked="false" class="checkbox-btn w-5 h-5 rounded flex items-center justify-center border border-outline-variant bg-surface-container-lowest text-on-primary shrink-0 transition-colors" role="checkbox" type="button">
+<span class="material-symbols-outlined text-sm font-bold check-icon hidden" data-icon="check">check</span>
+</button>
+<div class="flex-1 min-w-0">
+<p class="font-label text-sm font-medium text-on-surface truncate">geometry_shp.zip</p>
+<p class="font-label text-xs text-on-surface-variant mt-0.5">ZIP · 1.1 MiB · 3 inside</p>
+</div>
+<span class="material-symbols-outlined text-lg text-on-surface-variant/70 shrink-0" data-icon="chevron_right">chevron_right</span>
+</div>
+<!-- 4. appendix-a.xlsx (UNTICKED) -->
+<div class="file-row flex items-center gap-3 px-3.5 py-3 hover:bg-surface-container-low/60 transition-colors cursor-pointer" data-checked="false" data-size-kb="312" data-type="XLSX">
+<button aria-checked="false" class="checkbox-btn w-5 h-5 rounded flex items-center justify-center border border-outline-variant bg-surface-container-lowest text-on-primary shrink-0 transition-colors" role="checkbox" type="button">
+<span class="material-symbols-outlined text-sm font-bold check-icon hidden" data-icon="check">check</span>
+</button>
+<div class="flex-1 min-w-0">
+<p class="font-label text-sm font-medium text-on-surface truncate">appendix-a.xlsx</p>
+<p class="font-label text-xs text-on-surface-variant mt-0.5">XLSX · 312 KiB</p>
+</div>
+<span class="material-symbols-outlined text-lg text-on-surface-variant/70 shrink-0" data-icon="chevron_right">chevron_right</span>
+</div>
+<!-- 5. core-photos.pdf (UNTICKED) -->
+<div class="file-row flex items-center gap-3 px-3.5 py-3 hover:bg-surface-container-low/60 transition-colors cursor-pointer" data-checked="false" data-size-kb="14950.4" data-type="PDF">
+<button aria-checked="false" class="checkbox-btn w-5 h-5 rounded flex items-center justify-center border border-outline-variant bg-surface-container-lowest text-on-primary shrink-0 transition-colors" role="checkbox" type="button">
+<span class="material-symbols-outlined text-sm font-bold check-icon hidden" data-icon="check">check</span>
+</button>
+<div class="flex-1 min-w-0">
+<p class="font-label text-sm font-medium text-on-surface truncate">core-photos.pdf</p>
+<p class="font-label text-xs text-on-surface-variant mt-0.5">PDF · 14.6 MiB</p>
+</div>
+<span class="material-symbols-outlined text-lg text-on-surface-variant/70 shrink-0" data-icon="chevron_right">chevron_right</span>
+</div>
+<!-- 6. well-log-main.las (UNTICKED) -->
+<div class="file-row flex items-center gap-3 px-3.5 py-3 hover:bg-surface-container-low/60 transition-colors cursor-pointer" data-checked="false" data-size-kb="3481.6" data-type="LAS">
+<button aria-checked="false" class="checkbox-btn w-5 h-5 rounded flex items-center justify-center border border-outline-variant bg-surface-container-lowest text-on-primary shrink-0 transition-colors" role="checkbox" type="button">
+<span class="material-symbols-outlined text-sm font-bold check-icon hidden" data-icon="check">check</span>
+</button>
+<div class="flex-1 min-w-0">
+<p class="font-label text-sm font-medium text-on-surface truncate">well-log-main.las</p>
+<p class="font-label text-xs text-on-surface-variant mt-0.5">LAS · 3.4 MiB</p>
+</div>
+<span class="material-symbols-outlined text-lg text-on-surface-variant/70 shrink-0" data-icon="chevron_right">chevron_right</span>
+</div>
+<!-- 7. survey-summary.pdf (UNTICKED) -->
+<div class="file-row flex items-center gap-3 px-3.5 py-3 hover:bg-surface-container-low/60 transition-colors cursor-pointer" data-checked="false" data-size-kb="1843.2" data-type="PDF">
+<button aria-checked="false" class="checkbox-btn w-5 h-5 rounded flex items-center justify-center border border-outline-variant bg-surface-container-lowest text-on-primary shrink-0 transition-colors" role="checkbox" type="button">
+<span class="material-symbols-outlined text-sm font-bold check-icon hidden" data-icon="check">check</span>
+</button>
+<div class="flex-1 min-w-0">
+<p class="font-label text-sm font-medium text-on-surface truncate">survey-summary.pdf</p>
+<p class="font-label text-xs text-on-surface-variant mt-0.5">PDF · 1.8 MiB</p>
+</div>
+<span class="material-symbols-outlined text-lg text-on-surface-variant/70 shrink-0" data-icon="chevron_right">chevron_right</span>
+</div>
+</section>
+</main>
+<!-- Fixed Bottom Action Bar -->
+<footer class="fixed bottom-0 left-0 right-0 z-50 bg-surface/95 backdrop-blur-md border-t border-outline-variant/40 pb-[env(safe-area-inset-bottom)]">
+<div class="max-w-md mx-auto px-4 py-3">
+<button class="w-full py-3 px-4 rounded-lg bg-primary hover:bg-primary-dim text-on-primary font-headline text-sm font-semibold active:scale-[0.99] transition-all flex items-center justify-center gap-2" id="get-btn" type="button">
+<span id="get-btn-label">Get 2 files · 6.2 MiB</span>
+</button>
+</div>
+</footer>
+<script>
+    (function () {
+      const rows = Array.from(document.querySelectorAll('.file-row'));
+      const getBtn = document.getElementById('get-btn');
+      const getBtnLabel = document.getElementById('get-btn-label');
+      const filterPills = Array.from(document.querySelectorAll('.filter-pill'));
+      const watchBtn = document.getElementById('watch-btn');
+
+      function formatSize(kb) {
+        if (kb < 1024) {
+          return Math.round(kb) + ' KiB';
+        }
+        return (kb / 1024).toFixed(1) + ' MiB';
+      }
+
+      function updateActionBar() {
+        let count = 0;
+        let totalKb = 0;
+        rows.forEach(row => {
+          if (row.dataset.checked === 'true') {
+            count++;
+            totalKb += parseFloat(row.dataset.sizeKb || '0');
+          }
+        });
+
+        if (count === 0) {
+          getBtnLabel.textContent = 'Select files to Get';
+          getBtn.disabled = true;
+          getBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        } else {
+          const noun = count === 1 ? 'file' : 'files';
+          getBtnLabel.textContent = `Get ${count} ${noun} · ${formatSize(totalKb)}`;
+          getBtn.disabled = false;
+          getBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+      }
+
+      rows.forEach(row => {
+        row.addEventListener('click', () => {
+          const isChecked = row.dataset.checked === 'true';
+          const nextState = !isChecked;
+          row.dataset.checked = String(nextState);
+
+          const checkbox = row.querySelector('.checkbox-btn');
+          const icon = row.querySelector('.check-icon');
+          checkbox.setAttribute('aria-checked', String(nextState));
+
+          if (nextState) {
+            checkbox.classList.remove('border-outline-variant', 'bg-surface-container-lowest');
+            checkbox.classList.add('border-primary', 'bg-primary');
+            icon.classList.remove('hidden');
+          } else {
+            checkbox.classList.add('border-outline-variant', 'bg-surface-container-lowest');
+            checkbox.classList.remove('border-primary', 'bg-primary');
+            icon.classList.add('hidden');
+          }
+
+          updateActionBar();
+        });
+      });
+
+      filterPills.forEach(pill => {
+        pill.addEventListener('click', () => {
+          const filter = pill.dataset.filter;
+
+          filterPills.forEach(p => {
+            p.classList.remove('bg-primary', 'text-on-primary', 'border-primary');
+            p.classList.add('bg-surface-container-lowest', 'text-on-surface-variant', 'border-outline-variant/60');
+          });
+          pill.classList.add('bg-primary', 'text-on-primary', 'border-primary');
+          pill.classList.remove('bg-surface-container-lowest', 'text-on-surface-variant', 'border-outline-variant/60');
+
+          rows.forEach(row => {
+            if (filter === 'ALL' || row.dataset.type === filter) {
+              row.classList.remove('hidden');
+            } else {
+              row.classList.add('hidden');
+            }
+          });
+        });
+      });
+
+      let watching = false;
+      watchBtn.addEventListener('click', () => {
+        watching = !watching;
+        const label = watchBtn.querySelector('span:last-child');
+        if (watching) {
+          watchBtn.classList.remove('text-on-surface-variant');
+          watchBtn.classList.add('text-primary', 'bg-primary/10');
+          label.textContent = 'Watching';
+        } else {
+          watchBtn.classList.add('text-on-surface-variant');
+          watchBtn.classList.remove('text-primary', 'bg-primary/10');
+          label.textContent = 'Watch';
+        }
+      });
+    })();
+  </script>
+</body></html>

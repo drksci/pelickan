@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Pelickan — GSQ Open Data Explorer</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-background": "#332c59",
+            "on-primary-fixed": "#ffffff",
+            "primary-container": "#8861ff",
+            "tertiary-container": "#73ffb7",
+            "surface-container-high": "#ebe4ff",
+            "surface-bright": "#fdf8ff",
+            "on-error": "#fff7f7",
+            "error": "#a8364b",
+            "surface": "#fdf8ff",
+            "inverse-primary": "#997bff",
+            "inverse-surface": "#0f0b20",
+            "on-tertiary-container": "#00603c",
+            "on-primary-container": "#000000",
+            "surface-tint": "#673ddd",
+            "background": "#fdf8ff",
+            "secondary-dim": "#9f1854",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f7f1ff",
+            "on-error-container": "#6e0523",
+            "secondary-container": "#ffd9e2",
+            "on-secondary": "#fff7f7",
+            "error-dim": "#6b0221",
+            "surface-variant": "#e6deff",
+            "on-tertiary-fixed-variant": "#006b43",
+            "tertiary": "#006d45",
+            "on-tertiary-fixed": "#004b2e",
+            "secondary-fixed-dim": "#ffc5d4",
+            "inverse-on-surface": "#9f99b5",
+            "on-secondary-fixed": "#800040",
+            "tertiary-dim": "#00603c",
+            "on-tertiary": "#e7ffec",
+            "outline-variant": "#b5abe1",
+            "on-primary": "#fdf7ff",
+            "surface-container-highest": "#e6deff",
+            "outline": "#7d74a7",
+            "error-container": "#f97386",
+            "primary-fixed-dim": "#7b53f1",
+            "surface-dim": "#ddd5ff",
+            "primary": "#673ddd",
+            "on-surface-variant": "#615989",
+            "tertiary-fixed-dim": "#63f0aa",
+            "secondary-fixed": "#ffd9e2",
+            "on-surface": "#332c59",
+            "on-secondary-container": "#9d1653",
+            "tertiary-fixed": "#73ffb7",
+            "on-secondary-fixed-variant": "#aa235d",
+            "primary-fixed": "#8861ff",
+            "on-primary-fixed-variant": "#fcf6ff",
+            "secondary": "#af2760",
+            "surface-container": "#f1ebff",
+            "primary-dim": "#5b2dd1"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Geist"
+            ],
+            "display": [
+              "Geist"
+            ],
+            "body": [
+              "Geist"
+            ],
+            "label": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Geist', sans-serif;
+    }
+    .font-label {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex flex-col overflow-x-hidden">
+<!-- TopNavBar -->
+<header class="bg-surface dark:bg-inverse-surface border-b border-outline-variant dark:border-outline sticky top-0 z-20 h-14 flex items-center">
+<div class="flex justify-between items-center w-full px-6 max-w-7xl mx-auto">
+<div class="flex items-center gap-6">
+<a class="text-lg font-headline font-bold text-on-surface dark:text-inverse-on-surface tracking-tight flex items-center gap-2" href="#">
+<span class="w-2.5 h-2.5 rounded-full bg-primary inline-block"></span>
+          Pelickan
+        </a>
+<!-- Search Bar on Left -->
+<div class="relative w-80 hidden md:block">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-base">search</span>
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg pl-9 pr-9 py-1.5 text-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors duration-150" placeholder="Search GSQ reports, wells, permits..." type="text"/>
+<kbd class="font-label text-[11px] text-on-surface-variant bg-surface-container px-1.5 py-0.5 rounded border border-outline-variant/60 absolute right-2.5 top-1/2 -translate-y-1/2">/</kbd>
+</div>
+<nav class="hidden md:flex items-center gap-5">
+<a class="text-sm text-on-surface-variant dark:text-inverse-on-surface hover:bg-surface-container dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface rounded-lg px-2.5 py-1.5 transition-colors duration-150" href="#">GSQ</a>
+</nav>
+</div>
+<div class="flex items-center gap-3">
+<button class="text-sm text-primary dark:text-inverse-primary font-semibold border-b-2 border-primary dark:border-inverse-primary pb-1 px-2 flex items-center gap-1.5 transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-base">auto_awesome</span>
+          Ask
+        </button>
+<button class="text-sm text-on-surface-variant dark:text-inverse-on-surface hover:bg-surface-container dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface rounded-lg px-3 py-1.5 transition-colors duration-150" type="button">
+          Downloads
+        </button>
+<button aria-label="Help" class="text-on-surface-variant dark:text-inverse-on-surface hover:bg-surface-container dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface rounded-lg p-1.5 transition-colors duration-150 flex items-center justify-center" type="button">
+<span class="material-symbols-outlined text-xl">help</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Workspace (Background GSQ Dataset List) -->
+<main class="flex-1 max-w-7xl w-full mx-auto px-6 py-6 flex gap-6 pb-16">
+<!-- Left Sidebar Filters -->
+<aside class="w-60 shrink-0 hidden lg:block space-y-6">
+<div>
+<div class="flex items-center justify-between mb-3">
+<h2 class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Report type</h2>
+<span class="font-label text-[11px] text-on-surface-variant">14,820</span>
+</div>
+<div class="space-y-1.5">
+<label class="flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-surface-container-low cursor-pointer text-sm">
+<span class="flex items-center gap-2.5">
+<input checked="" class="rounded border-outline-variant text-primary focus:ring-primary/30" type="checkbox"/>
+<span class="text-on-surface">Well completion</span>
+</span>
+<span class="font-label text-xs text-on-surface-variant">4,218</span>
+</label>
+<label class="flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-surface-container-low cursor-pointer text-sm">
+<span class="flex items-center gap-2.5">
+<input class="rounded border-outline-variant text-primary focus:ring-primary/30" type="checkbox"/>
+<span class="text-on-surface">Geophysics</span>
+</span>
+<span class="font-label text-xs text-on-surface-variant">3,104</span>
+</label>
+<label class="flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-surface-container-low cursor-pointer text-sm">
+<span class="flex items-center gap-2.5">
+<input class="rounded border-outline-variant text-primary focus:ring-primary/30" type="checkbox"/>
+<span class="text-on-surface">Tenure annual</span>
+</span>
+<span class="font-label text-xs text-on-surface-variant">5,690</span>
+</label>
+<label class="flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-surface-container-low cursor-pointer text-sm">
+<span class="flex items-center gap-2.5">
+<input class="rounded border-outline-variant text-primary focus:ring-primary/30" type="checkbox"/>
+<span class="text-on-surface">Core &amp; cuttings</span>
+</span>
+<span class="font-label text-xs text-on-surface-variant">1,808</span>
+</label>
+</div>
+</div>
+<div class="border-t border-outline-variant/60 pt-5">
+<h2 class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant mb-3">File format</h2>
+<div class="flex flex-wrap gap-1.5">
+<span class="font-label text-xs px-2 py-1 rounded bg-surface-container text-on-surface border border-outline-variant/60">PDF</span>
+<span class="font-label text-xs px-2 py-1 rounded bg-surface-container-lowest text-on-surface-variant border border-outline-variant/60">LAS</span>
+<span class="font-label text-xs px-2 py-1 rounded bg-surface-container-lowest text-on-surface-variant border border-outline-variant/60">XLSX</span>
+<span class="font-label text-xs px-2 py-1 rounded bg-surface-container-lowest text-on-surface-variant border border-outline-variant/60">ZIP</span>
+</div>
+</div>
+</aside>
+<!-- Center Dataset Table -->
+<section class="flex-1 min-w-0">
+<div class="flex items-center justify-between mb-4">
+<div>
+<h1 class="text-xl font-headline font-semibold text-on-surface">Geological Survey of Queensland</h1>
+<p class="text-sm text-on-surface-variant mt-0.5">Open-file company reports, well completion data, and borehole logs</p>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-label text-xs text-on-surface-variant bg-surface-container-low px-2.5 py-1 rounded-lg border border-outline-variant/60">4,218 reports</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant bg-surface-container-low/60 text-xs font-medium text-on-surface-variant">
+<th class="py-2.5 px-4 w-8">
+<input class="rounded border-outline-variant text-primary focus:ring-primary/30" type="checkbox"/>
+</th>
+<th class="py-2.5 px-3 font-label">ID</th>
+<th class="py-2.5 px-3">Report</th>
+<th class="py-2.5 px-3">Files</th>
+<th class="py-2.5 px-3 text-right font-label">Size</th>
+<th class="py-2.5 px-4 text-right">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/50 text-sm">
+<tr class="bg-surface-container-low/40 hover:bg-surface-container-low transition-colors">
+<td class="py-3 px-4">
+<input class="rounded border-outline-variant text-primary focus:ring-primary/30" type="checkbox"/>
+</td>
+<td class="py-3 px-3 font-label text-xs text-primary font-medium">CR122290</td>
+<td class="py-3 px-3">
+<div class="font-medium text-on-surface">Cameron 132 well completion report</div>
+<div class="text-xs text-on-surface-variant mt-0.5">ATP 663 · Surat Basin · 2021</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-1.5">
+<span class="font-label text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant">PDF</span>
+<span class="font-label text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant">LAS</span>
+</div>
+</td>
+<td class="py-3 px-3 text-right font-label text-xs text-on-surface-variant">4.2 MiB</td>
+<td class="py-3 px-4 text-right">
+<button class="font-label text-xs font-medium text-primary hover:bg-surface-container px-2.5 py-1 rounded-lg border border-outline-variant transition-colors" type="button">Get</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-3 px-4">
+<input class="rounded border-outline-variant text-primary focus:ring-primary/30" type="checkbox"/>
+</td>
+<td class="py-3 px-3 font-label text-xs text-on-surface-variant">CR121844</td>
+<td class="py-3 px-3">
+<div class="font-medium text-on-surface">Durham Ranch 412 hydraulic fracturing report</div>
+<div class="text-xs text-on-surface-variant mt-0.5">PL 203 · Bowen Basin · 2021</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-1.5">
+<span class="font-label text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant">PDF</span>
+<span class="font-label text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant">XLSX</span>
+</div>
+</td>
+<td class="py-3 px-3 text-right font-label text-xs text-on-surface-variant">11.8 MiB</td>
+<td class="py-3 px-4 text-right">
+<button class="font-label text-xs font-medium text-primary hover:bg-surface-container px-2.5 py-1 rounded-lg border border-outline-variant transition-colors" type="button">Get</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-3 px-4">
+<input class="rounded border-outline-variant text-primary focus:ring-primary/30" type="checkbox"/>
+</td>
+<td class="py-3 px-3 font-label text-xs text-on-surface-variant">CR120912</td>
+<td class="py-3 px-3">
+<div class="font-medium text-on-surface">Moranbah 19V lateral well completion</div>
+<div class="text-xs text-on-surface-variant mt-0.5">PL 191 · Bowen Basin · 2020</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-1.5">
+<span class="font-label text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant">PDF</span>
+<span class="font-label text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant">ZIP</span>
+</div>
+</td>
+<td class="py-3 px-3 text-right font-label text-xs text-on-surface-variant">28.4 MiB</td>
+<td class="py-3 px-4 text-right">
+<button class="font-label text-xs font-medium text-primary hover:bg-surface-container px-2.5 py-1 rounded-lg border border-outline-variant transition-colors" type="button">Get</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-3 px-4">
+<input class="rounded border-outline-variant text-primary focus:ring-primary/30" type="checkbox"/>
+</td>
+<td class="py-3 px-3 font-label text-xs text-on-surface-variant">CR119503</td>
+<td class="py-3 px-3">
+<div class="font-medium text-on-surface">Spring Gully 88 stratigraphic correlation</div>
+<div class="text-xs text-on-surface-variant mt-0.5">PL 195 · Surat Basin · 2020</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-1.5">
+<span class="font-label text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant">PDF</span>
+</div>
+</td>
+<td class="py-3 px-3 text-right font-label text-xs text-on-surface-variant">2.9 MiB</td>
+<td class="py-3 px-4 text-right">
+<button class="font-label text-xs font-medium text-primary hover:bg-surface-container px-2.5 py-1 rounded-lg border border-outline-variant transition-colors" type="button">Get</button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-3 px-4">
+<input class="rounded border-outline-variant text-primary focus:ring-primary/30" type="checkbox"/>
+</td>
+<td class="py-3 px-3 font-label text-xs text-on-surface-variant">CR118740</td>
+<td class="py-3 px-3">
+<div class="font-medium text-on-surface">Combabula 214 wireline log &amp; core analysis</div>
+<div class="text-xs text-on-surface-variant mt-0.5">PL 297 · Surat Basin · 2019</div>
+</td>
+<td class="py-3 px-3">
+<div class="flex items-center gap-1.5">
+<span class="font-label text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant">LAS</span>
+<span class="font-label text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant">XLSX</span>
+</div>
+</td>
+<td class="py-3 px-3 text-right font-label text-xs text-on-surface-variant">6.1 MiB</td>
+<td class="py-3 px-4 text-right">
+<button class="font-label text-xs font-medium text-primary hover:bg-surface-container px-2.5 py-1 rounded-lg border border-outline-variant transition-colors" type="button">Get</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+<!-- Subtle Backdrop Overlay -->
+<div aria-hidden="true" class="fixed inset-0 bg-inverse-surface/20 backdrop-blur-[1px] z-30"></div>
+<!-- 520px Right-Hand Side Panel (Drawer/Modal Overlay) -->
+<aside class="fixed top-0 right-0 bottom-0 w-full max-w-[520px] bg-surface-container-lowest border-l border-outline-variant z-40 flex flex-col justify-between shadow-xl">
+<div class="p-6 overflow-y-auto space-y-6">
+<!-- 1. Header -->
+<div class="space-y-2.5">
+<div class="flex items-start justify-between gap-4">
+<h2 class="text-lg font-headline font-semibold text-on-surface">Connect an AI model (optional)</h2>
+<button aria-label="Close panel" class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container rounded-lg p-1 transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-xl">close</span>
+</button>
+</div>
+<p class="text-sm text-on-surface-variant leading-relaxed">
+          Ask questions in plain language and let a model search, read and shortlist for you. Pelickan works the same without this.
+        </p>
+</div>
+<!-- 2. Three Stacked Option Cards -->
+<div class="space-y-3">
+<!-- Card 1: OpenRouter -->
+<button class="w-full text-left bg-surface-container-lowest hover:bg-surface-container-low border border-outline-variant hover:border-primary/60 rounded-lg p-4 transition-colors duration-150 flex items-center justify-between gap-4 group" type="button">
+<div class="space-y-1">
+<div class="text-sm font-medium text-on-surface">Sign in with OpenRouter</div>
+<div class="text-xs text-on-surface-variant">one account, many models</div>
+</div>
+<span class="text-xs font-medium text-primary bg-surface-container group-hover:bg-primary group-hover:text-on-primary px-3 py-1.5 rounded-lg transition-colors duration-150 shrink-0 flex items-center gap-1">
+            Connect
+            <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</span>
+</button>
+<!-- Card 2: Local Model (Ollama) -->
+<button class="w-full text-left bg-surface-container-lowest hover:bg-surface-container-low border border-outline-variant hover:border-primary/60 rounded-lg p-4 transition-colors duration-150 space-y-2.5" type="button">
+<div class="flex items-start justify-between gap-3">
+<div class="space-y-1">
+<div class="text-sm font-medium text-on-surface">Use a model on this computer</div>
+<div class="font-label text-xs text-on-surface-variant">found: Ollama · llama3.1</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-lg">computer</span>
+</div>
+<div>
+<span class="inline-flex items-center gap-1.5 text-xs font-medium bg-tertiary-container/40 text-on-tertiary-container border border-tertiary/20 px-2.5 py-1 rounded">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary inline-block"></span>
+              Private: nothing leaves this device
+            </span>
+</div>
+</button>
+<!-- Card 3: Paste an API key (Expandable-style card) -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+<button class="w-full text-left hover:bg-surface-container-low p-4 transition-colors duration-150 flex items-center justify-between gap-4" type="button">
+<div class="space-y-1">
+<div class="text-sm font-medium text-on-surface">Paste an API key ▾</div>
+<div class="text-xs text-on-surface-variant">Anthropic · OpenAI · Google · other</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-lg">key</span>
+</button>
+</div>
+</div>
+<!-- 3. Per-site Setting Section with Segmented Control -->
+<div class="pt-4 border-t border-outline-variant/60 space-y-2.5">
+<div class="text-xs font-medium text-on-surface">For GSQ:</div>
+<div aria-label="For GSQ" class="grid grid-cols-3 bg-surface-container-low p-1 rounded-lg border border-outline-variant/70 gap-1" role="radiogroup">
+<button class="py-1.5 px-2 text-xs font-medium rounded bg-surface-container-lowest text-on-surface border border-outline-variant/80 shadow-sm transition-colors" type="button">
+            Off
+          </button>
+<button class="py-1.5 px-2 text-xs font-medium rounded text-on-surface-variant hover:text-on-surface transition-colors" type="button">
+            Local models only
+          </button>
+<button class="py-1.5 px-2 text-xs font-medium rounded text-on-surface-variant hover:text-on-surface transition-colors" type="button">
+            Any connected provider
+          </button>
+</div>
+</div>
+</div>
+<!-- 4. Footer Link at Bottom of Panel -->
+<div class="px-6 py-4 border-t border-outline-variant/60 bg-surface-container-low/40">
+<a class="text-xs font-medium text-primary hover:text-primary-dim transition-colors inline-flex items-center gap-1" href="#">
+        What gets sent, and what it costs →
+      </a>
+</div>
+</aside>
+<!-- Footer Status Bar -->
+<footer class="bg-surface-container-low dark:bg-inverse-surface border-t border-outline-variant dark:border-outline fixed bottom-0 left-0 right-0 z-20">
+<div class="flex justify-between items-center w-full px-6 py-2 max-w-7xl mx-auto font-label text-xs text-on-surface-variant dark:text-inverse-on-surface">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary inline-block"></span>
+<span>Synced 2m ago</span>
+</div>
+<div class="flex items-center gap-5">
+<span class="hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150 cursor-default">↵ open</span>
+<span class="hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150 cursor-default">g get</span>
+<span class="hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150 cursor-default">␣ tick</span>
+</div>
+</div>
+</footer>
+</body></html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Pelickan — Open-Data Explorer</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "inverse-on-surface": "#9f99b5",
+            "on-surface": "#332c59",
+            "surface-container-high": "#ebe4ff",
+            "surface-container": "#f1ebff",
+            "primary-dim": "#5b2dd1",
+            "on-secondary-fixed": "#800040",
+            "primary": "#673ddd",
+            "on-surface-variant": "#615989",
+            "on-primary-fixed": "#ffffff",
+            "secondary-fixed-dim": "#ffc5d4",
+            "error-container": "#f97386",
+            "surface-container-low": "#f7f1ff",
+            "outline": "#7d74a7",
+            "on-secondary-fixed-variant": "#aa235d",
+            "on-tertiary": "#e7ffec",
+            "surface-variant": "#e6deff",
+            "on-tertiary-fixed": "#004b2e",
+            "tertiary-fixed-dim": "#63f0aa",
+            "error": "#a8364b",
+            "primary-fixed": "#8861ff",
+            "on-error-container": "#6e0523",
+            "tertiary-fixed": "#73ffb7",
+            "tertiary-container": "#73ffb7",
+            "on-secondary": "#fff7f7",
+            "primary-fixed-dim": "#7b53f1",
+            "error-dim": "#6b0221",
+            "secondary-fixed": "#ffd9e2",
+            "on-tertiary-container": "#00603c",
+            "on-primary-fixed-variant": "#fcf6ff",
+            "surface-tint": "#673ddd",
+            "surface-bright": "#fdf8ff",
+            "primary-container": "#8861ff",
+            "surface-container-highest": "#e6deff",
+            "inverse-surface": "#0f0b20",
+            "surface-dim": "#ddd5ff",
+            "background": "#fdf8ff",
+            "on-tertiary-fixed-variant": "#006b43",
+            "on-error": "#fff7f7",
+            "on-background": "#332c59",
+            "inverse-primary": "#997bff",
+            "on-primary-container": "#000000",
+            "outline-variant": "#b5abe1",
+            "surface": "#fdf8ff",
+            "on-primary": "#fdf7ff",
+            "surface-container-lowest": "#ffffff",
+            "secondary-container": "#ffd9e2",
+            "tertiary": "#006d45",
+            "secondary": "#af2760",
+            "on-secondary-container": "#9d1653",
+            "secondary-dim": "#9f1854",
+            "tertiary-dim": "#00603c"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": ["Geist"],
+            "display": ["Geist"],
+            "body": ["Geist"],
+            "label": ["JetBrains Mono"]
+          },
+          "fontSize": {}
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Geist', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen flex flex-col selection:bg-primary/15 selection:text-primary">
+<!-- TopNavBar -->
+<header class="docked full-width top-0 sticky z-30 bg-surface dark:bg-inverse-surface border-b border-outline-variant dark:border-outline">
+<div class="flex justify-between items-center w-full px-6 h-12 max-w-7xl mx-auto">
+<div class="flex items-center gap-2.5">
+<!-- Pelican-beak SVG glyph -->
+<svg aria-hidden="true" class="w-5 h-5 text-primary shrink-0" fill="none" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M4 7.5C4 6.67157 4.67157 6 5.5 6H18.5C19.6 6 20.3 7.2 19.7 8.1L15.4 14.5C13.9 16.7 11.4 18 8.7 18H5.5C4.67157 18 4 17.3284 4 16.5V7.5Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.75"></path>
+<path d="M4 10.5H16.5" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"></path>
+<circle cx="8" cy="8.25" fill="currentColor" r="1"></circle>
+</svg>
+<span class="text-lg font-headline font-semibold text-on-surface dark:text-inverse-on-surface tracking-tight">Pelickan</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="font-label text-xs text-on-surface-variant">v1.4.2</span>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 flex flex-col items-center px-6 pt-16 pb-16 max-w-4xl w-full mx-auto">
+<!-- Hero Section -->
+<section class="w-full max-w-2xl text-center mb-12">
+<h1 class="font-headline text-3xl font-semibold tracking-tight text-on-surface mb-5">
+        Where do you want to look?
+      </h1>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-4 text-on-surface-variant text-[20px] pointer-events-none" data-icon="search">search</span>
+<input class="w-full h-12 pl-11 pr-14 bg-surface-container-lowest border border-outline-variant rounded-lg text-sm text-on-surface placeholder:text-on-surface-variant/70 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all" id="portal-search" placeholder="Search sites, or paste a data portal address…" type="text"/>
+<kbd class="absolute right-3.5 px-2 py-0.5 font-label text-xs text-on-surface-variant bg-surface-container-low border border-outline-variant/70 rounded">/</kbd>
+</div>
+</section>
+<!-- Featured Section -->
+<section class="w-full">
+<div class="flex items-center justify-between mb-3.5">
+<h2 class="font-headline text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Featured</h2>
+<span class="font-label text-xs text-on-surface-variant">4 catalogues</span>
+</div>
+<!-- 2x2 Grid of Site Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5" id="site-grid">
+<!-- Card 1 (Selected / Active) -->
+<div class="flex flex-col gap-2.5">
+<button class="site-card text-left w-full p-4 rounded-lg bg-surface-container-low border border-primary ring-1 ring-primary/30 transition-all duration-150 focus:outline-none" data-path="~/Documents/Pelickan/GSQ" data-site="gsq" type="button">
+<div class="flex items-start justify-between gap-3 mb-1.5">
+<h3 class="font-headline text-base font-semibold text-on-surface leading-snug">
+                Geological Survey of Queensland
+              </h3>
+<span class="inline-flex items-center gap-1.5 shrink-0 px-2 py-0.5 rounded bg-tertiary-container/60 text-on-tertiary-container font-label text-[11px] font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                Verified · v1.0.0
+              </span>
+</div>
+<p class="text-sm text-on-surface-variant mb-3">
+              Reports, maps, well logs
+            </p>
+<div class="flex items-center justify-between pt-2 border-t border-outline-variant/40">
+<span class="font-label text-xs text-on-surface-variant">104,806 reports</span>
+<span class="font-label text-xs text-primary font-medium">Selected</span>
+</div>
+</button>
+<!-- Step 2 Inline Panel directly under GSQ card -->
+<div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-lg bg-surface-container-lowest border border-outline-variant" id="step-2-panel">
+<div class="flex items-center gap-2 min-w-0">
+<span class="text-xs font-medium text-on-surface-variant shrink-0">Save files to</span>
+<code class="font-label text-xs text-on-surface bg-surface-container-low px-2 py-1 rounded border border-outline-variant/60 truncate" id="save-path">~/Documents/Pelickan/GSQ</code>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<button class="px-3 py-1.5 rounded-lg text-xs font-medium text-on-surface bg-surface-container-low hover:bg-surface-container border border-outline-variant transition-colors" type="button">
+                Change
+              </button>
+<button class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-on-primary bg-primary hover:bg-primary-dim transition-colors" type="button">
+                Continue
+              </button>
+</div>
+</div>
+</div>
+<!-- Card 2 -->
+<div>
+<button class="site-card text-left w-full p-4 rounded-lg bg-surface-container-lowest border border-outline-variant hover:border-outline hover:bg-surface-container-low/50 transition-all duration-150 focus:outline-none" data-path="~/Documents/Pelickan/data-gov-au" data-site="datagovau" type="button">
+<div class="flex items-start justify-between gap-3 mb-1.5">
+<h3 class="font-headline text-base font-semibold text-on-surface leading-snug">
+                data.gov.au
+              </h3>
+<span class="inline-flex items-center gap-1.5 shrink-0 px-2 py-0.5 rounded bg-tertiary-container/60 text-on-tertiary-container font-label text-[11px] font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                Verified · v1.2.0
+              </span>
+</div>
+<p class="text-sm text-on-surface-variant mb-3">
+              Australia's national catalogue
+            </p>
+<div class="flex items-center justify-between pt-2 border-t border-outline-variant/40">
+<span class="font-label text-xs text-on-surface-variant">48,210 datasets</span>
+</div>
+</button>
+</div>
+<!-- Card 3 -->
+<div>
+<button class="site-card text-left w-full p-4 rounded-lg bg-surface-container-lowest border border-outline-variant hover:border-outline hover:bg-surface-container-low/50 transition-all duration-150 focus:outline-none" data-path="~/Documents/Pelickan/example-city" data-site="examplecity" type="button">
+<div class="flex items-start justify-between gap-3 mb-1.5">
+<h3 class="font-headline text-base font-semibold text-on-surface leading-snug">
+                Example City Open Data
+              </h3>
+<span class="inline-flex items-center gap-1.5 shrink-0 px-2 py-0.5 rounded bg-surface-variant text-on-surface-variant font-label text-[11px] font-medium">
+                Community · v0.3.1
+              </span>
+</div>
+<p class="text-sm text-on-surface-variant mb-3">
+              Budgets, transport, assets
+            </p>
+<div class="flex items-center justify-between pt-2 border-t border-outline-variant/40">
+<span class="font-label text-xs text-on-surface-variant">1,420 datasets</span>
+</div>
+</button>
+</div>
+<!-- Card 4 -->
+<div>
+<button class="site-card text-left w-full p-4 rounded-lg bg-surface-container-lowest border border-outline-variant hover:border-outline hover:bg-surface-container-low/50 transition-all duration-150 focus:outline-none" data-path="~/Documents/Pelickan/NRCan" data-site="nrcan" type="button">
+<div class="flex items-start justify-between gap-3 mb-1.5">
+<h3 class="font-headline text-base font-semibold text-on-surface leading-snug">
+                Natural Resources Canada
+              </h3>
+<span class="inline-flex items-center gap-1.5 shrink-0 px-2 py-0.5 rounded bg-surface-variant text-on-surface-variant font-label text-[11px] font-medium">
+                Community · v0.4.0
+              </span>
+</div>
+<p class="text-sm text-on-surface-variant mb-3">
+              Geoscience, forestry, energy
+            </p>
+<div class="flex items-center justify-between pt-2 border-t border-outline-variant/40">
+<span class="font-label text-xs text-on-surface-variant">32,540 datasets</span>
+</div>
+</button>
+</div>
+</div>
+<!-- Helper text below the grid -->
+<p class="mt-6 text-center text-sm text-on-surface-variant">
+        Your portal isn't listed? Paste its address. Pelickan works with any data portal, template or not.
+      </p>
+</section>
+</main>
+<!-- Keyboard Hint Footer Bar -->
+<footer class="w-full border-t border-outline-variant/60 bg-surface-container-low/60 py-2.5 px-6">
+<div class="max-w-7xl mx-auto flex items-center justify-between font-label text-xs text-on-surface-variant">
+<div class="flex items-center gap-5">
+<span><kbd class="text-on-surface">↵</kbd> open</span>
+<span><kbd class="text-on-surface">g</kbd> get</span>
+<span><kbd class="text-on-surface">␣</kbd> tick</span>
+</div>
+<span>Press <kbd class="text-on-surface">/</kbd> to search</span>
+</div>
+</footer>
+<script>
+    const searchInput = document.getElementById('portal-search');
+    const siteCards = document.querySelectorAll('.site-card');
+    const savePathEl = document.getElementById('save-path');
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement !== searchInput) {
+        e.preventDefault();
+        searchInput.focus();
+      }
+    });
+
+    siteCards.forEach((card) => {
+      card.addEventListener('click', () => {
+        siteCards.forEach((c) => {
+          c.classList.remove('bg-surface-container-low', 'border-primary', 'ring-1', 'ring-primary/30');
+          c.classList.add('bg-surface-container-lowest', 'border-outline-variant');
+        });
+        card.classList.remove('bg-surface-container-lowest', 'border-outline-variant');
+        card.classList.add('bg-surface-container-low', 'border-primary', 'ring-1', 'ring-primary/30');
+        const newPath = card.getAttribute('data-path');
+        if (newPath && savePathEl) {
+          savePathEl.textContent = newPath;
+        }
+      });
+    });
+  </script>
+</body></html>

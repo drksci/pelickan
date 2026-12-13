@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>pelickan — Geological Survey of Queensland</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,700;1,400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary-container": "#91074a",
+            "on-primary-container": "#fffbff",
+            "on-secondary-fixed-variant": "#8d0348",
+            "on-secondary": "#650031",
+            "tertiary-fixed": "#70fcb5",
+            "primary-fixed-dim": "#cdbdff",
+            "secondary-fixed": "#ffd9e2",
+            "on-error-container": "#ffdad6",
+            "outline": "#948ea0",
+            "on-tertiary-fixed": "#002111",
+            "surface": "#14121e",
+            "surface-container-low": "#1d1a27",
+            "surface-variant": "#363341",
+            "primary-container": "#7d56f4",
+            "primary-fixed": "#e7deff",
+            "on-tertiary-fixed-variant": "#005232",
+            "tertiary-fixed-dim": "#4fdf9a",
+            "primary": "#cdbdff",
+            "on-primary": "#360096",
+            "on-surface-variant": "#cac3d7",
+            "surface-container-high": "#2b2836",
+            "on-tertiary-container": "#f2fff3",
+            "on-tertiary": "#003921",
+            "on-primary-fixed-variant": "#4e17c4",
+            "on-surface": "#e7dff2",
+            "surface-tint": "#cdbdff",
+            "background": "#14121e",
+            "on-error": "#690005",
+            "surface-dim": "#14121e",
+            "surface-bright": "#3b3745",
+            "secondary": "#ffb1c7",
+            "surface-container": "#211e2b",
+            "on-primary-fixed": "#1f005f",
+            "inverse-surface": "#e7dff2",
+            "error": "#ffb4ab",
+            "surface-container-highest": "#363341",
+            "on-secondary-fixed": "#3f001c",
+            "secondary-fixed-dim": "#ffb1c7",
+            "tertiary": "#4fdf9a",
+            "surface-container-lowest": "#0f0c19",
+            "inverse-on-surface": "#322e3c",
+            "on-secondary-container": "#ff9bb9",
+            "tertiary-container": "#008555",
+            "on-background": "#e7dff2",
+            "outline-variant": "#494455",
+            "inverse-primary": "#663cdc",
+            "error-container": "#93000a"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2rem",
+            "space-sm": "0.5rem",
+            "margin": "1.5rem",
+            "gutter": "1rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "label-lg": ["JetBrains Mono"],
+            "label-md": ["JetBrains Mono"],
+            "body-md": ["JetBrains Mono"],
+            "headline-sm": ["JetBrains Mono"],
+            "body-lg": ["JetBrains Mono"],
+            "label-sm": ["JetBrains Mono"],
+            "headline-lg": ["JetBrains Mono"],
+            "headline-md": ["JetBrains Mono"],
+            "body-sm": ["JetBrains Mono"]
+          },
+          "fontSize": {
+            "label-lg": ["13px", { "lineHeight": "18px", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "700" }],
+            "body-md": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-sm": ["13px", { "lineHeight": "18px", "fontWeight": "700" }],
+            "body-lg": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "400" }],
+            "headline-lg": ["16px", { "lineHeight": "24px", "fontWeight": "700" }],
+            "headline-md": ["14px", { "lineHeight": "20px", "fontWeight": "700" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    * {
+      font-variant-ligatures: none;
+    }
+    .tui-box-top {
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .tui-box-bottom {
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body-md text-body-md min-h-screen flex items-center justify-center p-space-md sm:p-space-lg selection:bg-primary-container selection:text-on-primary-container">
+<!-- Terminal Window Frame -->
+<div class="w-full max-w-[1040px] bg-surface border border-outline-variant rounded-xl overflow-hidden flex flex-col">
+<!-- macOS / Linux Window Chrome -->
+<div class="bg-surface-container-low border-b border-outline-variant px-4 py-2.5 flex items-center justify-between select-none">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-error inline-block"></span>
+<span class="w-3 h-3 rounded-full bg-secondary inline-block"></span>
+<span class="w-3 h-3 rounded-full bg-tertiary inline-block"></span>
+</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">
+        pelickan — zsh — 120×36
+      </div>
+<div class="w-12"></div>
+</div>
+<!-- TopNavBar (Terminal Header) -->
+<header class="bg-surface dark:bg-surface px-4 pt-3 pb-2 flex flex-col gap-1">
+<div class="flex flex-wrap items-center justify-between w-full gap-2">
+<div class="flex flex-wrap items-center gap-2">
+<span class="text-label-lg font-label-lg bg-primary-container dark:bg-primary-container text-on-primary-container dark:text-on-primary-container px-2 py-0.5 rounded">◆ pelickan</span>
+<span class="text-label-md font-label-md bg-surface-container border border-outline-variant text-on-surface px-2 py-0.5 rounded">Geological Survey of Queensland</span>
+<span class="text-body-sm font-body-sm text-on-surface-variant dark:text-on-surface-variant">data.qld.gov.au</span>
+</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant hidden sm:block">
+          v0.4.2
+        </div>
+</div>
+<div class="text-body-sm font-body-sm text-on-surface-variant italic pl-0.5">
+        Over 100,000 reports.
+      </div>
+</header>
+<!-- Main Rounded Box-Drawing Panel -->
+<main class="px-4 py-2 flex-1 flex flex-col">
+<!-- Top Border with Embedded Title -->
+<div class="tui-box-top text-outline-variant select-none leading-none">
+<span>╭─</span>
+<span class="text-primary font-label-md text-label-md px-1.5">57 report types</span>
+<span class="flex-1 overflow-hidden tracking-normal">────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────</span>
+<span>╮</span>
+</div>
+<!-- Panel Content -->
+<div class="border-l border-r border-outline-variant bg-surface px-1 py-1.5">
+<!-- Table Header -->
+<div class="grid grid-cols-[1fr_110px_84px_240px] gap-2 px-2 pb-1.5 mb-1 border-b border-outline-variant text-label-md font-label-md text-on-surface-variant select-none">
+<div class="pl-3">Name</div>
+<div>new</div>
+<div class="text-right">reports</div>
+<div class="pl-2">bar</div>
+</div>
+<!-- 15 Rows of Report Types -->
+<div class="flex flex-col font-body-md text-body-md" id="report-list">
+<!-- Row 1 (Selected) -->
+<div class="report-row cursor-pointer grid grid-cols-[1fr_110px_84px_240px] gap-2 px-2 py-0.5 bg-surface-container-high text-primary font-bold items-center" data-row="0">
+<div class="truncate flex items-center">
+<span class="cursor-indicator text-primary-container mr-1.5 select-none">▌</span>
+<span class="truncate">Coal or Mineral Permit Report - Activity Report</span>
+</div>
+<div></div>
+<div class="text-right tabular-nums">37,165</div>
+<div class="pl-2 text-primary-container truncate select-none">████████████████████████████</div>
+</div>
+<!-- Row 2 -->
+<div class="report-row cursor-pointer grid grid-cols-[1fr_110px_84px_240px] gap-2 px-2 py-0.5 hover:bg-surface-container-high text-on-surface items-center" data-row="1">
+<div class="truncate flex items-center">
+<span class="cursor-indicator text-transparent mr-1.5 select-none">▌</span>
+<span class="truncate">Well or Bore Completion Report</span>
+</div>
+<div class="text-secondary font-label-sm text-label-sm">[new +12]</div>
+<div class="text-right tabular-nums text-on-surface-variant">16,770</div>
+<div class="pl-2 text-primary-container truncate select-none">█████████████</div>
+</div>
+<!-- Row 3 -->
+<div class="report-row cursor-pointer grid grid-cols-[1fr_110px_84px_240px] gap-2 px-2 py-0.5 hover:bg-surface-container-high text-on-surface items-center" data-row="2">
+<div class="truncate flex items-center">
+<span class="cursor-indicator text-transparent mr-1.5 select-none">▌</span>
+<span class="truncate">Coal or Mineral Permit Report - Final</span>
+</div>
+<div class="text-primary font-label-sm text-label-sm">[watching]</div>
+<div class="text-right tabular-nums text-on-surface-variant">11,031</div>
+<div class="pl-2 text-primary-container truncate select-none">█████████</div>
+</div>
+<!-- Row 4 -->
+<div class="report-row cursor-pointer grid grid-cols-[1fr_110px_84px_240px] gap-2 px-2 py-0.5 hover:bg-surface-container-high text-on-surface items-center" data-row="3">
+<div class="truncate flex items-center">
+<span class="cursor-indicator text-transparent mr-1.5 select-none">▌</span>
+<span class="truncate">Permit Report - Six Month</span>
+</div>
+<div></div>
+<div class="text-right tabular-nums text-on-surface-variant">7,092</div>
+<div class="pl-2 text-primary-container truncate select-none">██████</div>
+</div>
+<!-- Row 5 -->
+<div class="report-row cursor-pointer grid grid-cols-[1fr_110px_84px_240px] gap-2 px-2 py-0.5 hover:bg-surface-container-high text-on-surface items-center" data-row="4">
+<div class="truncate flex items-center">
+<span class="cursor-indicator text-transparent mr-1.5 select-none">▌</span>
+<span class="truncate">Well proposal</span>
+</div>
+<div class="text-tertiary font-label-sm text-label-sm">[got]</div>
+<div class="text-right tabular-nums text-on-surface-variant">4,361</div>
+<div class="pl-2 text-primary-container truncate select-none">████</div>
+</div>
+<!-- Row 6 -->
+<div class="report-row cursor-pointer grid grid-cols-[1fr_110px_84px_240px] gap-2 px-2 py-0.5 hover:bg-surface-container-high text-on-surface items-center" data-row="5">
+<div class="truncate flex items-center">
+<span class="cursor-indicator text-transparent mr-1.5 select-none">▌</span>
+<span class="truncate">Seismic survey report</span>
+</div>
+<div></div>
+<div class="text-right tabular-nums text-on-surface-variant">2,104</div>
+<div class="pl-2 text-primary-container truncate select-none">██</div>
+</div>
+<!-- Row 7 -->
+<div class="report-row cursor-pointer grid grid-cols-[1fr_110px_84px_240px] gap-2 px-2 py-0.5 hover:bg-surface-container-high text-on-surface items-center" data-row="6">
+<div class="truncate flex items-center">
+<span class="cursor-indicator text-transparent mr-1.5 select-none">▌</span>
+<span class="truncate">Geochemical survey report</span>
+</div>
+<div></div>
+<div class="text-right tabular-nums text-on-surface-variant">1,890</div>
+<div class="pl-2 text-primary-container truncate select-none">██</div>
+</div>
+<!-- Row 8 -->
+<div class="report-row cursor-pointer grid grid-cols-[1fr_110px_84px_240px] gap-2 px-2 py-0.5 hover:bg-surface-container-high text-on-surface items-center" data-row="7">
+<div class="truncate flex items-center">
+<span class="cursor-indicator text-transparent mr-1.5 select-none">▌</span>
+<span class="truncate">Geophysical survey report</span>
+</div>
+<div></div>
+<div class="text-right tabular-nums text-on-surface-variant">1,640</div>
+<div class="pl-2 text-primary-container truncate select-none">██</div>
+</div>
+<!-- Row 9 -->
+<div class="report-row cursor-pointer grid grid-cols-[1fr_110px_84px_240px] gap-2 px-2 py-0.5 hover:bg-surface-container-high text-on-surface items-center" data-row="8">
+<div class="truncate flex items-center">
+<span class="cursor-indicator text-transparent mr-1.5 select-none">▌</span>
+<span class="truncate">Mining journal</span>
+</div>
+<div></div>
+<div class="text-right tabular-nums text-on-surface-variant">1,420</div>
+<div class="pl-2 text-primary-container truncate select-none">█</div>
+</div>
+<!-- Row 10 -->
+<div class="report-row cursor-pointer grid grid-cols-[1fr_110px_84px_240px] gap-2 px-2 py-0.5 hover:bg-surface-container-high text-on-surface items-center" data-row="9">
+<div class="truncate flex items-center">
+<span class="cursor-indicator text-transparent mr-1.5 select-none">▌</span>
+<span class="truncate">Coal or Mineral Permit Report - Annual</span>
+</div>
+<div></div>
+<div class="text-right tabular-nums text-on-surface-variant">1,180</div>
+<div class="pl-2 text-primary-container truncate select-none">█</div>
+</div>
+<!-- Row 11 -->
+<div class="report-row cursor-pointer grid grid-cols-[1fr_110px_84px_240px] gap-2 px-2 py-0.5 hover:bg-surface-container-high text-on-surface items-center" data-row="10">
+<div class="truncate flex items-center">
+<span class="cursor-indicator text-transparent mr-1.5 select-none">▌</span>
+<span class="truncate">Well production testing</span>
+</div>
+<div></div>
+<div class="text-right tabular-nums text-on-surface-variant">940</div>
+<div class="pl-2 text-primary-container truncate select-none">█</div>
+</div>
+<!-- Row 12 -->
+<div class="report-row cursor-pointer grid grid-cols-[1fr_110px_84px_240px] gap-2 px-2 py-0.5 hover:bg-surface-container-high text-on-surface items-center" data-row="11">
+<div class="truncate flex items-center">
+<span class="cursor-indicator text-transparent mr-1.5 select-none">▌</span>
+<span class="truncate">Mineral exploration report</span>
+</div>
+<div></div>
+<div class="text-right tabular-nums text-on-surface-variant">780</div>
+<div class="pl-2 text-primary-container truncate select-none">▌</div>
+</div>
+<!-- Row 13 -->
+<div class="report-row cursor-pointer grid grid-cols-[1fr_110px_84px_240px] gap-2 px-2 py-0.5 hover:bg-surface-container-high text-on-surface items-center" data-row="12">
+<div class="truncate flex items-center">
+<span class="cursor-indicator text-transparent mr-1.5 select-none">▌</span>
+<span class="truncate">Petroleum exploration report</span>
+</div>
+<div></div>
+<div class="text-right tabular-nums text-on-surface-variant">610</div>
+<div class="pl-2 text-primary-container truncate select-none">▌</div>
+</div>
+<!-- Row 14 -->
+<div class="report-row cursor-pointer grid grid-cols-[1fr_110px_84px_240px] gap-2 px-2 py-0.5 hover:bg-surface-container-high text-on-surface items-center" data-row="13">
+<div class="truncate flex items-center">
+<span class="cursor-indicator text-transparent mr-1.5 select-none">▌</span>
+<span class="truncate">Groundwater bore report</span>
+</div>
+<div></div>
+<div class="text-right tabular-nums text-on-surface-variant">420</div>
+<div class="pl-2 text-primary-container truncate select-none">▎</div>
+</div>
+<!-- Row 15 -->
+<div class="report-row cursor-pointer grid grid-cols-[1fr_110px_84px_240px] gap-2 px-2 py-0.5 hover:bg-surface-container-high text-on-surface items-center" data-row="14">
+<div class="truncate flex items-center">
+<span class="cursor-indicator text-transparent mr-1.5 select-none">▌</span>
+<span class="truncate">Stratigraphic drilling report</span>
+</div>
+<div></div>
+<div class="text-right tabular-nums text-on-surface-variant">198</div>
+<div class="pl-2 text-primary-container truncate select-none">▏</div>
+</div>
+</div>
+</div>
+<!-- Bottom Border -->
+<div class="tui-box-bottom text-outline-variant select-none leading-none">
+<span>╰</span>
+<span class="flex-1 overflow-hidden tracking-normal">────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────</span>
+<span>╯</span>
+</div>
+</main>
+<!-- Footer (Terminal Keyhints) -->
+<footer class="bg-surface dark:bg-surface border-t border-outline-variant dark:border-outline-variant px-4 py-2 flex items-center justify-between text-label-sm font-label-sm select-none">
+<div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-on-surface-variant dark:text-on-surface-variant">
+<span><span class="text-primary dark:text-primary font-bold">↵</span> open</span>
+<span class="text-outline-variant">•</span>
+<span><span class="text-primary dark:text-primary font-bold">/</span> search</span>
+<span class="text-outline-variant">•</span>
+<span><span class="text-primary dark:text-primary font-bold">␣</span> watch</span>
+<span class="text-outline-variant">•</span>
+<span><span class="text-primary dark:text-primary font-bold">g</span> get</span>
+<span class="text-outline-variant">•</span>
+<span><span class="text-primary dark:text-primary font-bold">t</span> downloads</span>
+<span class="text-outline-variant">•</span>
+<span><span class="text-primary dark:text-primary font-bold">?</span> help</span>
+<span class="text-outline-variant">•</span>
+<span><span class="text-primary dark:text-primary font-bold">q</span> quit</span>
+</div>
+<div class="text-on-surface-variant hidden sm:block">
+        1/57
+      </div>
+</footer>
+</div>
+<script>
+    (function () {
+      const rows = Array.from(document.querySelectorAll('.report-row'));
+      let activeIndex = 0;
+
+      function selectRow(index) {
+        if (index < 0 || index >= rows.length) return;
+        rows.forEach((row, i) => {
+          const indicator = row.querySelector('.cursor-indicator');
+          if (i === index) {
+            row.classList.add('bg-surface-container-high', 'text-primary', 'font-bold');
+            row.classList.remove('text-on-surface');
+            indicator.classList.add('text-primary-container');
+            indicator.classList.remove('text-transparent');
+          } else {
+            row.classList.remove('bg-surface-container-high', 'text-primary', 'font-bold');
+            row.classList.add('text-on-surface');
+            indicator.classList.remove('text-primary-container');
+            indicator.classList.add('text-transparent');
+          }
+        });
+        activeIndex = index;
+      }
+
+      rows.forEach((row, idx) => {
+        row.addEventListener('click', () => selectRow(idx));
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' || e.key === 'j') {
+          e.preventDefault();
+          selectRow((activeIndex + 1) % rows.length);
+        } else if (e.key === 'ArrowUp' || e.key === 'k') {
+          e.preventDefault();
+          selectRow((activeIndex - 1 + rows.length) % rows.length);
+        }
+      });
+    })();
+  </script>
+</body></html>

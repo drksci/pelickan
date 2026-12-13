@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>pelickan — Geological Survey of Queensland</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface-variant": "#cac3d7",
+            "tertiary-fixed-dim": "#4fdf9a",
+            "surface-container-lowest": "#0f0c19",
+            "secondary-fixed": "#ffd9e2",
+            "secondary-fixed-dim": "#ffb1c7",
+            "surface-variant": "#363341",
+            "surface-bright": "#3b3745",
+            "on-surface": "#e7dff2",
+            "tertiary-fixed": "#70fcb5",
+            "tertiary-container": "#008555",
+            "outline-variant": "#494455",
+            "surface-container-high": "#2b2836",
+            "primary-container": "#7d56f4",
+            "surface": "#14121e",
+            "surface-dim": "#14121e",
+            "surface-tint": "#cdbdff",
+            "on-secondary-fixed": "#3f001c",
+            "surface-container-low": "#1d1a27",
+            "surface-container-highest": "#363341",
+            "primary-fixed": "#e7deff",
+            "on-primary-fixed-variant": "#4e17c4",
+            "background": "#14121e",
+            "on-primary": "#360096",
+            "on-secondary": "#650031",
+            "on-tertiary-container": "#f2fff3",
+            "on-error-container": "#ffdad6",
+            "on-tertiary": "#003921",
+            "on-secondary-fixed-variant": "#8d0348",
+            "on-primary-fixed": "#1f005f",
+            "inverse-primary": "#663cdc",
+            "on-background": "#e7dff2",
+            "secondary-container": "#91074a",
+            "outline": "#948ea0",
+            "inverse-surface": "#e7dff2",
+            "surface-container": "#211e2b",
+            "secondary": "#ffb1c7",
+            "on-tertiary-fixed": "#002111",
+            "primary-fixed-dim": "#cdbdff",
+            "error": "#ffb4ab",
+            "on-secondary-container": "#ff9bb9",
+            "on-tertiary-fixed-variant": "#005232",
+            "error-container": "#93000a",
+            "primary": "#cdbdff",
+            "on-error": "#690005",
+            "on-primary-container": "#fffbff",
+            "inverse-on-surface": "#322e3c",
+            "tertiary": "#4fdf9a"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "margin": "1.5rem",
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "gutter": "1rem",
+            "space-md": "1rem",
+            "space-xl": "2rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "label-lg": ["JetBrains Mono"],
+            "label-sm": ["JetBrains Mono"],
+            "body-sm": ["JetBrains Mono"],
+            "headline-lg": ["JetBrains Mono"],
+            "body-lg": ["JetBrains Mono"],
+            "label-md": ["JetBrains Mono"],
+            "headline-md": ["JetBrains Mono"],
+            "headline-sm": ["JetBrains Mono"],
+            "body-md": ["JetBrains Mono"]
+          },
+          "fontSize": {
+            "label-lg": ["13px", { "lineHeight": "18px", "fontWeight": "700" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-lg": ["16px", { "lineHeight": "24px", "fontWeight": "700" }],
+            "body-lg": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "700" }],
+            "headline-md": ["14px", { "lineHeight": "20px", "fontWeight": "700" }],
+            "headline-sm": ["13px", { "lineHeight": "18px", "fontWeight": "700" }],
+            "body-md": ["13px", { "lineHeight": "18px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body-md text-body-md min-h-screen flex items-center justify-center p-space-md md:p-space-lg select-none">
+<div class="w-full max-w-6xl bg-surface border border-outline-variant rounded-xl overflow-hidden flex flex-col">
+<div class="bg-surface-container-low border-b border-outline-variant px-space-md py-space-sm flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="w-3 h-3 rounded-full bg-error inline-block"></span>
+<span class="w-3 h-3 rounded-full bg-secondary inline-block"></span>
+<span class="w-3 h-3 rounded-full bg-tertiary inline-block"></span>
+</div>
+<div class="font-label-sm text-label-sm text-outline">
+        pelickan — data.qld.gov.au (120×36)
+      </div>
+<div class="w-12"></div>
+</div>
+<header class="bg-surface-container dark:bg-surface-container border-b border-outline-variant dark:border-outline-variant flex justify-between items-center w-full px-4 py-2">
+<div class="flex items-center gap-space-sm">
+<span class="text-label-lg font-label-lg bg-primary-container dark:bg-primary-container text-on-primary-container dark:text-on-primary-container px-2 py-0.5 rounded">◆ pelickan</span>
+<span class="text-label-md font-label-md bg-primary text-on-primary px-2 py-0.5 rounded">Geological Survey of Queensland</span>
+<span class="hidden sm:inline font-label-sm text-label-sm text-outline">data.qld.gov.au</span>
+</div>
+<nav class="flex items-center gap-space-md">
+<a class="font-label-sm text-label-sm text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">Sites</a>
+<a class="font-label-sm text-label-sm text-primary dark:text-primary font-bold hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">Downloads</a>
+<a class="font-label-sm text-label-sm text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">Help</a>
+<div class="flex items-center gap-space-sm pl-space-sm border-l border-outline-variant">
+<button aria-label="terminal" class="text-on-surface-variant hover:text-on-surface transition-colors duration-150 flex items-center" data-icon="terminal" type="button">
+<span class="material-symbols-outlined text-body-lg">terminal</span>
+</button>
+<button aria-label="settings" class="text-on-surface-variant hover:text-on-surface transition-colors duration-150 flex items-center" data-icon="settings" type="button">
+<span class="material-symbols-outlined text-body-lg">settings</span>
+</button>
+</div>
+</nav>
+</header>
+<div class="relative bg-surface p-space-md min-h-[540px] flex items-center justify-center overflow-hidden">
+<div class="w-full h-full opacity-30 pointer-events-none font-body-sm text-body-sm space-y-space-xs">
+<div class="flex items-center justify-between border-b border-outline-variant pb-space-xs text-outline">
+<span>DATASET / REPORT</span>
+<span class="hidden md:inline">STATUS       FILES    UPDATED</span>
+</div>
+<div class="flex items-center justify-between py-0.5">
+<span class="text-primary font-bold"><span class="text-primary-container">▌</span> Well completion report — Bowen Basin #412</span>
+<span class="hidden md:inline"><span class="text-secondary">[new]</span>        14       2025-02-18</span>
+</div>
+<div class="flex items-center justify-between py-0.5 text-on-surface-variant">
+<span>  Queensland airborne magnetic &amp; radiometric survey</span>
+<span class="hidden md:inline"><span class="text-tertiary">[got]</span>        42       2025-02-17</span>
+</div>
+<div class="flex items-center justify-between py-0.5 text-on-surface-variant">
+<span>  Surat Basin groundwater geochemistry 2024</span>
+<span class="hidden md:inline"><span class="text-primary">[watching]</span>   9        2025-02-16</span>
+</div>
+<div class="flex items-center justify-between py-0.5 text-on-surface-variant">
+<span>  Mount Isa Province structural geology shapefile</span>
+<span class="hidden md:inline"><span class="text-tertiary">[got]</span>        6        2025-02-14</span>
+</div>
+<div class="flex items-center justify-between py-0.5 text-on-surface-variant">
+<span>  Galilee Basin seismic reflection line GSQ-89</span>
+<span class="hidden md:inline"><span class="text-secondary">[new]</span>        28       2025-02-12</span>
+</div>
+<div class="flex items-center justify-between py-0.5 text-on-surface-variant">
+<span>  Cooper Basin stratigraphic borehole logs</span>
+<span class="hidden md:inline"><span class="text-tertiary">[got]</span>        19       2025-02-10</span>
+</div>
+<div class="flex items-center justify-between py-0.5 text-on-surface-variant">
+<span>  Cape York mineral occurrence database</span>
+<span class="hidden md:inline"><span class="text-primary">[watching]</span>   3        2025-02-09</span>
+</div>
+<div class="flex items-center justify-between py-0.5 text-on-surface-variant">
+<span>  Eromanga Basin gravity anomaly grid (TIFF)</span>
+<span class="hidden md:inline"><span class="text-secondary">[new]</span>        11       2025-02-08</span>
+</div>
+<div class="flex items-center justify-between py-0.5 text-on-surface-variant">
+<span>  Charters Towers goldfields historical assay</span>
+<span class="hidden md:inline"><span class="text-tertiary">[got]</span>        7        2025-02-05</span>
+</div>
+<div class="flex items-center justify-between py-0.5 text-on-surface-variant">
+<span>  Drummond Basin coal seam gas core photos</span>
+<span class="hidden md:inline"><span class="text-tertiary">[got]</span>        54       2025-02-03</span>
+</div>
+<div class="flex items-center justify-between py-0.5 text-on-surface-variant">
+<span>  Georgina Basin phosphate exploration index</span>
+<span class="hidden md:inline"><span class="text-primary">[watching]</span>   5        2025-02-01</span>
+</div>
+<div class="flex items-center justify-between py-0.5 text-on-surface-variant">
+<span>  Maryborough Basin coastal aquifer contours</span>
+<span class="hidden md:inline"><span class="text-tertiary">[got]</span>        8        2025-01-29</span>
+</div>
+</div>
+<div class="relative z-10 w-full max-w-2xl bg-surface-container text-on-surface font-body-sm text-body-sm">
+<div class="flex items-center text-primary-container leading-none">
+<span>╭─</span>
+<span class="px-1 text-primary font-headline-sm text-headline-sm">Downloads</span>
+<span class="flex-1 overflow-hidden whitespace-nowrap">────────────────────────────────────────────────────────────────────────────────</span>
+<span>─╮</span>
+</div>
+<div class="border-x border-primary-container px-space-md py-space-sm space-y-space-md">
+<div class="flex flex-wrap items-center justify-between gap-space-sm pt-space-xs">
+<span class="text-on-surface">
+<span class="text-tertiary font-bold">2 running</span>
+<span class="text-outline"> · </span>
+<span class="text-on-surface-variant">5 queued</span>
+<span class="text-outline"> · </span>
+<span class="text-error font-bold">1 failed</span>
+</span>
+<span class="text-on-surface-variant">
+              12.4 MiB/s <span class="text-primary tracking-tight">▁▃▅▇▆▅▇█▆▅</span>
+</span>
+</div>
+<div class="text-secondary">
+<div class="flex items-center leading-none">
+<span>╭</span>
+<span class="flex-1 overflow-hidden whitespace-nowrap">────────────────────────────────────────────────────────────────────────────────</span>
+<span>╮</span>
+</div>
+<div class="border-x border-secondary px-space-sm py-space-xs bg-surface-container-low">
+<div class="flex flex-wrap items-center justify-between gap-space-sm">
+<span class="text-secondary-fixed">⚠ GSQ wants to confirm you're a person. 38 files waiting.</span>
+<span class="text-secondary font-bold"><span class="bg-secondary-container text-on-secondary-container px-1 rounded">c</span> confirm in browser</span>
+</div>
+</div>
+<div class="flex items-center leading-none">
+<span>╰</span>
+<span class="flex-1 overflow-hidden whitespace-nowrap">────────────────────────────────────────────────────────────────────────────────</span>
+<span>╯</span>
+</div>
+</div>
+<div class="space-y-space-xs">
+<div class="font-label-sm text-label-sm text-outline tracking-wider">GETTING</div>
+<div class="flex flex-wrap items-center justify-between gap-space-sm py-0.5">
+<span class="text-on-surface font-bold"><span class="text-primary">⠹</span> report-body.pdf</span>
+<span class="flex items-center gap-space-sm">
+<span class="text-primary-container">━━━━━━━━━━━━━━<span class="text-outline-variant">──────</span></span>
+<span class="text-primary w-8 text-right">68%</span>
+<span class="text-on-surface-variant">2.9/4.2 MiB</span>
+<span class="text-outline w-6 text-right">4s</span>
+</span>
+</div>
+<div class="flex flex-wrap items-center justify-between gap-space-sm py-0.5 text-on-surface-variant">
+<span>  geometry_shp.zip</span>
+<span class="flex items-center gap-space-sm">
+<span class="text-outline">━━━<span class="text-outline-variant">─────────────────</span></span>
+<span class="text-outline w-8 text-right">14%</span>
+<span class="text-outline">paused</span>
+</span>
+</div>
+<div class="flex flex-wrap items-center justify-between gap-space-sm py-0.5 text-error">
+<span>✗ survey-data.tif</span>
+<span>failed: HTTP 503</span>
+</div>
+</div>
+<div class="space-y-space-xs">
+<div class="font-label-sm text-label-sm text-outline tracking-wider">CHECKING</div>
+<div class="flex flex-wrap items-center justify-between gap-space-sm py-0.5">
+<span class="text-on-surface"><span class="text-primary">⠼</span> Well completion report</span>
+<span class="text-on-surface-variant">page 34 of 169</span>
+</div>
+</div>
+<div class="border-t border-outline-variant pt-space-sm flex flex-wrap items-center justify-between gap-space-sm text-on-surface-variant">
+<span>This session: <span class="text-on-surface">41 files</span> · <span class="text-on-surface">1.8 GiB</span> · peak <span class="text-primary">22 MiB/s</span></span>
+</div>
+<div class="pt-space-xs font-label-sm text-label-sm text-outline">
+<span class="text-primary">␣</span> pause <span class="text-outline-variant">•</span>
+<span class="text-primary">x</span> cancel <span class="text-outline-variant">•</span>
+<span class="text-primary">r</span> retry <span class="text-outline-variant">•</span>
+<span class="text-primary">o</span> open folder <span class="text-outline-variant">•</span>
+<span class="text-primary">esc</span> close
+          </div>
+</div>
+<div class="flex items-center text-primary-container leading-none">
+<span>╰</span>
+<span class="flex-1 overflow-hidden whitespace-nowrap">────────────────────────────────────────────────────────────────────────────────</span>
+<span>╯</span>
+</div>
+</div>
+</div>
+<footer class="bg-surface-container-low dark:bg-surface-container-low border-t border-outline-variant dark:border-outline-variant flex justify-between items-center w-full px-4 py-1.5 font-label-sm text-label-sm">
+<div class="text-on-surface-variant dark:text-on-surface-variant">
+<span class="text-primary dark:text-primary font-bold">↵</span> open <span class="text-outline-variant">•</span>
+<span class="text-primary dark:text-primary font-bold">/</span> search <span class="text-outline-variant">•</span>
+<span class="text-primary dark:text-primary font-bold">esc</span> back <span class="text-outline-variant">•</span>
+<span class="text-primary dark:text-primary font-bold">t</span> downloads <span class="text-outline-variant">•</span>
+<span class="text-primary dark:text-primary font-bold">?</span> help <span class="text-outline-variant">•</span>
+<span class="text-primary dark:text-primary font-bold">q</span> quit
+      </div>
+<div class="hidden sm:block text-outline">
+        GSQ · 41/79 synced
+      </div>
+</footer>
+</div>
+</body></html>

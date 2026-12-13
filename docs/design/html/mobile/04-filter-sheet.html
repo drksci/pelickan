@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Pelickan — Filter GSQ Reports</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-fixed": "#73ffb7",
+            "on-tertiary-fixed": "#004b2e",
+            "tertiary-fixed-dim": "#63f0aa",
+            "tertiary-container": "#73ffb7",
+            "primary-fixed": "#8861ff",
+            "background": "#fdf8ff",
+            "on-primary": "#fdf7ff",
+            "on-primary-container": "#000000",
+            "on-secondary-fixed": "#800040",
+            "primary-fixed-dim": "#7b53f1",
+            "on-surface-variant": "#615989",
+            "secondary-container": "#ffd9e2",
+            "inverse-on-surface": "#9f99b5",
+            "surface-container-highest": "#e6deff",
+            "secondary-fixed": "#ffd9e2",
+            "surface-container-lowest": "#ffffff",
+            "tertiary": "#006d45",
+            "on-secondary": "#fff7f7",
+            "on-error-container": "#6e0523",
+            "tertiary-dim": "#00603c",
+            "on-tertiary": "#e7ffec",
+            "secondary": "#af2760",
+            "surface-variant": "#e6deff",
+            "error-dim": "#6b0221",
+            "inverse-primary": "#997bff",
+            "surface-container-high": "#ebe4ff",
+            "primary": "#673ddd",
+            "surface-bright": "#fdf8ff",
+            "on-tertiary-container": "#00603c",
+            "on-secondary-fixed-variant": "#aa235d",
+            "surface-tint": "#673ddd",
+            "surface-dim": "#ddd5ff",
+            "surface": "#fdf8ff",
+            "primary-dim": "#5b2dd1",
+            "surface-container-low": "#f7f1ff",
+            "outline": "#7d74a7",
+            "outline-variant": "#b5abe1",
+            "on-primary-fixed": "#ffffff",
+            "error-container": "#f97386",
+            "on-surface": "#332c59",
+            "on-secondary-container": "#9d1653",
+            "on-error": "#fff7f7",
+            "secondary-dim": "#9f1854",
+            "secondary-fixed-dim": "#ffc5d4",
+            "error": "#a8364b",
+            "primary-container": "#8861ff",
+            "surface-container": "#f1ebff",
+            "inverse-surface": "#0f0b20",
+            "on-background": "#332c59",
+            "on-primary-fixed-variant": "#fcf6ff",
+            "on-tertiary-fixed-variant": "#006b43"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": ["Geist"],
+            "display": ["Geist"],
+            "body": ["Geist"],
+            "label": ["JetBrains Mono"]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Geist', sans-serif;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background antialiased min-h-screen flex justify-center">
+<!-- Mobile Viewport Container -->
+<div class="relative w-full max-w-[430px] min-h-screen bg-surface overflow-hidden flex flex-col shadow-xl">
+<!-- BACKGROUND: Top App Bar + GSQ Results List -->
+<header class="bg-surface px-4 pt-3 pb-2.5 flex flex-col gap-2.5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<button aria-label="Menu" class="p-1.5 -ml-1.5 rounded-lg text-on-surface-variant" type="button">
+<span class="material-symbols-outlined text-[22px]" data-icon="menu">menu</span>
+</button>
+<span class="font-headline text-lg font-bold tracking-tight text-on-surface">Pelickan</span>
+<span class="font-label text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant border border-outline-variant/40">GSQ</span>
+</div>
+<span class="font-label text-xs text-on-surface-variant">214 reports</span>
+</div>
+<!-- Search + Filter Row -->
+<div class="flex items-center gap-2">
+<div class="flex-1 flex items-center gap-2 bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant" data-icon="search">search</span>
+<input aria-label="Search reports" class="w-full bg-transparent border-0 p-0 text-sm text-on-surface focus:ring-0 font-body" readonly="" type="text" value="cameron"/>
+<span class="font-label text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant border border-outline-variant/50">/</span>
+</div>
+<button aria-label="Filters" class="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface-container border border-primary text-primary text-sm font-medium" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="tune">tune</span>
+<span>Filter</span>
+</button>
+</div>
+</header>
+<!-- Background Results List -->
+<main class="flex-1 px-4 py-2 space-y-2.5 overflow-hidden">
+<!-- Report 1 -->
+<article class="bg-surface-container-lowest border border-outline-variant/60 rounded-lg p-3.5">
+<div class="flex items-center justify-between gap-2 mb-1">
+<span class="font-label text-xs font-medium text-primary">CR122290</span>
+<span class="font-label text-xs text-on-surface-variant">4.2 MiB</span>
+</div>
+<h2 class="font-headline text-sm font-semibold text-on-surface leading-snug mb-2.5">
+          Cameron 132 well completion report
+        </h2>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="font-label text-[11px] font-medium px-2 py-0.5 rounded bg-surface-container text-on-surface border border-outline-variant/50">PDF</span>
+<span class="font-label text-[11px] font-medium px-2 py-0.5 rounded bg-surface-container text-on-surface border border-outline-variant/50">LAS</span>
+</div>
+<span class="font-label text-xs text-primary font-medium">Get</span>
+</div>
+</article>
+<!-- Report 2 -->
+<article class="bg-surface-container-lowest border border-outline-variant/60 rounded-lg p-3.5">
+<div class="flex items-center justify-between gap-2 mb-1">
+<span class="font-label text-xs font-medium text-primary">CR139813</span>
+<span class="font-label text-xs text-on-surface-variant">1.9 MiB</span>
+</div>
+<h2 class="font-headline text-sm font-semibold text-on-surface leading-snug mb-2.5">
+          Cameron 140 appendix data workbook
+        </h2>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="font-label text-[11px] font-medium px-2 py-0.5 rounded bg-surface-container text-on-surface border border-outline-variant/50">LAS</span>
+<span class="font-label text-[11px] font-medium px-2 py-0.5 rounded bg-surface-container text-on-surface border border-outline-variant/50">XLSX</span>
+</div>
+<span class="font-label text-xs text-primary font-medium">Get</span>
+</div>
+</article>
+<!-- Report 3 -->
+<article class="bg-surface-container-lowest border border-outline-variant/60 rounded-lg p-3.5">
+<div class="flex items-center justify-between gap-2 mb-1">
+<span class="font-label text-xs font-medium text-primary">CR147375</span>
+<span class="font-label text-xs text-on-surface-variant">2.5 MiB</span>
+</div>
+<h2 class="font-headline text-sm font-semibold text-on-surface leading-snug mb-2.5">
+          Cameron East annual report
+        </h2>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="font-label text-[11px] font-medium px-2 py-0.5 rounded bg-surface-container text-on-surface border border-outline-variant/50">PDF</span>
+</div>
+<span class="font-label text-xs text-primary font-medium">Get</span>
+</div>
+</article>
+</main>
+<!-- SCRIM OVERLAY -->
+<div aria-hidden="true" class="absolute inset-0 bg-inverse-surface/40 backdrop-blur-[1px] z-30"></div>
+<!-- FOREGROUND: FILTER BOTTOM SHEET -->
+<section aria-labelledby="filter-sheet-title" aria-modal="true" class="absolute bottom-0 left-0 right-0 z-40 bg-surface-container-lowest rounded-t-2xl shadow-[0_-8px_30px_rgba(15,11,32,0.14)] flex flex-col max-h-[724px]" role="dialog">
+<!-- Grab Handle Pill -->
+<div class="flex justify-center pt-2.5 pb-1">
+<div class="w-10 h-1 rounded-full bg-outline-variant/60"></div>
+</div>
+<!-- Sheet Header -->
+<div class="flex items-center justify-between px-5 py-3 border-b border-outline-variant/30">
+<h1 class="font-headline text-base font-bold tracking-tight text-on-surface" id="filter-sheet-title">
+          Filters
+        </h1>
+<button class="text-sm font-medium text-primary hover:text-primary-dim transition-colors active:scale-95" id="clear-filters-btn" type="button">
+          Clear
+        </button>
+</div>
+<!-- Scrollable Filter Content -->
+<div class="px-5 py-4 space-y-5 overflow-y-auto">
+<!-- Section 1: File type -->
+<div>
+<h2 class="text-xs font-semibold text-on-surface-variant tracking-wide mb-2.5">
+            File type
+          </h2>
+<div class="flex flex-wrap gap-2" id="file-type-chips">
+<!-- PDF 198 (Checked) -->
+<button class="filter-chip inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-primary bg-surface-container text-on-surface text-sm font-medium transition-all active:scale-95" data-chip="pdf" data-selected="true" type="button">
+<span>PDF</span>
+<span class="font-label text-xs text-primary font-semibold">198</span>
+</button>
+<!-- LAS 41 (Unchecked) -->
+<button class="filter-chip inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-outline-variant/70 bg-surface-container-lowest text-on-surface text-sm font-medium hover:bg-surface-container-low transition-all active:scale-95" data-chip="las" data-selected="false" type="button">
+<span>LAS</span>
+<span class="font-label text-xs text-on-surface-variant">41</span>
+</button>
+<!-- XLSX 37 (Unchecked) -->
+<button class="filter-chip inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-outline-variant/70 bg-surface-container-lowest text-on-surface text-sm font-medium hover:bg-surface-container-low transition-all active:scale-95" data-chip="xlsx" data-selected="false" type="button">
+<span>XLSX</span>
+<span class="font-label text-xs text-on-surface-variant">37</span>
+</button>
+<!-- + more -->
+<button class="inline-flex items-center px-3 py-1.5 rounded-lg border border-dashed border-outline-variant text-on-surface-variant text-sm font-medium hover:bg-surface-container-low transition-colors active:scale-95" type="button">
+              + more
+            </button>
+</div>
+</div>
+<!-- Section 2: Updated -->
+<div>
+<h2 class="text-xs font-semibold text-on-surface-variant tracking-wide mb-2.5">
+            Updated
+          </h2>
+<div aria-label="Updated" class="space-y-1.5" role="radiogroup">
+<!-- Any (Unselected) -->
+<button aria-checked="false" class="updated-radio w-full flex items-center justify-between px-3 py-2.5 rounded-lg border border-outline-variant/50 bg-surface-container-lowest text-left hover:bg-surface-container-low transition-colors" data-radio="any" role="radio" type="button">
+<span class="text-sm text-on-surface">Any</span>
+<span class="radio-dot w-4 h-4 rounded-full border border-outline flex items-center justify-center"></span>
+</button>
+<!-- This year (Selected) -->
+<button aria-checked="true" class="updated-radio w-full flex items-center justify-between px-3 py-2.5 rounded-lg border border-primary bg-surface-container/60 text-left transition-colors" data-radio="this-year" role="radio" type="button">
+<span class="text-sm font-medium text-on-surface">This year</span>
+<span class="radio-dot w-4 h-4 rounded-full border-2 border-primary flex items-center justify-center">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+</span>
+</button>
+</div>
+</div>
+<!-- Section 3: Area -->
+<div>
+<h2 class="text-xs font-semibold text-on-surface-variant tracking-wide mb-2.5">
+            Area
+          </h2>
+<button class="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-lg border border-outline-variant bg-surface-container-low text-on-surface text-sm font-medium hover:bg-surface-container transition-colors active:scale-[0.99]" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary" data-icon="draw">draw</span>
+<span class="font-label text-xs">[Draw on map]</span>
+</button>
+</div>
+<!-- + More filters -->
+<div class="pt-0.5">
+<button class="inline-flex items-center gap-1 text-sm font-medium text-primary hover:text-primary-dim transition-colors" type="button">
+<span>+ More filters</span>
+</button>
+</div>
+</div>
+<!-- Sticky Bottom Action Area -->
+<div class="px-5 py-3.5 border-t border-outline-variant/30 bg-surface-container-lowest">
+<button class="w-full py-3 px-4 rounded-lg bg-primary text-on-primary font-headline text-sm font-semibold tracking-tight hover:bg-primary-dim transition-colors active:scale-[0.99]" id="apply-filters-btn" type="button">
+          Show 214 reports
+        </button>
+</div>
+</section>
+</div>
+<script>
+    // Interactive File Type Chips
+    document.querySelectorAll('.filter-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const isSelected = chip.getAttribute('data-selected') === 'true';
+        const next = !isSelected;
+        chip.setAttribute('data-selected', String(next));
+        const countSpan = chip.querySelectorAll('span')[1];
+
+        if (next) {
+          chip.classList.remove('border-outline-variant/70', 'bg-surface-container-lowest', 'hover:bg-surface-container-low');
+          chip.classList.add('border-primary', 'bg-surface-container');
+          countSpan.classList.remove('text-on-surface-variant');
+          countSpan.classList.add('text-primary', 'font-semibold');
+        } else {
+          chip.classList.remove('border-primary', 'bg-surface-container');
+          chip.classList.add('border-outline-variant/70', 'bg-surface-container-lowest', 'hover:bg-surface-container-low');
+          countSpan.classList.remove('text-primary', 'font-semibold');
+          countSpan.classList.add('text-on-surface-variant');
+        }
+      });
+    });
+
+    // Interactive Updated Radio Options
+    document.querySelectorAll('.updated-radio').forEach((radio) => {
+      radio.addEventListener('click', () => {
+        document.querySelectorAll('.updated-radio').forEach((item) => {
+          item.setAttribute('aria-checked', 'false');
+          item.classList.remove('border-primary', 'bg-surface-container/60');
+          item.classList.add('border-outline-variant/50', 'bg-surface-container-lowest');
+          const label = item.querySelector('span');
+          label.classList.remove('font-medium');
+          const dot = item.querySelector('.radio-dot');
+          dot.className = 'radio-dot w-4 h-4 rounded-full border border-outline flex items-center justify-center';
+          dot.innerHTML = '';
+        });
+
+        radio.setAttribute('aria-checked', 'true');
+        radio.classList.remove('border-outline-variant/50', 'bg-surface-container-lowest');
+        radio.classList.add('border-primary', 'bg-surface-container/60');
+        radio.querySelector('span').classList.add('font-medium');
+        const dot = radio.querySelector('.radio-dot');
+        dot.className = 'radio-dot w-4 h-4 rounded-full border-2 border-primary flex items-center justify-center';
+        dot.innerHTML = '<span class="w-2 h-2 rounded-full bg-primary"></span>';
+      });
+    });
+
+    // Clear Filters Action
+    document.getElementById('clear-filters-btn').addEventListener('click', () => {
+      document.querySelectorAll('.filter-chip').forEach((chip) => {
+        chip.setAttribute('data-selected', 'false');
+        chip.classList.remove('border-primary', 'bg-surface-container');
+        chip.classList.add('border-outline-variant/70', 'bg-surface-container-lowest', 'hover:bg-surface-container-low');
+        const countSpan = chip.querySelectorAll('span')[1];
+        countSpan.classList.remove('text-primary', 'font-semibold');
+        countSpan.classList.add('text-on-surface-variant');
+      });
+    });
+  </script>
+</body></html>

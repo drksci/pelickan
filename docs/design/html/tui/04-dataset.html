@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>pelickan — Geological Survey of Queensland (data.qld.gov.au)</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,700;1,400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-tertiary-fixed-variant": "#005232",
+            "on-primary-container": "#fffbff",
+            "surface-container": "#211e2b",
+            "on-tertiary": "#003921",
+            "outline": "#948ea0",
+            "on-secondary-fixed-variant": "#8d0348",
+            "primary-container": "#7d56f4",
+            "on-error-container": "#ffdad6",
+            "on-tertiary-fixed": "#002111",
+            "surface-container-high": "#2b2836",
+            "secondary-fixed": "#ffd9e2",
+            "on-secondary-container": "#ff9bb9",
+            "tertiary-fixed-dim": "#4fdf9a",
+            "surface-tint": "#cdbdff",
+            "error-container": "#93000a",
+            "inverse-primary": "#663cdc",
+            "tertiary": "#4fdf9a",
+            "surface": "#14121e",
+            "tertiary-container": "#008555",
+            "error": "#ffb4ab",
+            "secondary-container": "#91074a",
+            "primary-fixed": "#e7deff",
+            "on-error": "#690005",
+            "surface-dim": "#14121e",
+            "tertiary-fixed": "#70fcb5",
+            "surface-container-low": "#1d1a27",
+            "on-primary-fixed-variant": "#4e17c4",
+            "surface-bright": "#3b3745",
+            "surface-variant": "#363341",
+            "on-background": "#e7dff2",
+            "primary": "#cdbdff",
+            "outline-variant": "#494455",
+            "on-primary-fixed": "#1f005f",
+            "on-secondary-fixed": "#3f001c",
+            "primary-fixed-dim": "#cdbdff",
+            "surface-container-highest": "#363341",
+            "background": "#14121e",
+            "secondary": "#ffb1c7",
+            "on-primary": "#360096",
+            "inverse-on-surface": "#322e3c",
+            "on-tertiary-container": "#f2fff3",
+            "secondary-fixed-dim": "#ffb1c7",
+            "on-surface": "#e7dff2",
+            "on-secondary": "#650031",
+            "inverse-surface": "#e7dff2",
+            "surface-container-lowest": "#0f0c19",
+            "on-surface-variant": "#cac3d7"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "margin": "1.5rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "space-xl": "2rem",
+            "gutter": "1rem"
+          },
+          "fontFamily": {
+            "body-sm": ["JetBrains Mono"],
+            "headline-md": ["JetBrains Mono"],
+            "headline-sm": ["JetBrains Mono"],
+            "body-md": ["JetBrains Mono"],
+            "label-sm": ["JetBrains Mono"],
+            "label-lg": ["JetBrains Mono"],
+            "headline-lg": ["JetBrains Mono"],
+            "label-md": ["JetBrains Mono"],
+            "body-lg": ["JetBrains Mono"]
+          },
+          "fontSize": {
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-md": ["14px", { "lineHeight": "20px", "fontWeight": "700" }],
+            "headline-sm": ["13px", { "lineHeight": "18px", "fontWeight": "700" }],
+            "body-md": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "fontWeight": "400" }],
+            "label-lg": ["13px", { "lineHeight": "18px", "fontWeight": "700" }],
+            "headline-lg": ["16px", { "lineHeight": "24px", "fontWeight": "700" }],
+            "label-md": ["12px", { "lineHeight": "16px", "fontWeight": "700" }],
+            "body-lg": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    * {
+      font-variant-ligatures: none;
+    }
+    .tui-box {
+      font-family: "JetBrains Mono", monospace;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body-md text-body-md min-h-screen flex items-center justify-center p-space-md md:p-space-xl antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- Terminal Window Frame -->
+<div class="w-full max-w-[1040px] bg-surface border border-outline-variant rounded-xl overflow-hidden flex flex-col">
+<!-- macOS / Linux Terminal Title Bar -->
+<div class="bg-surface-container-low border-b border-outline-variant px-space-md py-space-sm flex items-center justify-between select-none">
+<div class="flex items-center gap-space-sm">
+<span class="w-3 h-3 rounded-full bg-error inline-block"></span>
+<span class="w-3 h-3 rounded-full bg-secondary inline-block"></span>
+<span class="w-3 h-3 rounded-full bg-tertiary inline-block"></span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant truncate px-space-md">
+        pelickan — Geological Survey of Queensland (data.qld.gov.au)
+      </div>
+<div class="w-12"></div>
+</div>
+<!-- Top TUI Header Bar (TopNavBar) -->
+<header class="bg-surface dark:bg-surface border-b border-outline-variant dark:border-outline-variant flex items-center justify-between w-full px-space-md py-space-xs">
+<div class="flex items-center gap-space-sm flex-wrap">
+<span class="font-label-md text-label-md bg-primary-container dark:bg-primary-container text-on-primary-container dark:text-on-primary-container px-2 py-0.5 rounded">◆ pelickan</span>
+<span class="font-label-md text-label-md bg-primary dark:bg-primary text-on-primary dark:text-on-primary px-2 py-0.5 rounded">Geological Survey of Queensland</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface dark:hover:text-on-surface transition-none">(data.qld.gov.au)</span>
+</div>
+<div class="hidden sm:flex items-center gap-space-sm font-label-sm text-label-sm text-outline">
+<span>v0.4.2</span>
+</div>
+</header>
+<!-- Main TUI Canvas -->
+<main class="p-space-md md:p-space-lg flex flex-col gap-space-md bg-surface">
+<!-- Dataset Title Block -->
+<section class="flex flex-col gap-space-xs">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">
+          Cameron 132 well completion report
+        </h1>
+<p class="font-body-sm text-body-sm text-outline">
+          CR122290 · updated 2021-01-12 · CC-BY 4.0
+        </p>
+</section>
+<!-- Two Rounded Box-Drawing Panels Side by Side -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-space-md items-stretch">
+<!-- Left Panel: About -->
+<div class="lg:col-span-7 flex flex-col tui-box">
+<!-- Top Border -->
+<div class="flex items-center text-outline-variant font-body-sm text-body-sm leading-none select-none whitespace-nowrap overflow-hidden">
+<span class="text-primary-container">╭─</span>
+<span class="text-primary font-label-md text-label-md px-1">About</span>
+<span class="flex-1 overflow-hidden text-outline-variant">────────────────────────────────────────────────────────────────────────────────────────</span>
+<span class="text-outline-variant">╮</span>
+</div>
+<!-- Content -->
+<div class="border-l border-r border-outline-variant px-space-md py-space-sm flex-1 flex flex-col justify-between gap-space-md bg-surface-container-low">
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+              Well completion report for Cameron 132, a coal seam gas appraisal well drilled in the Surat Basin, Queensland. Documents drilling summary, directional survey, lithological &amp; stratigraphic intervals, wireline logs, and core analysis.
+            </p>
+<div class="grid grid-cols-[auto_1fr] gap-x-space-md gap-y-space-xs font-body-sm text-body-sm">
+<span class="text-outline">Report type:</span>
+<span class="text-on-surface">Well completion</span>
+<span class="text-outline">Operator:</span>
+<span class="text-on-surface">Santos</span>
+<span class="text-outline">Basin:</span>
+<span class="text-on-surface">Surat</span>
+<span class="text-outline">Coordinates:</span>
+<span class="text-on-surface">26°34'12"S 148°47'18"E</span>
+</div>
+</div>
+<!-- Bottom Border -->
+<div class="flex items-center text-outline-variant font-body-sm text-body-sm leading-none select-none whitespace-nowrap overflow-hidden">
+<span>╰</span>
+<span class="flex-1 overflow-hidden">──────────────────────────────────────────────────────────────────────────────────────────────────</span>
+<span>╯</span>
+</div>
+</div>
+<!-- Right Panel: Where -->
+<div class="lg:col-span-5 flex flex-col tui-box">
+<!-- Top Border -->
+<div class="flex items-center text-outline-variant font-body-sm text-body-sm leading-none select-none whitespace-nowrap overflow-hidden">
+<span class="text-primary-container">╭─</span>
+<span class="text-primary font-label-md text-label-md px-1">Where</span>
+<span class="flex-1 overflow-hidden text-outline-variant">────────────────────────────────────────────────────────────────────────────────────────</span>
+<span class="text-outline-variant">╮</span>
+</div>
+<!-- Content: ASCII/Braille Map of Queensland -->
+<div class="border-l border-r border-outline-variant px-space-md py-space-sm flex-1 flex items-center justify-center bg-surface-container-low">
+<pre class="font-body-sm text-body-sm leading-[1.25] text-outline select-none m-0">      ⣀⣤
+     ⢠⣿⣿⣧
+     ⢸⣿⣿⣿⡄
+     ⢸⣿⣿⣿⣿⣄
+   ⢀⣾⣿⣿⣿⣿⣿⣷⣄
+  ⢀⣿⣿⣿⣿⣿⣿⣿⣿⣿⣦⡀
+  ⢸⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⡄
+  ⢸⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡆
+  ⢸⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+  ⢸⣿⣿⣿⣿⣿⣿⣿⣿ <span class="text-secondary font-bold">●</span> <span class="text-on-surface-variant">Roma, QLD</span>
+  ⢸⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
+  ⠈⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉</pre>
+</div>
+<!-- Bottom Border -->
+<div class="flex items-center text-outline-variant font-body-sm text-body-sm leading-none select-none whitespace-nowrap overflow-hidden">
+<span>╰</span>
+<span class="flex-1 overflow-hidden">──────────────────────────────────────────────────────────────────────────────────────────────────</span>
+<span>╯</span>
+</div>
+</div>
+</section>
+<!-- Full-Width Files Panel -->
+<section class="flex flex-col tui-box">
+<!-- Top Border -->
+<div class="flex items-center text-outline-variant font-body-sm text-body-sm leading-none select-none whitespace-nowrap overflow-hidden">
+<span class="text-primary-container">╭─</span>
+<span class="text-primary font-label-md text-label-md px-1">Files</span>
+<span class="text-outline font-label-sm text-label-sm pr-1">7</span>
+<span class="flex-1 overflow-hidden text-outline-variant">────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────</span>
+<span class="text-outline-variant">╮</span>
+</div>
+<!-- Files Table -->
+<div class="border-l border-r border-outline-variant py-space-xs bg-surface-container-low flex flex-col" id="file-list">
+<!-- Row 1 (ticked, highlighted) -->
+<div class="file-row cursor-pointer flex items-center px-space-sm py-space-xs bg-surface-container hover:bg-surface-container-high transition-none" data-row="0" data-ticked="true">
+<span class="row-bar text-primary-container font-bold w-3 select-none">▌</span>
+<span class="row-check text-tertiary w-5 select-none">✓</span>
+<span class="row-name flex-1 font-label-md text-label-md text-primary truncate">report-body.pdf</span>
+<span class="w-16 text-outline font-body-sm text-body-sm">PDF</span>
+<span class="w-20 text-right text-on-surface-variant font-body-sm text-body-sm">4.2 MiB</span>
+<span class="w-16 text-right font-label-sm text-label-sm"></span>
+</div>
+<!-- Row 2 (ticked) -->
+<div class="file-row cursor-pointer flex items-center px-space-sm py-space-xs hover:bg-surface-container transition-none" data-row="1" data-ticked="true">
+<span class="row-bar text-transparent font-bold w-3 select-none">▌</span>
+<span class="row-check text-tertiary w-5 select-none">✓</span>
+<span class="row-name flex-1 font-body-sm text-body-sm text-on-surface truncate">cmrt-ldm.las</span>
+<span class="w-16 text-outline font-body-sm text-body-sm">LAS</span>
+<span class="w-20 text-right text-on-surface-variant font-body-sm text-body-sm">2.0 MiB</span>
+<span class="w-16 text-right font-label-sm text-label-sm"></span>
+</div>
+<!-- Row 3 (expanded zip) -->
+<div class="file-row cursor-pointer flex items-center px-space-sm py-space-xs hover:bg-surface-container transition-none" data-row="2" data-ticked="false">
+<span class="row-bar text-transparent font-bold w-3 select-none">▌</span>
+<span class="row-check text-outline w-5 select-none"> </span>
+<span class="row-name flex-1 font-body-sm text-body-sm text-on-surface truncate">geometry_shp.zip</span>
+<span class="w-16 text-outline font-body-sm text-body-sm">ZIP</span>
+<span class="w-20 text-right text-on-surface-variant font-body-sm text-body-sm">1.1 MiB</span>
+<span class="w-16 text-right font-label-sm text-label-sm"></span>
+</div>
+<!-- Indented dim sub-line -->
+<div class="flex items-center px-space-sm pb-space-xs text-outline font-body-sm text-body-sm select-none">
+<span class="w-3"></span>
+<span class="w-5"></span>
+<span class="truncate">▾ wells.shp  wells.dbf  wells.prj</span>
+</div>
+<!-- Row 4 (already downloaded) -->
+<div class="file-row cursor-pointer flex items-center px-space-sm py-space-xs hover:bg-surface-container transition-none" data-row="3" data-ticked="false">
+<span class="row-bar text-transparent font-bold w-3 select-none">▌</span>
+<span class="row-check text-outline w-5 select-none"> </span>
+<span class="row-name flex-1 font-body-sm text-body-sm text-on-surface truncate">appendix-a.xlsx</span>
+<span class="w-16 text-outline font-body-sm text-body-sm">XLSX</span>
+<span class="w-20 text-right text-on-surface-variant font-body-sm text-body-sm">380 KiB</span>
+<span class="w-16 text-right font-label-sm text-label-sm text-tertiary">[got]</span>
+</div>
+<!-- Row 5 -->
+<div class="file-row cursor-pointer flex items-center px-space-sm py-space-xs hover:bg-surface-container transition-none" data-row="4" data-ticked="false">
+<span class="row-bar text-transparent font-bold w-3 select-none">▌</span>
+<span class="row-check text-outline w-5 select-none"> </span>
+<span class="row-name flex-1 font-body-sm text-body-sm text-on-surface-variant truncate">core-photos.pdf</span>
+<span class="w-16 text-outline font-body-sm text-body-sm">PDF</span>
+<span class="w-20 text-right text-outline font-body-sm text-body-sm">8.4 MiB</span>
+<span class="w-16 text-right font-label-sm text-label-sm"></span>
+</div>
+<!-- Row 6 -->
+<div class="file-row cursor-pointer flex items-center px-space-sm py-space-xs hover:bg-surface-container transition-none" data-row="5" data-ticked="false">
+<span class="row-bar text-transparent font-bold w-3 select-none">▌</span>
+<span class="row-check text-outline w-5 select-none"> </span>
+<span class="row-name flex-1 font-body-sm text-body-sm text-on-surface-variant truncate">well-log-main.las</span>
+<span class="w-16 text-outline font-body-sm text-body-sm">LAS</span>
+<span class="w-20 text-right text-outline font-body-sm text-body-sm">1.6 MiB</span>
+<span class="w-16 text-right font-label-sm text-label-sm"></span>
+</div>
+<!-- Row 7 -->
+<div class="file-row cursor-pointer flex items-center px-space-sm py-space-xs hover:bg-surface-container transition-none" data-row="6" data-ticked="false">
+<span class="row-bar text-transparent font-bold w-3 select-none">▌</span>
+<span class="row-check text-outline w-5 select-none"> </span>
+<span class="row-name flex-1 font-body-sm text-body-sm text-on-surface-variant truncate">survey-summary.pdf</span>
+<span class="w-16 text-outline font-body-sm text-body-sm">PDF</span>
+<span class="w-20 text-right text-outline font-body-sm text-body-sm">640 KiB</span>
+<span class="w-16 text-right font-label-sm text-label-sm"></span>
+</div>
+</div>
+<!-- Bottom Border -->
+<div class="flex items-center text-outline-variant font-body-sm text-body-sm leading-none select-none whitespace-nowrap overflow-hidden">
+<span>╰</span>
+<span class="flex-1 overflow-hidden">─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────</span>
+<span>╯</span>
+</div>
+</section>
+</main>
+<!-- Bottom TUI Key-Hint Footer Bar -->
+<footer class="bg-surface dark:bg-surface border-t border-outline-variant dark:border-outline-variant flex items-center justify-start w-full px-space-md py-space-xs gap-space-sm flex-wrap select-none">
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm">
+<span class="text-primary dark:text-primary">p</span>
+<span class="text-on-surface-variant dark:text-on-surface-variant">preview</span>
+</div>
+<span class="text-outline-variant font-label-sm text-label-sm">•</span>
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm">
+<span class="text-primary dark:text-primary">␣</span>
+<span class="text-on-surface-variant dark:text-on-surface-variant">tick</span>
+</div>
+<span class="text-outline-variant font-label-sm text-label-sm">•</span>
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm">
+<span class="text-primary dark:text-primary">g</span>
+<span class="text-on-surface-variant dark:text-on-surface-variant">get</span>
+</div>
+<span class="text-outline-variant font-label-sm text-label-sm">•</span>
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm">
+<span class="text-primary dark:text-primary">G</span>
+<span class="text-on-surface-variant dark:text-on-surface-variant">get all</span>
+</div>
+<span class="text-outline-variant font-label-sm text-label-sm">•</span>
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm">
+<span class="text-primary dark:text-primary">w</span>
+<span class="text-on-surface-variant dark:text-on-surface-variant">watch</span>
+</div>
+<span class="text-outline-variant font-label-sm text-label-sm">•</span>
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm">
+<span class="text-primary dark:text-primary">esc</span>
+<span class="text-on-surface-variant dark:text-on-surface-variant">back</span>
+</div>
+</footer>
+</div>
+<script>
+    (function () {
+      const rows = Array.from(document.querySelectorAll('.file-row'));
+      let activeIndex = 0;
+
+      function updateSelection(newIndex) {
+        rows.forEach((row, idx) => {
+          const bar = row.querySelector('.row-bar');
+          const name = row.querySelector('.row-name');
+          if (idx === newIndex) {
+            row.classList.add('bg-surface-container');
+            bar.classList.remove('text-transparent');
+            bar.classList.add('text-primary-container');
+            name.classList.remove('text-on-surface', 'text-on-surface-variant', 'font-body-sm', 'text-body-sm');
+            name.classList.add('text-primary', 'font-label-md', 'text-label-md');
+          } else {
+            row.classList.remove('bg-surface-container');
+            bar.classList.add('text-transparent');
+            bar.classList.remove('text-primary-container');
+            name.classList.remove('text-primary', 'font-label-md', 'text-label-md');
+            name.classList.add('text-on-surface', 'font-body-sm', 'text-body-sm');
+          }
+        });
+        activeIndex = newIndex;
+      }
+
+      function toggleTick(index) {
+        const row = rows[index];
+        const check = row.querySelector('.row-check');
+        const isTicked = row.getAttribute('data-ticked') === 'true';
+        if (isTicked) {
+          row.setAttribute('data-ticked', 'false');
+          check.innerHTML = '&nbsp;';
+          check.classList.remove('text-tertiary');
+          check.classList.add('text-outline');
+        } else {
+          row.setAttribute('data-ticked', 'true');
+          check.textContent = '✓';
+          check.classList.remove('text-outline');
+          check.classList.add('text-tertiary');
+        }
+      }
+
+      rows.forEach((row, idx) => {
+        row.addEventListener('click', () => {
+          if (activeIndex === idx) {
+            toggleTick(idx);
+          } else {
+            updateSelection(idx);
+          }
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' || e.key === 'j') {
+          e.preventDefault();
+          updateSelection((activeIndex + 1) % rows.length);
+        } else if (e.key === 'ArrowUp' || e.key === 'k') {
+          e.preventDefault();
+          updateSelection((activeIndex - 1 + rows.length) % rows.length);
+        } else if (e.key === ' ') {
+          e.preventDefault();
+          toggleTick(activeIndex);
+        }
+      });
+    })();
+  </script>
+</body></html>

@@ -1,0 +1,105 @@
+# User journeys: screen designs
+
+Screen designs for Pelickan's main journeys on desktop, phone and terminal, generated with [Google Stitch](https://stitch.withgoogle.com) from the wireframes in [Product](../product.md) and the design system in [DESIGN.md](DESIGN.md). They are a visual reference for the Tauri apps and the Ratatui TUI; the behaviour is still specified by [Product](../product.md) and [Features](../features.md).
+
+Each screen has a PNG in [screens/](screens/) and Stitch's HTML export (Tailwind, loads fonts and Tailwind from CDNs) in [html/](html/), which can seed the Tauri webview front end. The Stitch project, screen IDs and design-system IDs are in [stitch.json](stitch.json).
+
+Example data throughout is the Geological Survey of Queensland (GSQ). Counts and names are illustrative.
+
+## 1. First launch: pick a site and a folder
+
+The only setup. A search box, featured templates with a verified or community badge, and "paste any portal address". On desktop, choosing a site opens the folder step inline; on a phone there is no folder to pick.
+
+| Desktop | Phone |
+|---|---|
+| ![Site picker, desktop](screens/desktop/01-site-picker.png) | ![Site picker, phone](screens/mobile/01-site-picker.png) |
+
+## 2. Browse a site
+
+Collections with counts, what is new, what is watched or being fetched, and how big each is online and on disk. The search box is always in the same place. On a phone, swipe a row to watch it.
+
+| Desktop | Phone |
+|---|---|
+| ![Site home, desktop](screens/desktop/02-site-home.png) | ![Site home, phone](screens/mobile/02-site-home.png) |
+
+## 3. Search and filter
+
+Searching inside a collection, with checkbox filters and counts: a left rail on desktop, a bottom sheet on a phone whose button shows the result count before it closes. Active filters show as removable chips. Ticking rows raises a "Get 2 reports" bar.
+
+| Desktop | Phone: results | Phone: filter sheet |
+|---|---|---|
+| ![Dataset list, desktop](screens/desktop/03-dataset-list.png) | ![Dataset list, phone](screens/mobile/03-dataset-list.png) | ![Filter sheet, phone](screens/mobile/04-filter-sheet.png) |
+
+## 4. Look at a dataset and preview a file
+
+The dataset page puts About, the map footprint and the file list together; on a phone they are tabs so the files are one tap away. Preview shows the file without saving anything to the person's folder.
+
+| Desktop: dataset | Desktop: preview | Phone: dataset |
+|---|---|---|
+| ![Dataset page, desktop](screens/desktop/04-dataset-page.png) | ![Preview, desktop](screens/desktop/05-preview.png) | ![Dataset page, phone](screens/mobile/05-dataset-page.png) |
+
+## 5. Get files, and the download queue
+
+Anything large asks first, with size, free space and where it goes. The queue opens over any screen (`t` on desktop, a tab on a phone).
+
+When a portal wants a person to confirm before it hands out files (GSQ does), that site's files pause and an amber banner says so with the number of files waiting. **Confirm** opens a small window showing the portal's own check, with Pelickan's note that it never sees what is typed there. Once it passes, the window closes and every queued file carries on in the background, including files that Ask proposed. This is the session-reuse design from [Architecture](../architecture.md#file-fetch).
+
+| Desktop: before a large get | Phone: before a large get |
+|---|---|
+| ![Preflight, desktop](screens/desktop/08-preflight.png) | ![Get sheet, phone](screens/mobile/06-get-sheet.png) |
+
+| Desktop: downloads with the banner | Desktop: the confirm window | Phone: downloads |
+|---|---|---|
+| ![Downloads, desktop](screens/desktop/06-downloads.png) | ![Confirm you're a person, desktop](screens/desktop/07-confirm-person.png) | ![Downloads, phone](screens/mobile/07-downloads.png) |
+
+The check inside the confirm window is a placeholder; the real window shows whatever the portal serves.
+
+## 6. Ask (optional AI)
+
+Connecting is optional and shown only when the person opens Ask: OpenRouter sign-in, a local model (marked Private), or an API key, plus the per-site setting. An answer lists the steps the model took, cites files by row or page, and ends with a proposal the person can tick. Ask cannot start a get.
+
+| Desktop: connect | Desktop: answer | Phone: answer |
+|---|---|---|
+| ![Ask connect, desktop](screens/desktop/09-ask-connect.png) | ![Ask answer, desktop](screens/desktop/10-ask-answer.png) | ![Ask, phone](screens/mobile/08-ask.png) |
+
+## Terminal
+
+Mockups of the Ratatui TUI in the Bubble Tea / Lip Gloss style from [DESIGN.md](DESIGN.md#6-terminal-ratatui-theme), at 120 × 36. They are a visual target for the TUI in PR #4, not a pixel spec.
+
+| Sites | Site home |
+|---|---|
+| ![TUI sites](screens/tui/01-sites.png) | ![TUI collections](screens/tui/02-collections.png) |
+
+| Search with filters | Dataset |
+|---|---|
+| ![TUI datasets](screens/tui/03-datasets.png) | ![TUI dataset](screens/tui/04-dataset.png) |
+
+| Downloads with the confirm banner | Ask pane |
+|---|---|
+| ![TUI downloads](screens/tui/05-downloads.png) | ![TUI ask](screens/tui/06-ask.png) |
+
+### Notes for the TUI build
+
+What to take from the mockups:
+
+- The two-pane search screen: a `Filters` panel on the left with `[x]` checkboxes and counts, results on the right, and a `2 ticked · 14.8 MiB` status line.
+- The dataset screen: `About` and `Where` side by side (the braille map of Queensland with a pink dot), then `Files` with `✓` ticks, the zip's contents indented in dim, and `[got]` in mint.
+- The downloads overlay: a bordered warning box for the portal check with `c confirm in browser`, progress lines with braille spinner, bar, percent, bytes and time, and a session summary line.
+- The Ask pane as the right third, with the list dimmed on the left, citations in pink brackets, and `T tick these 3 files`.
+
+Where the mockups stray from a real terminal, follow DESIGN.md instead:
+
+- Panels are drawn with square corners in some screens; use rounded `╭ ╮ ╰ ╯`.
+- The portal-check box is drawn in pink; it should be amber, the one warning colour.
+- The downloads screen shows a mouse-style menu (`Sites Downloads Help` and icons) in the header and lets long titles wrap; keep the header to the pills and truncate titles with `…`.
+- The window chrome (traffic lights, title bar) is the terminal's, not Pelickan's.
+
+## Notes for the app build
+
+- The top bar differs between screens because each was generated on its own. Use the one in DESIGN.md: site switcher, search, Ask, Downloads with a count, help.
+- Stitch invented some example data (basins, operators, other report types). Use the template's labels and real portal data.
+- Fonts and Tailwind load from CDNs in the HTML exports. The app must bundle its fonts and CSS, because Pelickan makes no network requests except to portals and AI providers the person chose.
+
+## Regenerating or extending
+
+The designs were made with [stitch-skills](https://github.com/google-labs-code/stitch-skills) and the Stitch MCP server. To add a screen, open the Stitch project, pick the `Pelickan` (or `Pelickan TUI`) design system, and describe the screen's structure and content without colours or fonts; the design system supplies those. A Stitch API key belongs in the environment, never in this repository.

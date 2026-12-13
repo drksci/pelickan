@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Pelickan — Well completion report</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-container": "#73ffb7",
+            "outline-variant": "#b5abe1",
+            "surface-variant": "#e6deff",
+            "on-error": "#fff7f7",
+            "on-primary": "#fdf7ff",
+            "tertiary-fixed-dim": "#63f0aa",
+            "surface-container-low": "#f7f1ff",
+            "primary": "#673ddd",
+            "primary-fixed": "#8861ff",
+            "secondary-container": "#ffd9e2",
+            "on-tertiary": "#e7ffec",
+            "on-error-container": "#6e0523",
+            "surface-tint": "#673ddd",
+            "primary-dim": "#5b2dd1",
+            "surface-container": "#f1ebff",
+            "tertiary-fixed": "#73ffb7",
+            "on-tertiary-fixed-variant": "#006b43",
+            "on-tertiary-fixed": "#004b2e",
+            "surface-container-high": "#ebe4ff",
+            "surface-dim": "#ddd5ff",
+            "outline": "#7d74a7",
+            "on-background": "#332c59",
+            "primary-container": "#8861ff",
+            "secondary-fixed": "#ffd9e2",
+            "surface-container-highest": "#e6deff",
+            "inverse-surface": "#0f0b20",
+            "secondary-fixed-dim": "#ffc5d4",
+            "primary-fixed-dim": "#7b53f1",
+            "surface": "#fdf8ff",
+            "error": "#a8364b",
+            "tertiary-dim": "#00603c",
+            "tertiary": "#006d45",
+            "on-secondary-fixed-variant": "#aa235d",
+            "on-primary-fixed-variant": "#fcf6ff",
+            "on-surface": "#332c59",
+            "on-primary-container": "#000000",
+            "on-secondary-container": "#9d1653",
+            "secondary": "#af2760",
+            "surface-container-lowest": "#ffffff",
+            "error-dim": "#6b0221",
+            "on-secondary": "#fff7f7",
+            "on-secondary-fixed": "#800040",
+            "inverse-primary": "#997bff",
+            "inverse-on-surface": "#9f99b5",
+            "on-surface-variant": "#615989",
+            "on-primary-fixed": "#ffffff",
+            "secondary-dim": "#9f1854",
+            "error-container": "#f97386",
+            "on-tertiary-container": "#00603c",
+            "background": "#fdf8ff",
+            "surface-bright": "#fdf8ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Geist"
+            ],
+            "display": [
+              "Geist"
+            ],
+            "body": [
+              "Geist"
+            ],
+            "label": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Geist', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen pb-24">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 bg-surface/95 backdrop-blur-sm shadow-[0_1px_6px_rgba(51,44,89,0.05)] flex justify-between items-center w-full px-4 h-14">
+<div class="flex items-center gap-2 min-w-0">
+<button aria-label="Back to collections" class="flex items-center gap-1.5 text-on-surface hover:bg-surface-container active:scale-95 transition-all duration-150 rounded-lg px-2 py-1.5 -ml-2" type="button">
+<span class="text-xl leading-none font-headline text-on-surface-variant">‹</span>
+<span class="text-lg font-headline font-bold tracking-tight text-on-surface truncate">Well completion report</span>
+</button>
+</div>
+<span class="font-label text-[11px] text-on-surface-variant bg-surface-container px-2 py-0.5 rounded">GSQ</span>
+</header>
+<!-- Main Content -->
+<main class="max-w-md mx-auto px-4 pt-3 space-y-3">
+<!-- Search Input Field -->
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-on-surface-variant text-[18px] pointer-events-none" data-icon="search">search</span>
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg pl-9 pr-9 py-2.5 text-sm font-body text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all" id="search-input" placeholder="Search reports..." type="text" value="cameron"/>
+<button aria-label="Clear search" class="absolute right-2.5 w-6 h-6 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface active:scale-95 transition-all" id="clear-search" type="button">
+<span class="text-base leading-none font-medium">×</span>
+</button>
+</div>
+<!-- Filter Row -->
+<div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+<button class="shrink-0 inline-flex items-center gap-1.5 bg-surface-container-lowest border border-outline-variant hover:bg-surface-container active:scale-95 transition-all rounded-lg px-2.5 py-1.5 text-xs font-medium text-on-surface" type="button">
+<span class="material-symbols-outlined text-[16px] text-primary" data-icon="tune">tune</span>
+<span>Filters</span>
+<span class="font-label text-[11px] bg-primary text-on-primary px-1.5 py-0.2 rounded">2</span>
+</button>
+<div class="shrink-0 inline-flex items-center gap-1.5 bg-surface-container border border-outline-variant/60 rounded-[6px] px-2.5 py-1.5 text-xs font-medium text-on-surface" id="chip-pdf">
+<span class="font-label text-[11px]">PDF</span>
+<button aria-label="Remove PDF filter" class="text-on-surface-variant hover:text-on-surface leading-none text-sm ml-0.5" onclick="this.parentElement.remove()" type="button">×</button>
+</div>
+<div class="shrink-0 inline-flex items-center gap-1.5 bg-surface-container border border-outline-variant/60 rounded-[6px] px-2.5 py-1.5 text-xs font-medium text-on-surface" id="chip-year">
+<span>This year</span>
+<button aria-label="Remove This year filter" class="text-on-surface-variant hover:text-on-surface leading-none text-sm ml-0.5" onclick="this.parentElement.remove()" type="button">×</button>
+</div>
+</div>
+<!-- Meta Line -->
+<div class="flex items-center justify-between text-xs text-on-surface-variant pt-1 pb-0.5">
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="font-label font-medium text-on-surface">214</span>
+<span>of</span>
+<span class="font-label">8,412</span>
+<span>·</span>
+<button class="inline-flex items-center gap-0.5 text-on-surface font-medium hover:text-primary transition-colors" type="button">
+<span>Updated</span>
+<span class="text-[10px]">▾</span>
+</button>
+<span>·</span>
+<button class="inline-flex items-center gap-1 text-primary font-medium hover:underline" type="button">
+<span>Map</span>
+</button>
+</div>
+</div>
+<!-- Result Cards List -->
+<section aria-label="Search results" class="space-y-2.5">
+<!-- Card 1 -->
+<article class="bg-surface-container-lowest border border-outline-variant/70 rounded-lg p-3.5 hover:border-primary/60 transition-colors active:scale-[0.995]">
+<div class="flex items-start justify-between gap-2">
+<h2 class="font-headline font-semibold text-[15px] leading-snug text-on-surface">
+            Cameron 132 well completion report
+          </h2>
+<span class="shrink-0 font-label text-[11px] font-medium bg-tertiary-container text-on-tertiary-container px-2 py-0.5 rounded-[6px]">
+            got
+          </span>
+</div>
+<div class="mt-2 flex items-center justify-between gap-2">
+<p class="font-label text-[11px] text-on-surface-variant leading-relaxed">
+            CR122290 · PDF XLSX LAS · 7 files · Jan 2021
+          </p>
+</div>
+</article>
+<!-- Card 2 -->
+<article class="bg-surface-container-lowest border border-outline-variant/70 rounded-lg p-3.5 hover:border-primary/60 transition-colors active:scale-[0.995]">
+<div class="flex items-start justify-between gap-2">
+<h2 class="font-headline font-semibold text-[15px] leading-snug text-on-surface">
+            Cameron 140 appendix data workbook
+          </h2>
+<button class="shrink-0 font-label text-[11px] font-medium text-primary bg-surface-container hover:bg-surface-container-high px-2.5 py-0.5 rounded-[6px] transition-colors" type="button">
+            Get
+          </button>
+</div>
+<div class="mt-2 flex items-center justify-between gap-2">
+<p class="font-label text-[11px] text-on-surface-variant leading-relaxed">
+            CR139813 · XLSX · 2 files · Mar 2022
+          </p>
+</div>
+</article>
+<!-- Card 3 -->
+<article class="bg-surface-container-lowest border border-outline-variant/70 rounded-lg p-3.5 hover:border-primary/60 transition-colors active:scale-[0.995]">
+<div class="flex items-start justify-between gap-2">
+<h2 class="font-headline font-semibold text-[15px] leading-snug text-on-surface">
+            Cameron East annual report
+          </h2>
+<span class="shrink-0 font-label text-[11px] font-medium bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded-[6px]">
+            new
+          </span>
+</div>
+<div class="mt-2 flex items-center justify-between gap-2">
+<p class="font-label text-[11px] text-on-surface-variant leading-relaxed">
+            CR147375 · PDF ZIP · 4 files · Feb 2023
+          </p>
+<button class="shrink-0 font-label text-[11px] font-medium text-primary hover:underline" type="button">
+            Get
+          </button>
+</div>
+</article>
+<!-- Card 4 -->
+<article class="bg-surface-container-lowest border border-outline-variant/70 rounded-lg p-3.5 hover:border-primary/60 transition-colors active:scale-[0.995]">
+<div class="flex items-start justify-between gap-2">
+<h2 class="font-headline font-semibold text-[15px] leading-snug text-on-surface">
+            Cameron 128 well completion report
+          </h2>
+<button class="shrink-0 font-label text-[11px] font-medium text-primary bg-surface-container hover:bg-surface-container-high px-2.5 py-0.5 rounded-[6px] transition-colors" type="button">
+            Get
+          </button>
+</div>
+<div class="mt-2 flex items-center justify-between gap-2">
+<p class="font-label text-[11px] text-on-surface-variant leading-relaxed">
+            CR118402 · PDF LAS · 5 files · Nov 2020
+          </p>
+</div>
+</article>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav aria-label="Primary navigation" class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 py-1.5 bg-surface shadow-[0_-1px_8px_rgba(51,44,89,0.06)] md:hidden">
+<a class="flex flex-col items-center justify-center bg-primary-container dark:bg-primary text-on-primary-container dark:text-on-primary rounded-lg px-3 py-1.5 active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="explore">explore</span>
+<span class="font-body text-xs mt-0.5">Browse</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-3 py-1.5 hover:bg-surface-container dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface rounded-lg active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="chat">chat</span>
+<span class="font-body text-xs mt-0.5">Ask</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-3 py-1.5 hover:bg-surface-container dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface rounded-lg active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="download">download</span>
+<span class="font-body text-xs mt-0.5">Downloads</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-3 py-1.5 hover:bg-surface-container dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface rounded-lg active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="location_on">location_on</span>
+<span class="font-body text-xs mt-0.5">Sites</span>
+</a>
+</nav>
+<script>
+    const searchInput = document.getElementById('search-input');
+    const clearBtn = document.getElementById('clear-search');
+
+    clearBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      searchInput.focus();
+    });
+  </script>
+</body></html>

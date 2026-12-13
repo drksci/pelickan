@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Pelickan — report-body.pdf (CR122290 · Cameron 132)</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-tint": "#673ddd",
+            "surface-container-low": "#f7f1ff",
+            "on-secondary-container": "#9d1653",
+            "inverse-on-surface": "#9f99b5",
+            "on-secondary": "#fff7f7",
+            "error-dim": "#6b0221",
+            "primary-dim": "#5b2dd1",
+            "error-container": "#f97386",
+            "primary-fixed": "#8861ff",
+            "on-surface": "#332c59",
+            "on-secondary-fixed": "#800040",
+            "on-surface-variant": "#615989",
+            "primary-fixed-dim": "#7b53f1",
+            "tertiary-fixed-dim": "#63f0aa",
+            "on-primary-fixed": "#ffffff",
+            "secondary-fixed-dim": "#ffc5d4",
+            "surface-variant": "#e6deff",
+            "on-tertiary": "#e7ffec",
+            "primary-container": "#8861ff",
+            "tertiary-container": "#73ffb7",
+            "tertiary-dim": "#00603c",
+            "tertiary-fixed": "#73ffb7",
+            "surface": "#fdf8ff",
+            "on-primary-container": "#000000",
+            "secondary": "#af2760",
+            "on-error-container": "#6e0523",
+            "background": "#fdf8ff",
+            "on-background": "#332c59",
+            "secondary-fixed": "#ffd9e2",
+            "on-error": "#fff7f7",
+            "on-tertiary-fixed": "#004b2e",
+            "primary": "#673ddd",
+            "on-primary-fixed-variant": "#fcf6ff",
+            "secondary-dim": "#9f1854",
+            "surface-bright": "#fdf8ff",
+            "on-tertiary-fixed-variant": "#006b43",
+            "surface-dim": "#ddd5ff",
+            "secondary-container": "#ffd9e2",
+            "error": "#a8364b",
+            "inverse-surface": "#0f0b20",
+            "surface-container-highest": "#e6deff",
+            "on-secondary-fixed-variant": "#aa235d",
+            "on-tertiary-container": "#00603c",
+            "outline-variant": "#b5abe1",
+            "inverse-primary": "#997bff",
+            "surface-container": "#f1ebff",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-high": "#ebe4ff",
+            "on-primary": "#fdf7ff",
+            "tertiary": "#006d45",
+            "outline": "#7d74a7"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Geist"
+            ],
+            "display": [
+              "Geist"
+            ],
+            "body": [
+              "Geist"
+            ],
+            "label": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 18px;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-surface-variant selection:text-primary overflow-hidden h-screen flex flex-col">
+<!-- Top Header Bar -->
+<header class="bg-surface border-b border-outline-variant flex justify-between items-center w-full px-4 h-12 shrink-0 z-40">
+<!-- Left: Back + File identity -->
+<div class="flex items-center gap-2 min-w-0">
+<button class="flex items-center gap-1.5 px-2 py-1 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-150" title="Back to report" type="button">
+<span class="material-symbols-outlined">arrow_back</span>
+<span class="font-body text-sm font-semibold text-on-surface truncate">report-body.pdf</span>
+</button>
+<span class="font-label text-xs text-on-surface-variant hidden sm:inline">· 4.2 MiB · 38 pages</span>
+</div>
+<!-- Right: Action buttons -->
+<div class="flex items-center gap-2">
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-on-primary text-xs font-medium hover:bg-primary-dim transition-colors duration-150" id="btn-get" type="button">
+<span>Get</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface text-xs font-medium hover:bg-surface-container transition-colors duration-150" type="button">
+<span>Open</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface text-xs font-medium transition-colors duration-150" id="btn-fullscreen" type="button">
+<span class="material-symbols-outlined">fullscreen</span>
+<span class="hidden md:inline">Full screen</span>
+</button>
+</div>
+</header>
+<!-- Main Workspace -->
+<div class="flex flex-1 min-h-0 pb-8">
+<!-- Left 'OUTLINE' Rail -->
+<aside class="w-56 shrink-0 bg-surface border-r border-outline-variant flex flex-col py-4 px-3 overflow-y-auto">
+<div class="px-2.5 mb-2">
+<h2 class="font-label text-[11px] font-semibold tracking-wider text-on-surface-variant">OUTLINE</h2>
+</div>
+<nav aria-label="Document outline" class="space-y-0.5">
+<a class="outline-item flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-150" href="#summary">
+<span>1 Summary</span>
+<span class="font-label text-[10px] opacity-60">1</span>
+</a>
+<a class="outline-item flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-150" href="#geology">
+<span>2 Geology</span>
+<span class="font-label text-[10px] opacity-60">2</span>
+</a>
+<a class="outline-item flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs bg-surface-container text-primary font-semibold transition-colors duration-150" href="#drilling">
+<span>3 Drilling</span>
+<span class="font-label text-[10px] text-primary">3</span>
+</a>
+<a class="outline-item flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-150" href="#results">
+<span>4 Results</span>
+<span class="font-label text-[10px] opacity-60">14</span>
+</a>
+<a class="outline-item flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-150" href="#appendices">
+<span>5 Appendices</span>
+<span class="font-label text-[10px] opacity-60">29</span>
+</a>
+</nav>
+<div class="mt-auto pt-4 px-2.5 border-t border-outline-variant/50">
+<div class="font-label text-[10px] text-on-surface-variant space-y-1">
+<div class="flex justify-between">
+<span>Report</span>
+<span class="text-on-surface font-medium">CR122290</span>
+</div>
+<div class="flex justify-between">
+<span>Well</span>
+<span class="text-on-surface font-medium">Cameron 132</span>
+</div>
+<div class="flex justify-between">
+<span>Source</span>
+<span class="text-on-surface font-medium">GSQ</span>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Area (Document Canvas) -->
+<main class="flex-1 bg-surface-container-low overflow-y-auto py-8 px-6 md:px-12 flex justify-center items-start">
+<!-- Rendered PDF Page -->
+<article class="w-full max-w-[780px] bg-surface-container-lowest border border-outline-variant rounded-lg p-10 md:p-12 text-on-surface">
+<!-- PDF Running Header -->
+<div class="flex items-center justify-between pb-4 mb-6 border-b border-outline-variant/60 font-label text-[11px] text-on-surface-variant">
+<span>GSQ WELL COMPLETION REPORT · CR122290</span>
+<span>CAMERON 132</span>
+</div>
+<!-- Section Heading -->
+<h1 class="font-headline text-xl font-semibold text-on-surface tracking-tight mb-4">Section 3 — Drilling</h1>
+<!-- Technical Body Text -->
+<div class="space-y-3 text-sm leading-relaxed text-on-surface mb-7">
+<p>
+            Cameron 132 was spudded on 14 August 2020 using Rig 107 in the Surat Basin, Queensland. A 12¼-inch surface hole was drilled to 142.0 mRT with water-based mud, followed by running and cementing 9⅝-inch surface casing at 140.5 mRT.
+          </p>
+<p>
+            The 8½-inch production hole was drilled directionally to a total depth (TD) of 845.0 mRT through the Walloon Coal Measures and into the Eurombah Formation. Drilling proceeded without significant lost circulation, and gas readings were continuously monitored via mud logging.
+          </p>
+</div>
+<!-- Stratigraphic Table -->
+<div class="mb-8">
+<div class="flex items-center justify-between mb-2">
+<h2 class="font-headline text-xs font-semibold text-on-surface">Table 3.1 — Stratigraphic Summary (Cameron 132)</h2>
+<span class="font-label text-[11px] text-on-surface-variant">Datum: mRT</span>
+</div>
+<div class="border border-outline-variant rounded-lg overflow-hidden">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant font-label text-[11px] text-on-surface-variant">
+<th class="py-2 px-3 font-medium">Formation</th>
+<th class="py-2 px-3 font-medium text-right">Top Depth (m)</th>
+<th class="py-2 px-3 font-medium text-right">Base Depth (m)</th>
+<th class="py-2 px-3 font-medium text-right">Thickness (m)</th>
+<th class="py-2 px-3 font-medium">Lithology</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/50 text-xs">
+<tr class="hover:bg-surface-container-low/50">
+<td class="py-2 px-3 font-medium text-on-surface">Springbok Sandstone</td>
+<td class="py-2 px-3 font-label text-right">0.0</td>
+<td class="py-2 px-3 font-label text-right">218.5</td>
+<td class="py-2 px-3 font-label text-right">218.5</td>
+<td class="py-2 px-3 text-on-surface-variant">Fine-grained quartzose sandstone, siltstone</td>
+</tr>
+<tr class="hover:bg-surface-container-low/50">
+<td class="py-2 px-3 font-medium text-on-surface">Juandah Coal Measures</td>
+<td class="py-2 px-3 font-label text-right">218.5</td>
+<td class="py-2 px-3 font-label text-right">486.0</td>
+<td class="py-2 px-3 font-label text-right">267.5</td>
+<td class="py-2 px-3 text-on-surface-variant">Interbedded coal, carbonaceous mudstone</td>
+</tr>
+<tr class="hover:bg-surface-container-low/50">
+<td class="py-2 px-3 font-medium text-on-surface">Tangalooma Sandstone</td>
+<td class="py-2 px-3 font-label text-right">486.0</td>
+<td class="py-2 px-3 font-label text-right">562.4</td>
+<td class="py-2 px-3 font-label text-right">76.4</td>
+<td class="py-2 px-3 text-on-surface-variant">Lithic sandstone, minor siltstone</td>
+</tr>
+<tr class="hover:bg-surface-container-low/50">
+<td class="py-2 px-3 font-medium text-on-surface">Taroom Coal Measures</td>
+<td class="py-2 px-3 font-label text-right">562.4</td>
+<td class="py-2 px-3 font-label text-right">794.0</td>
+<td class="py-2 px-3 font-label text-right">231.6</td>
+<td class="py-2 px-3 text-on-surface-variant">Sub-bituminous coal, tuffaceous claystone</td>
+</tr>
+<tr class="hover:bg-surface-container-low/50">
+<td class="py-2 px-3 font-medium text-on-surface">Eurombah Formation</td>
+<td class="py-2 px-3 font-label text-right">794.0</td>
+<td class="py-2 px-3 font-label text-right">845.0</td>
+<td class="py-2 px-3 font-label text-right">51.0</td>
+<td class="py-2 px-3 text-on-surface-variant">Medium-grained sandstone, basal conglomerate</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Technical Figure: Wellbore Schematic -->
+<div class="border border-outline-variant rounded-lg p-4 bg-surface">
+<div class="flex items-center justify-between mb-3">
+<h2 class="font-headline text-xs font-semibold text-on-surface">Figure 3.1 — Wellbore &amp; Casing Schematic</h2>
+<span class="font-label text-[10px] text-on-surface-variant">Not to scale · TD 845.0 mRT</span>
+</div>
+<div class="flex items-center justify-center py-2">
+<svg aria-label="Wellbore casing schematic" class="w-full max-w-[520px] h-auto" role="img" viewbox="0 0 560 150">
+<!-- Surface ground line -->
+<line stroke="#b5abe1" stroke-dasharray="4 3" stroke-width="1" x1="20" x2="540" y1="24" y2="24"></line>
+<text fill="#615989" font-family="JetBrains Mono, monospace" font-size="9" x="24" y="18">GL 0.0 mRT</text>
+<!-- 12 1/4" Surface Hole -->
+<rect fill="#f1ebff" height="42" stroke="#7d74a7" stroke-width="1" width="90" x="235" y="24"></rect>
+<!-- 9 5/8" Surface Casing -->
+<rect fill="#ffffff" height="40" stroke="#673ddd" stroke-width="1.5" width="70" x="245" y="24"></rect>
+<text fill="#332c59" font-family="Geist, sans-serif" font-size="10" font-weight="600" x="335" y="42">9⅝" Surface Casing</text>
+<text fill="#615989" font-family="JetBrains Mono, monospace" font-size="9" x="335" y="55">Shoe @ 140.5 mRT</text>
+<!-- 8 1/2" Production Hole -->
+<rect fill="#f7f1ff" height="68" stroke="#7d74a7" stroke-width="1" width="54" x="253" y="64"></rect>
+<!-- 7" Production Liner -->
+<rect fill="#ffffff" height="64" stroke="#006d45" stroke-width="1.5" width="40" x="260" y="64"></rect>
+<text fill="#332c59" font-family="Geist, sans-serif" font-size="10" font-weight="600" x="335" y="96">7" Production Casing</text>
+<text fill="#615989" font-family="JetBrains Mono, monospace" font-size="9" x="335" y="109">8½" Hole · TD 845.0 mRT</text>
+<!-- Left depth markers -->
+<line stroke="#7d74a7" stroke-width="1" x1="225" x2="235" y1="64" y2="64"></line>
+<text fill="#615989" font-family="JetBrains Mono, monospace" font-size="9" x="152" y="67">142.0 mRT</text>
+<line stroke="#7d74a7" stroke-width="1" x1="243" x2="253" y1="132" y2="132"></line>
+<text fill="#615989" font-family="JetBrains Mono, monospace" font-size="9" x="152" y="135">845.0 mRT</text>
+</svg>
+</div>
+</div>
+<!-- PDF Running Footer -->
+<div class="flex items-center justify-between pt-4 mt-8 border-t border-outline-variant/60 font-label text-[10px] text-on-surface-variant">
+<span>Geological Survey of Queensland</span>
+<span>Page 3 of 38</span>
+</div>
+</article>
+</main>
+<!-- Right Collapsible Inspector -->
+<aside class="w-72 shrink-0 bg-surface border-l border-outline-variant flex flex-col transition-all duration-150" id="right-inspector">
+<!-- Inspector Header -->
+<div class="flex items-center justify-between px-4 py-3 border-b border-outline-variant">
+<h2 class="font-headline text-xs font-semibold text-on-surface">Also in this report</h2>
+<button class="p-1 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-150" id="toggle-inspector" title="Collapse inspector" type="button">
+<span class="material-symbols-outlined" id="inspector-chevron">chevron_right</span>
+</button>
+</div>
+<!-- Inspector Body -->
+<div class="p-4 space-y-4 overflow-y-auto flex-1" id="inspector-content">
+<!-- LAS File Card -->
+<div class="border border-outline-variant rounded-lg bg-surface-container-lowest p-3 space-y-3">
+<div class="flex items-start justify-between gap-2">
+<div>
+<div class="font-label text-xs font-semibold text-on-surface">cmrt-ldm.las</div>
+<div class="font-label text-[11px] text-on-surface-variant mt-0.5">1.8 MiB · Wireline log</div>
+</div>
+<span class="px-1.5 py-0.5 rounded bg-surface-container font-label text-[10px] font-medium text-primary">LAS</span>
+</div>
+<!-- Mini Well-Log Curve Plot (GR and NPHI) -->
+<div class="border border-outline-variant/70 rounded bg-surface p-2">
+<div class="flex items-center justify-between font-label text-[10px] mb-1.5">
+<span class="text-primary font-medium">GR (gAPI)</span>
+<span class="text-tertiary font-medium">NPHI (v/v)</span>
+</div>
+<svg aria-label="Mini well-log curve plot showing GR and NPHI" class="w-full h-32" role="img" viewbox="0 0 210 140">
+<!-- Grid lines -->
+<line stroke="#e6deff" stroke-width="1" x1="32" x2="32" y1="10" y2="130"></line>
+<line stroke="#e6deff" stroke-width="1" x1="90" x2="90" y1="10" y2="130"></line>
+<line stroke="#e6deff" stroke-width="1" x1="148" x2="148" y1="10" y2="130"></line>
+<line stroke="#e6deff" stroke-width="1" x1="202" x2="202" y1="10" y2="130"></line>
+<line stroke="#e6deff" stroke-width="1" x1="32" x2="202" y1="35" y2="35"></line>
+<line stroke="#e6deff" stroke-width="1" x1="32" x2="202" y1="70" y2="70"></line>
+<line stroke="#e6deff" stroke-width="1" x1="32" x2="202" y1="105" y2="105"></line>
+<!-- Depth labels -->
+<text fill="#615989" font-family="JetBrains Mono, monospace" font-size="8" x="2" y="16">200m</text>
+<text fill="#615989" font-family="JetBrains Mono, monospace" font-size="8" x="2" y="73">500m</text>
+<text fill="#615989" font-family="JetBrains Mono, monospace" font-size="8" x="2" y="130">800m</text>
+<!-- GR Curve (Primary Violet) -->
+<polyline fill="none" points="55,10 68,20 49,30 82,42 96,52 60,64 115,75 88,88 58,98 104,112 72,122 85,130" stroke="#673ddd" stroke-width="1.4"></polyline>
+<!-- NPHI Curve (Tertiary Mint/Green) -->
+<polyline fill="none" points="165,10 152,20 172,30 144,42 135,52 168,64 126,75 148,88 175,98 138,112 160,122 150,130" stroke="#006d45" stroke-dasharray="3 2" stroke-width="1.4"></polyline>
+</svg>
+</div>
+<div class="flex items-center justify-between pt-1">
+<span class="font-label text-[10px] text-on-surface-variant">200–845 mRT</span>
+<a class="text-xs font-medium text-primary hover:underline" href="#preview-las">Preview</a>
+</div>
+</div>
+</div>
+</aside>
+</div>
+<!-- Bottom Status Bar -->
+<footer class="bg-surface-container-low border-t border-outline-variant fixed bottom-0 left-0 w-full z-50 flex justify-between items-center px-4 h-8 font-label text-xs text-on-surface-variant">
+<div class="truncate">
+      page 3 of 38 · 100% · cached — previewing saves nothing to your folder
+    </div>
+<div class="hidden sm:flex items-center gap-4 shrink-0">
+<span>n/p page</span>
+<span>[ ] zoom</span>
+<span>esc back</span>
+</div>
+</footer>
+<script>
+    // Collapsible Right Inspector
+    const toggleBtn = document.getElementById('toggle-inspector');
+    const inspector = document.getElementById('right-inspector');
+    const inspectorContent = document.getElementById('inspector-content');
+    const chevron = document.getElementById('inspector-chevron');
+    let collapsed = false;
+
+    toggleBtn.addEventListener('click', () => {
+      collapsed = !collapsed;
+      if (collapsed) {
+        inspector.classList.remove('w-72');
+        inspector.classList.add('w-12');
+        inspectorContent.classList.add('hidden');
+        chevron.textContent = 'chevron_left';
+      } else {
+        inspector.classList.remove('w-12');
+        inspector.classList.add('w-72');
+        inspectorContent.classList.remove('hidden');
+        chevron.textContent = 'chevron_right';
+      }
+    });
+
+    // Outline active state switching
+    const outlineItems = document.querySelectorAll('.outline-item');
+    outlineItems.forEach(item => {
+      item.addEventListener('click', (e) => {
+        e.preventDefault();
+        outlineItems.forEach(el => {
+          el.classList.remove('bg-surface-container', 'text-primary', 'font-semibold');
+          el.classList.add('text-on-surface-variant');
+        });
+        item.classList.remove('text-on-surface-variant');
+        item.classList.add('bg-surface-container', 'text-primary', 'font-semibold');
+      });
+    });
+
+    // Full screen toggle
+    document.getElementById('btn-fullscreen').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+  </script>
+</body></html>

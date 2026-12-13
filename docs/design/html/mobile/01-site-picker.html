@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Pelickan — Where do you want to look?</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "outline": "#7d74a7",
+            "on-primary-fixed": "#ffffff",
+            "surface-container-low": "#f7f1ff",
+            "primary-container": "#8861ff",
+            "secondary": "#af2760",
+            "secondary-container": "#ffd9e2",
+            "surface-tint": "#673ddd",
+            "primary": "#673ddd",
+            "on-tertiary": "#e7ffec",
+            "on-primary": "#fdf7ff",
+            "secondary-fixed": "#ffd9e2",
+            "secondary-dim": "#9f1854",
+            "surface-bright": "#fdf8ff",
+            "surface-dim": "#ddd5ff",
+            "on-surface-variant": "#615989",
+            "on-tertiary-fixed-variant": "#006b43",
+            "tertiary-fixed-dim": "#63f0aa",
+            "error-container": "#f97386",
+            "on-primary-fixed-variant": "#fcf6ff",
+            "outline-variant": "#b5abe1",
+            "on-secondary": "#fff7f7",
+            "tertiary": "#006d45",
+            "on-surface": "#332c59",
+            "on-background": "#332c59",
+            "on-secondary-fixed": "#800040",
+            "on-tertiary-container": "#00603c",
+            "on-secondary-container": "#9d1653",
+            "primary-dim": "#5b2dd1",
+            "inverse-on-surface": "#9f99b5",
+            "on-primary-container": "#000000",
+            "surface": "#fdf8ff",
+            "error": "#a8364b",
+            "tertiary-dim": "#00603c",
+            "on-tertiary-fixed": "#004b2e",
+            "on-error-container": "#6e0523",
+            "error-dim": "#6b0221",
+            "surface-variant": "#e6deff",
+            "primary-fixed-dim": "#7b53f1",
+            "surface-container-high": "#ebe4ff",
+            "primary-fixed": "#8861ff",
+            "inverse-primary": "#997bff",
+            "background": "#fdf8ff",
+            "inverse-surface": "#0f0b20",
+            "tertiary-fixed": "#73ffb7",
+            "surface-container-highest": "#e6deff",
+            "on-secondary-fixed-variant": "#aa235d",
+            "surface-container": "#f1ebff",
+            "on-error": "#fff7f7",
+            "secondary-fixed-dim": "#ffc5d4",
+            "surface-container-lowest": "#ffffff",
+            "tertiary-container": "#73ffb7"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": ["Geist"],
+            "display": ["Geist"],
+            "body": ["Geist"],
+            "label": ["JetBrains Mono"]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface font-body antialiased min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 w-full bg-surface dark:bg-inverse-surface shadow-sm shadow-outline-variant/20">
+<div class="flex justify-between items-center w-full px-4 py-3 max-w-md mx-auto">
+<div class="flex items-center gap-2.5">
+<button aria-label="Database" class="p-1.5 rounded-lg text-primary dark:text-inverse-primary hover:bg-surface-container dark:hover:bg-surface-container-high active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]">database</span>
+</button>
+<span class="font-headline text-lg font-bold tracking-tight text-on-surface dark:text-inverse-on-surface">Pelickan</span>
+</div>
+<button aria-label="Preferences" class="p-1.5 rounded-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]">tune</span>
+</button>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-md mx-auto px-4 pt-6 pb-28 flex flex-col">
+<!-- Heading -->
+<section class="mb-5">
+<h1 class="font-headline text-2xl font-semibold tracking-tight text-on-surface">
+        Where do you want to look?
+      </h1>
+</section>
+<!-- Search Input -->
+<section class="mb-7">
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3.5 text-on-surface-variant text-[20px] pointer-events-none">search</span>
+<input class="w-full bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant/75 text-sm rounded-lg border border-outline-variant/60 pl-10 pr-10 py-3 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all" id="portal-search" placeholder="Search sites or paste an address" type="text"/>
+<kbd class="hidden sm:inline-flex absolute right-3 items-center justify-center px-1.5 py-0.5 text-[11px] font-label text-on-surface-variant bg-surface-container rounded border border-outline-variant/50">/</kbd>
+</div>
+</section>
+<!-- Featured Section -->
+<section class="flex-1 flex flex-col">
+<div class="flex items-center justify-between mb-3">
+<h2 class="text-xs font-medium uppercase tracking-wider text-on-surface-variant font-label">Featured</h2>
+</div>
+<!-- Vertically Stacked Tappable Cards -->
+<div class="flex flex-col gap-3" id="portal-list">
+<!-- Card 1: Geological Survey of Queensland (Selected) -->
+<button class="portal-card group text-left w-full rounded-lg bg-surface-container-lowest border border-primary ring-1 ring-primary/20 p-4 transition-all duration-150 active:scale-[0.99] focus:outline-none" data-portal="GSQ" type="button">
+<div class="flex items-start justify-between gap-2 mb-1.5">
+<span class="font-headline font-semibold text-[15px] text-on-surface leading-snug">
+              Geological Survey of Queensland
+            </span>
+<span class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] text-[11px] font-label font-medium bg-tertiary-container/60 text-on-tertiary-container">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+              Verified · v1.0.0
+            </span>
+</div>
+<p class="text-sm text-on-surface-variant mb-2.5">
+            Reports, maps, well logs
+          </p>
+<div class="flex items-center justify-between">
+<span class="font-label text-xs text-on-surface-variant">
+              104,806 reports
+            </span>
+<span class="material-symbols-outlined text-[18px] text-primary opacity-100 transition-opacity">check_circle</span>
+</div>
+</button>
+<!-- Card 2: data.gov.au -->
+<button class="portal-card group text-left w-full rounded-lg bg-surface-container-lowest border border-outline-variant/60 hover:border-outline p-4 transition-all duration-150 active:scale-[0.99] focus:outline-none" data-portal="data.gov.au" type="button">
+<div class="flex items-start justify-between gap-2 mb-1.5">
+<span class="font-headline font-semibold text-[15px] text-on-surface leading-snug">
+              data.gov.au
+            </span>
+<span class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] text-[11px] font-label font-medium bg-tertiary-container/60 text-on-tertiary-container">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+              Verified
+            </span>
+</div>
+<p class="text-sm text-on-surface-variant">
+            Australia’s national catalogue
+          </p>
+</button>
+<!-- Card 3: Example City Open Data -->
+<button class="portal-card group text-left w-full rounded-lg bg-surface-container-lowest border border-outline-variant/60 hover:border-outline p-4 transition-all duration-150 active:scale-[0.99] focus:outline-none" data-portal="Example City" type="button">
+<div class="flex items-start justify-between gap-2 mb-1.5">
+<span class="font-headline font-semibold text-[15px] text-on-surface leading-snug">
+              Example City Open Data
+            </span>
+<span class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] text-[11px] font-label font-medium bg-surface-container-high text-primary">
+              Community · v0.3.1
+            </span>
+</div>
+<p class="text-sm text-on-surface-variant">
+            Budgets, transport, assets
+          </p>
+</button>
+</div>
+<!-- Helper Text -->
+<p class="mt-5 text-xs leading-relaxed text-on-surface-variant">
+        Your portal isn’t listed? Paste its address above. Pelickan works with any data portal.
+      </p>
+<!-- Bottom Storage Note -->
+<div class="mt-auto pt-8 pb-2 flex items-center justify-center">
+<p class="font-label text-[11px] text-on-surface-variant/85 text-center" id="storage-note">
+          Files save to Pelickan › GSQ on this phone.
+        </p>
+</div>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 bg-surface dark:bg-inverse-surface shadow-[0_-2px_10px_rgba(51,44,89,0.05)] flex justify-around items-center px-2 py-2">
+<a class="flex flex-col items-center justify-center bg-primary-container dark:bg-primary text-on-primary-container dark:text-on-primary rounded-lg px-3 py-1.5 active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px] mb-0.5">explore</span>
+<span class="font-body text-xs font-label">Portals</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-3 py-1.5 hover:bg-surface-container dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface rounded-lg active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px] mb-0.5">search</span>
+<span class="font-body text-xs font-label">Datasets</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-3 py-1.5 hover:bg-surface-container dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface rounded-lg active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px] mb-0.5">download</span>
+<span class="font-body text-xs font-label">Get</span>
+</a>
+</nav>
+<script>
+    const cards = document.querySelectorAll('.portal-card');
+    const storageNote = document.getElementById('storage-note');
+
+    cards.forEach(card => {
+      card.addEventListener('click', () => {
+        cards.forEach(c => {
+          c.classList.remove('border-primary', 'ring-1', 'ring-primary/20');
+          c.classList.add('border-outline-variant/60');
+        });
+        card.classList.remove('border-outline-variant/60');
+        card.classList.add('border-primary', 'ring-1', 'ring-primary/20');
+
+        const portalName = card.getAttribute('data-portal');
+        storageNote.textContent = `Files save to Pelickan › ${portalName} on this phone.`;
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
+        e.preventDefault();
+        document.getElementById('portal-search').focus();
+      }
+    });
+  </script>
+</body></html>

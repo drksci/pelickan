@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Pelickan — GSQ Report Types</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface": "#fdf8ff",
+            "tertiary-fixed": "#73ffb7",
+            "surface-container-highest": "#e6deff",
+            "tertiary-fixed-dim": "#63f0aa",
+            "tertiary": "#006d45",
+            "tertiary-dim": "#00603c",
+            "secondary-dim": "#9f1854",
+            "on-surface-variant": "#615989",
+            "on-tertiary-container": "#00603c",
+            "surface-container-lowest": "#ffffff",
+            "secondary": "#af2760",
+            "inverse-surface": "#0f0b20",
+            "on-tertiary": "#e7ffec",
+            "secondary-container": "#ffd9e2",
+            "on-secondary-container": "#9d1653",
+            "inverse-primary": "#997bff",
+            "surface-dim": "#ddd5ff",
+            "on-secondary-fixed": "#800040",
+            "inverse-on-surface": "#9f99b5",
+            "background": "#fdf8ff",
+            "primary-container": "#8861ff",
+            "on-background": "#332c59",
+            "surface-variant": "#e6deff",
+            "error": "#a8364b",
+            "primary-dim": "#5b2dd1",
+            "surface-container-low": "#f7f1ff",
+            "outline": "#7d74a7",
+            "primary-fixed": "#8861ff",
+            "on-primary-container": "#000000",
+            "surface-tint": "#673ddd",
+            "on-primary-fixed": "#ffffff",
+            "on-primary-fixed-variant": "#fcf6ff",
+            "primary": "#673ddd",
+            "surface-container": "#f1ebff",
+            "error-dim": "#6b0221",
+            "on-error": "#fff7f7",
+            "on-primary": "#fdf7ff",
+            "error-container": "#f97386",
+            "on-error-container": "#6e0523",
+            "outline-variant": "#b5abe1",
+            "surface-bright": "#fdf8ff",
+            "on-surface": "#332c59",
+            "on-secondary": "#fff7f7",
+            "tertiary-container": "#73ffb7",
+            "secondary-fixed": "#ffd9e2",
+            "secondary-fixed-dim": "#ffc5d4",
+            "on-tertiary-fixed": "#004b2e",
+            "on-tertiary-fixed-variant": "#006b43",
+            "on-secondary-fixed-variant": "#aa235d",
+            "primary-fixed-dim": "#7b53f1",
+            "surface-container-high": "#ebe4ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Geist"
+            ],
+            "display": [
+              "Geist"
+            ],
+            "body": [
+              "Geist"
+            ],
+            "label": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+    .font-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen flex flex-col antialiased selection:bg-primary/15 selection:text-primary">
+<!-- Top Navigation Bar -->
+<header class="bg-surface-container-low dark:bg-inverse-surface sticky top-0 z-30 w-full">
+<div class="flex justify-between items-center w-full px-6 py-3 max-w-7xl mx-auto gap-6">
+<!-- Left: Brand & Site Switcher -->
+<div class="flex items-center gap-4 shrink-0">
+<a class="flex items-center gap-2.5 group" href="#">
+<span class="w-2.5 h-2.5 rounded-full bg-primary inline-block"></span>
+<span class="text-lg font-headline font-bold tracking-tight text-on-surface dark:text-inverse-on-surface">Pelickan</span>
+</a>
+<span class="text-outline-variant select-none">/</span>
+<button class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-sm font-medium text-primary dark:text-inverse-primary bg-surface-container-lowest border border-outline-variant/50 hover:bg-surface-container transition-colors duration-150" type="button">
+<span>GSQ</span>
+<span class="text-xs text-on-surface-variant">▾</span>
+</button>
+</div>
+<!-- Center: Wide Search Field -->
+<div class="flex-1 max-w-2xl">
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-on-surface-variant text-[18px] pointer-events-none" data-icon="search">search</span>
+<input class="w-full pl-9 pr-10 py-1.5 bg-surface-container-lowest text-sm text-on-surface placeholder:text-on-surface-variant/70 rounded-lg border border-outline-variant/60 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-150" id="global-search" placeholder="Search 104,806 reports…" type="text"/>
+<kbd class="font-label text-[11px] text-on-surface-variant bg-surface-container px-1.5 py-0.5 rounded border border-outline-variant/50 absolute right-2.5 pointer-events-none">/</kbd>
+</div>
+</div>
+<!-- Right: Actions -->
+<div class="flex items-center gap-2 shrink-0">
+<button class="px-3 py-1.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-150" type="button">
+          Ask
+        </button>
+<button class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-150" type="button">
+<span>Downloads</span>
+<span class="font-label text-[11px] font-semibold px-1.5 py-0.5 rounded-full bg-primary text-on-primary leading-none">2</span>
+</button>
+<button aria-label="Help" class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-150 flex items-center justify-center" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="help">help</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-7xl mx-auto px-6 pt-8 pb-16">
+<!-- Page Context Header -->
+<div class="mb-6 flex items-baseline justify-between">
+<div>
+<h1 class="text-xl font-headline font-semibold tracking-tight text-on-surface">Geological Survey of Queensland</h1>
+<p class="text-sm text-on-surface-variant mt-0.5">Open-data report types · 104,806 reports indexed</p>
+</div>
+</div>
+<!-- Tab Row -->
+<div class="flex items-center justify-between border-b border-outline-variant/40 mb-4">
+<nav aria-label="Report type filters" class="flex items-center gap-6">
+<button class="tab-btn pb-2.5 text-sm font-semibold text-primary border-b-2 border-primary flex items-center gap-2 transition-colors duration-150" data-tab="all" type="button">
+<span>All</span>
+<span class="font-label text-xs text-primary/80">31</span>
+</button>
+<button class="tab-btn pb-2.5 text-sm font-medium text-on-surface-variant hover:text-on-surface border-b-2 border-transparent flex items-center gap-2 transition-colors duration-150" data-tab="new" type="button">
+<span>New</span>
+<span class="font-label text-xs text-on-surface-variant">3</span>
+</button>
+<button class="tab-btn pb-2.5 text-sm font-medium text-on-surface-variant hover:text-on-surface border-b-2 border-transparent flex items-center gap-2 transition-colors duration-150" data-tab="watching" type="button">
+<span>Watching</span>
+<span class="font-label text-xs text-on-surface-variant">2</span>
+</button>
+<button class="tab-btn pb-2.5 text-sm font-medium text-on-surface-variant hover:text-on-surface border-b-2 border-transparent flex items-center gap-2 transition-colors duration-150" data-tab="getting" type="button">
+<span>Getting</span>
+<span class="font-label text-xs text-on-surface-variant">1</span>
+</button>
+</nav>
+<div class="pb-2">
+<button class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium text-on-surface-variant hover:bg-surface-container hover:text-on-surface border border-outline-variant/40 bg-surface-container-lowest transition-colors duration-150" type="button">
+<span>Sort: Recent</span>
+<span class="text-[10px]">▾</span>
+</button>
+</div>
+</div>
+<!-- Data Table -->
+<div class="bg-surface-container-lowest border border-outline-variant/50 rounded-lg overflow-hidden">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low/60 border-b border-outline-variant/40 text-[11px] font-label uppercase tracking-wider text-on-surface-variant">
+<th class="py-2.5 pl-4 pr-2 w-10 text-center font-medium"></th>
+<th class="py-2.5 px-3 font-medium">Report type</th>
+<th class="py-2.5 px-3 w-24 text-right font-medium">New</th>
+<th class="py-2.5 px-3 w-48 text-right font-medium">Reports</th>
+<th class="py-2.5 px-3 w-28 text-right font-medium">Online</th>
+<th class="py-2.5 px-3 w-36 text-right font-medium">On disk</th>
+<th class="py-2.5 pl-3 pr-4 w-24 text-right font-medium">Updated</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/30 text-sm" id="report-table-body">
+<!-- Row 1 -->
+<tr class="report-row group hover:bg-surface-container-low/70 focus:bg-primary/5 focus:outline-none cursor-pointer transition-colors duration-100" tabindex="0">
+<td class="py-3.5 pl-4 pr-2 text-center">
+<span class="text-primary text-sm leading-none" title="Watching">◉</span>
+</td>
+<td class="py-3.5 px-3 font-medium text-on-surface group-hover:text-primary transition-colors">Well completion report</td>
+<td class="py-3.5 px-3 text-right">
+<span class="inline-block font-label text-xs font-medium px-2 py-0.5 rounded-md bg-secondary-container text-on-secondary-container">+12</span>
+</td>
+<td class="py-3.5 px-3 text-right">
+<div class="flex flex-col items-end gap-1">
+<span class="font-label text-xs text-on-surface">8,412</span>
+<div class="w-28 h-1 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary/70 rounded-full" style="width: 20.4%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3 text-right font-label text-xs text-on-surface-variant">310 GiB</td>
+<td class="py-3.5 px-3 text-right font-label text-xs text-on-surface">4.1 GiB</td>
+<td class="py-3.5 pl-3 pr-4 text-right font-label text-xs text-on-surface-variant">2h</td>
+</tr>
+<!-- Row 2 -->
+<tr class="report-row group hover:bg-surface-container-low/70 focus:bg-primary/5 focus:outline-none cursor-pointer transition-colors duration-100" tabindex="0">
+<td class="py-3.5 pl-4 pr-2 text-center">
+<span class="text-tertiary font-label text-sm font-semibold leading-none" title="Getting">↓</span>
+</td>
+<td class="py-3.5 px-3 font-medium text-on-surface group-hover:text-primary transition-colors">Mining journal</td>
+<td class="py-3.5 px-3 text-right">
+<span class="font-label text-xs text-on-surface-variant/60">0</span>
+</td>
+<td class="py-3.5 px-3 text-right">
+<div class="flex flex-col items-end gap-1">
+<span class="font-label text-xs text-on-surface">1,930</span>
+<div class="w-28 h-1 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary/70 rounded-full" style="width: 4.7%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3 text-right font-label text-xs text-on-surface-variant">22 GiB</td>
+<td class="py-3.5 px-3 text-right font-label text-xs">
+<span class="text-on-surface">22 GiB</span>
+<span class="text-tertiary ml-1 text-[11px]">(synced)</span>
+</td>
+<td class="py-3.5 pl-3 pr-4 text-right font-label text-xs text-on-surface-variant">3d</td>
+</tr>
+<!-- Row 3 -->
+<tr class="report-row group hover:bg-surface-container-low/70 focus:bg-primary/5 focus:outline-none cursor-pointer transition-colors duration-100" tabindex="0">
+<td class="py-3.5 pl-4 pr-2 text-center"></td>
+<td class="py-3.5 px-3 font-medium text-on-surface group-hover:text-primary transition-colors">Permit report, annual</td>
+<td class="py-3.5 px-3 text-right">
+<span class="inline-block font-label text-xs font-medium px-2 py-0.5 rounded-md bg-secondary-container text-on-secondary-container">+3</span>
+</td>
+<td class="py-3.5 px-3 text-right">
+<div class="flex flex-col items-end gap-1">
+<span class="font-label text-xs text-on-surface">41,220</span>
+<div class="w-28 h-1 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary rounded-full" style="width: 100%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3 text-right font-label text-xs text-on-surface-variant">1.2 TiB</td>
+<td class="py-3.5 px-3 text-right font-label text-xs text-on-surface-variant/50">—</td>
+<td class="py-3.5 pl-3 pr-4 text-right font-label text-xs text-on-surface-variant">5h</td>
+</tr>
+<!-- Row 4 -->
+<tr class="report-row group hover:bg-surface-container-low/70 focus:bg-primary/5 focus:outline-none cursor-pointer transition-colors duration-100" tabindex="0">
+<td class="py-3.5 pl-4 pr-2 text-center"></td>
+<td class="py-3.5 px-3 font-medium text-on-surface group-hover:text-primary transition-colors">Seismic survey report</td>
+<td class="py-3.5 px-3 text-right"></td>
+<td class="py-3.5 px-3 text-right">
+<div class="flex flex-col items-end gap-1">
+<span class="font-label text-xs text-on-surface">2,104</span>
+<div class="w-28 h-1 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary/70 rounded-full" style="width: 5.1%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3 text-right font-label text-xs text-on-surface-variant">640 GiB</td>
+<td class="py-3.5 px-3 text-right font-label text-xs text-on-surface-variant/50">—</td>
+<td class="py-3.5 pl-3 pr-4 text-right font-label text-xs text-on-surface-variant">2w</td>
+</tr>
+<!-- Row 5 -->
+<tr class="report-row group hover:bg-surface-container-low/70 focus:bg-primary/5 focus:outline-none cursor-pointer transition-colors duration-100" tabindex="0">
+<td class="py-3.5 pl-4 pr-2 text-center"></td>
+<td class="py-3.5 px-3 font-medium text-on-surface group-hover:text-primary transition-colors">Coal or mineral permit report – activity</td>
+<td class="py-3.5 px-3 text-right"></td>
+<td class="py-3.5 px-3 text-right">
+<div class="flex flex-col items-end gap-1">
+<span class="font-label text-xs text-on-surface">37,165</span>
+<div class="w-28 h-1 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary/85 rounded-full" style="width: 90.2%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3 text-right font-label text-xs text-on-surface-variant">890 GiB</td>
+<td class="py-3.5 px-3 text-right font-label text-xs text-on-surface-variant/50">—</td>
+<td class="py-3.5 pl-3 pr-4 text-right font-label text-xs text-on-surface-variant">1d</td>
+</tr>
+<!-- Row 6 -->
+<tr class="report-row group hover:bg-surface-container-low/70 focus:bg-primary/5 focus:outline-none cursor-pointer transition-colors duration-100" tabindex="0">
+<td class="py-3.5 pl-4 pr-2 text-center"></td>
+<td class="py-3.5 px-3 font-medium text-on-surface group-hover:text-primary transition-colors">Well production testing</td>
+<td class="py-3.5 px-3 text-right"></td>
+<td class="py-3.5 px-3 text-right">
+<div class="flex flex-col items-end gap-1">
+<span class="font-label text-xs text-on-surface">2,036</span>
+<div class="w-28 h-1 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary/70 rounded-full" style="width: 4.9%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3 text-right font-label text-xs text-on-surface-variant">48 GiB</td>
+<td class="py-3.5 px-3 text-right font-label text-xs text-on-surface-variant/50">—</td>
+<td class="py-3.5 pl-3 pr-4 text-right font-label text-xs text-on-surface-variant">4d</td>
+</tr>
+<!-- Row 7 -->
+<tr class="report-row group hover:bg-surface-container-low/70 focus:bg-primary/5 focus:outline-none cursor-pointer transition-colors duration-100" tabindex="0">
+<td class="py-3.5 pl-4 pr-2 text-center"></td>
+<td class="py-3.5 px-3 font-medium text-on-surface group-hover:text-primary transition-colors">Geochemical survey report</td>
+<td class="py-3.5 px-3 text-right"></td>
+<td class="py-3.5 px-3 text-right">
+<div class="flex flex-col items-end gap-1">
+<span class="font-label text-xs text-on-surface">4,810</span>
+<div class="w-28 h-1 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary/70 rounded-full" style="width: 11.7%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3 text-right font-label text-xs text-on-surface-variant">115 GiB</td>
+<td class="py-3.5 px-3 text-right font-label text-xs text-on-surface-variant/50">—</td>
+<td class="py-3.5 pl-3 pr-4 text-right font-label text-xs text-on-surface-variant">6d</td>
+</tr>
+<!-- Row 8 -->
+<tr class="report-row group hover:bg-surface-container-low/70 focus:bg-primary/5 focus:outline-none cursor-pointer transition-colors duration-100" tabindex="0">
+<td class="py-3.5 pl-4 pr-2 text-center"></td>
+<td class="py-3.5 px-3 font-medium text-on-surface group-hover:text-primary transition-colors">Geophysical survey report</td>
+<td class="py-3.5 px-3 text-right">
+<span class="inline-block font-label text-xs font-medium px-2 py-0.5 rounded-md bg-secondary-container text-on-secondary-container">+1</span>
+</td>
+<td class="py-3.5 px-3 text-right">
+<div class="flex flex-col items-end gap-1">
+<span class="font-label text-xs text-on-surface">3,240</span>
+<div class="w-28 h-1 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary/70 rounded-full" style="width: 7.9%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3 text-right font-label text-xs text-on-surface-variant">410 GiB</td>
+<td class="py-3.5 px-3 text-right font-label text-xs text-on-surface-variant/50">—</td>
+<td class="py-3.5 pl-3 pr-4 text-right font-label text-xs text-on-surface-variant">1w</td>
+</tr>
+<!-- Row 9 -->
+<tr class="report-row group hover:bg-surface-container-low/70 focus:bg-primary/5 focus:outline-none cursor-pointer transition-colors duration-100" tabindex="0">
+<td class="py-3.5 pl-4 pr-2 text-center"></td>
+<td class="py-3.5 px-3 font-medium text-on-surface group-hover:text-primary transition-colors">Mineral exploration report</td>
+<td class="py-3.5 px-3 text-right"></td>
+<td class="py-3.5 px-3 text-right">
+<div class="flex flex-col items-end gap-1">
+<span class="font-label text-xs text-on-surface">1,890</span>
+<div class="w-28 h-1 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary/70 rounded-full" style="width: 4.6%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3 text-right font-label text-xs text-on-surface-variant">94 GiB</td>
+<td class="py-3.5 px-3 text-right font-label text-xs text-on-surface-variant/50">—</td>
+<td class="py-3.5 pl-3 pr-4 text-right font-label text-xs text-on-surface-variant">2w</td>
+</tr>
+<!-- Row 10 -->
+<tr class="report-row group hover:bg-surface-container-low/70 focus:bg-primary/5 focus:outline-none cursor-pointer transition-colors duration-100" tabindex="0">
+<td class="py-3.5 pl-4 pr-2 text-center"></td>
+<td class="py-3.5 px-3 font-medium text-on-surface group-hover:text-primary transition-colors">Petroleum exploration report</td>
+<td class="py-3.5 px-3 text-right"></td>
+<td class="py-3.5 px-3 text-right">
+<div class="flex flex-col items-end gap-1">
+<span class="font-label text-xs text-on-surface">1,120</span>
+<div class="w-28 h-1 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary/70 rounded-full" style="width: 2.7%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3 text-right font-label text-xs text-on-surface-variant">180 GiB</td>
+<td class="py-3.5 px-3 text-right font-label text-xs text-on-surface-variant/50">—</td>
+<td class="py-3.5 pl-3 pr-4 text-right font-label text-xs text-on-surface-variant">3w</td>
+</tr>
+<!-- Row 11 -->
+<tr class="report-row group hover:bg-surface-container-low/70 focus:bg-primary/5 focus:outline-none cursor-pointer transition-colors duration-100" tabindex="0">
+<td class="py-3.5 pl-4 pr-2 text-center"></td>
+<td class="py-3.5 px-3 font-medium text-on-surface group-hover:text-primary transition-colors">Groundwater bore report</td>
+<td class="py-3.5 px-3 text-right"></td>
+<td class="py-3.5 px-3 text-right">
+<div class="flex flex-col items-end gap-1">
+<span class="font-label text-xs text-on-surface">685</span>
+<div class="w-28 h-1 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary/70 rounded-full" style="width: 1.7%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3 text-right font-label text-xs text-on-surface-variant">14 GiB</td>
+<td class="py-3.5 px-3 text-right font-label text-xs text-on-surface-variant/50">—</td>
+<td class="py-3.5 pl-3 pr-4 text-right font-label text-xs text-on-surface-variant">1mo</td>
+</tr>
+<!-- Row 12 -->
+<tr class="report-row group hover:bg-surface-container-low/70 focus:bg-primary/5 focus:outline-none cursor-pointer transition-colors duration-100" tabindex="0">
+<td class="py-3.5 pl-4 pr-2 text-center"></td>
+<td class="py-3.5 px-3 font-medium text-on-surface group-hover:text-primary transition-colors">Stratigraphic drilling report</td>
+<td class="py-3.5 px-3 text-right"></td>
+<td class="py-3.5 px-3 text-right">
+<div class="flex flex-col items-end gap-1">
+<span class="font-label text-xs text-on-surface">198</span>
+<div class="w-28 h-1 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary/70 rounded-full" style="width: 0.8%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-3 text-right font-label text-xs text-on-surface-variant">8.4 GiB</td>
+<td class="py-3.5 px-3 text-right font-label text-xs text-on-surface-variant/50">—</td>
+<td class="py-3.5 pl-3 pr-4 text-right font-label text-xs text-on-surface-variant">2mo</td>
+</tr>
+</tbody>
+</table>
+</div>
+</main>
+<!-- Status Footer -->
+<footer class="bg-surface-container-low dark:bg-inverse-surface fixed bottom-0 left-0 right-0 z-30">
+<div class="flex justify-between items-center w-full px-6 py-2 max-w-7xl mx-auto font-label text-xs text-on-surface-variant dark:text-inverse-on-surface">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary inline-block"></span>
+<span>Checked 4 min ago · next check in 11 min</span>
+</div>
+<div class="flex items-center gap-4">
+<span class="hover:text-on-surface transition-colors duration-150 cursor-default">↵ open</span>
+<span class="hover:text-on-surface transition-colors duration-150 cursor-default">␣ watch</span>
+<span class="hover:text-on-surface transition-colors duration-150 cursor-default">g get</span>
+</div>
+</div>
+</footer>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const searchInput = document.getElementById('global-search');
+      const tabButtons = document.querySelectorAll('.tab-btn');
+
+      // Focus search on '/' key
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && document.activeElement !== searchInput) {
+          e.preventDefault();
+          searchInput.focus();
+        }
+      });
+
+      // Tab switching visual state
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          tabButtons.forEach((b) => {
+            b.classList.remove('text-primary', 'font-semibold', 'border-primary');
+            b.classList.add('text-on-surface-variant', 'font-medium', 'border-transparent');
+            const countSpan = b.querySelector('span:last-child');
+            if (countSpan) {
+              countSpan.classList.remove('text-primary/80');
+              countSpan.classList.add('text-on-surface-variant');
+            }
+          });
+          btn.classList.remove('text-on-surface-variant', 'font-medium', 'border-transparent');
+          btn.classList.add('text-primary', 'font-semibold', 'border-primary');
+          const activeCount = btn.querySelector('span:last-child');
+          if (activeCount) {
+            activeCount.classList.remove('text-on-surface-variant');
+            activeCount.classList.add('text-primary/80');
+          }
+        });
+      });
+    });
+  </script>
+</body></html>

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Pelickan — GSQ Site Home</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-error-container": "#6e0523",
+            "on-primary-fixed": "#ffffff",
+            "surface-container": "#f1ebff",
+            "on-tertiary-fixed": "#004b2e",
+            "surface-container-low": "#f7f1ff",
+            "secondary-fixed": "#ffd9e2",
+            "surface-variant": "#e6deff",
+            "on-tertiary": "#e7ffec",
+            "surface-tint": "#673ddd",
+            "surface-container-high": "#ebe4ff",
+            "inverse-on-surface": "#9f99b5",
+            "on-surface": "#332c59",
+            "on-secondary": "#fff7f7",
+            "tertiary-fixed": "#73ffb7",
+            "secondary-fixed-dim": "#ffc5d4",
+            "surface-dim": "#ddd5ff",
+            "tertiary": "#006d45",
+            "inverse-primary": "#997bff",
+            "background": "#fdf8ff",
+            "on-primary": "#fdf7ff",
+            "secondary-dim": "#9f1854",
+            "on-secondary-fixed": "#800040",
+            "on-secondary-container": "#9d1653",
+            "on-secondary-fixed-variant": "#aa235d",
+            "surface-container-highest": "#e6deff",
+            "primary-fixed": "#8861ff",
+            "secondary-container": "#ffd9e2",
+            "on-primary-fixed-variant": "#fcf6ff",
+            "error": "#a8364b",
+            "surface": "#fdf8ff",
+            "on-background": "#332c59",
+            "primary-fixed-dim": "#7b53f1",
+            "tertiary-dim": "#00603c",
+            "outline-variant": "#b5abe1",
+            "error-dim": "#6b0221",
+            "error-container": "#f97386",
+            "secondary": "#af2760",
+            "surface-container-lowest": "#ffffff",
+            "tertiary-fixed-dim": "#63f0aa",
+            "on-primary-container": "#000000",
+            "primary": "#673ddd",
+            "on-surface-variant": "#615989",
+            "surface-bright": "#fdf8ff",
+            "tertiary-container": "#73ffb7",
+            "on-tertiary-fixed-variant": "#006b43",
+            "on-tertiary-container": "#00603c",
+            "primary-container": "#8861ff",
+            "primary-dim": "#5b2dd1",
+            "on-error": "#fff7f7",
+            "outline": "#7d74a7",
+            "inverse-surface": "#0f0b20"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Geist"
+            ],
+            "display": [
+              "Geist"
+            ],
+            "body": [
+              "Geist"
+            ],
+            "label": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased min-h-screen flex flex-col relative overflow-hidden">
+<!-- Background App Shell (GSQ Site Home) -->
+<div aria-hidden="true" class="flex flex-col min-h-screen w-full select-none pointer-events-none">
+<!-- TopNavBar -->
+<header class="bg-surface border-b border-outline-variant w-full top-0 z-10">
+<div class="flex justify-between items-center w-full px-6 py-3 max-w-7xl mx-auto">
+<div class="flex items-center gap-6">
+<span class="text-lg font-headline font-bold text-on-surface tracking-tight">Pelickan</span>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined text-on-surface-variant text-base absolute left-3" data-icon="search">search</span>
+<input class="pl-9 pr-10 py-1.5 w-72 bg-surface-container-lowest border border-outline-variant rounded-lg text-sm text-on-surface placeholder:text-on-surface-variant/70" placeholder="Search GSQ reports, boreholes, permits..." type="text" value=""/>
+<kbd class="font-label text-xs text-on-surface-variant bg-surface-container px-1.5 py-0.5 rounded border border-outline-variant/60 absolute right-2">/</kbd>
+</div>
+<nav class="flex items-center gap-4">
+<a class="text-primary font-semibold border-b-2 border-primary pb-1 text-sm" href="#">GSQ</a>
+</nav>
+</div>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 text-sm font-medium text-on-surface-variant rounded-lg">Downloads</button>
+<button class="px-3 py-1.5 text-sm font-medium bg-primary text-on-primary rounded-lg">Ask</button>
+<button class="p-1.5 text-on-surface-variant rounded-lg">
+<span class="material-symbols-outlined text-lg" data-icon="help">help</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content: GSQ Site Home -->
+<main class="flex-1 w-full max-w-7xl mx-auto px-6 py-8">
+<div class="flex items-baseline justify-between mb-6">
+<div>
+<h1 class="text-2xl font-headline font-bold text-on-surface tracking-tight">Pelickan — GSQ Site Home</h1>
+<p class="text-sm text-on-surface-variant mt-1">Geological Survey of Queensland · Open Data Repository</p>
+</div>
+<div class="font-label text-xs text-on-surface-variant">
+          18 collections · 41,208 reports
+        </div>
+</div>
+<!-- Collection Table -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+<div class="grid grid-cols-12 px-4 py-2.5 bg-surface-container-low border-b border-outline-variant font-label text-xs text-on-surface-variant">
+<div class="col-span-5">COLLECTION</div>
+<div class="col-span-2 text-right">REPORTS</div>
+<div class="col-span-2 text-right">FILES</div>
+<div class="col-span-2 text-right">SIZE</div>
+<div class="col-span-1 text-right">ACTION</div>
+</div>
+<div class="divide-y divide-outline-variant/60 text-sm">
+<div class="grid grid-cols-12 px-4 py-3 items-center">
+<div class="col-span-5 font-medium text-on-surface">Well completion report</div>
+<div class="col-span-2 text-right font-label text-on-surface-variant">12,480</div>
+<div class="col-span-2 text-right font-label text-on-surface-variant">48,910</div>
+<div class="col-span-2 text-right font-label text-on-surface-variant">184 GiB</div>
+<div class="col-span-1 text-right font-label text-xs text-primary">Get</div>
+</div>
+<div class="grid grid-cols-12 px-4 py-3 items-center bg-surface-container/60">
+<div class="col-span-5 font-semibold text-primary">Mining journal</div>
+<div class="col-span-2 text-right font-label text-on-surface">1,930</div>
+<div class="col-span-2 text-right font-label text-on-surface">5,412</div>
+<div class="col-span-2 text-right font-label text-on-surface">22 GiB</div>
+<div class="col-span-1 text-right font-label text-xs text-primary font-semibold">Get</div>
+</div>
+<div class="grid grid-cols-12 px-4 py-3 items-center">
+<div class="col-span-5 font-medium text-on-surface">Permit report, annual</div>
+<div class="col-span-2 text-right font-label text-on-surface-variant">8,912</div>
+<div class="col-span-2 text-right font-label text-on-surface-variant">21,045</div>
+<div class="col-span-2 text-right font-label text-on-surface-variant">96 GiB</div>
+<div class="col-span-1 text-right font-label text-xs text-primary">Get</div>
+</div>
+<div class="grid grid-cols-12 px-4 py-3 items-center">
+<div class="col-span-5 font-medium text-on-surface">Geochemical survey</div>
+<div class="col-span-2 text-right font-label text-on-surface-variant">3,104</div>
+<div class="col-span-2 text-right font-label text-on-surface-variant">9,820</div>
+<div class="col-span-2 text-right font-label text-on-surface-variant">14 GiB</div>
+<div class="col-span-1 text-right font-label text-xs text-primary">Get</div>
+</div>
+<div class="grid grid-cols-12 px-4 py-3 items-center">
+<div class="col-span-5 font-medium text-on-surface">Seismic survey, 2D/3D</div>
+<div class="col-span-2 text-right font-label text-on-surface-variant">1,420</div>
+<div class="col-span-2 text-right font-label text-on-surface-variant">11,290</div>
+<div class="col-span-2 text-right font-label text-on-surface-variant">412 GiB</div>
+<div class="col-span-1 text-right font-label text-xs text-primary">Get</div>
+</div>
+<div class="grid grid-cols-12 px-4 py-3 items-center">
+<div class="col-span-5 font-medium text-on-surface">Mineral occurrence</div>
+<div class="col-span-2 text-right font-label text-on-surface-variant">4,615</div>
+<div class="col-span-2 text-right font-label text-on-surface-variant">6,110</div>
+<div class="col-span-2 text-right font-label text-on-surface-variant">8.4 GiB</div>
+<div class="col-span-1 text-right font-label text-xs text-primary">Get</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer Status Bar -->
+<footer class="bg-surface-container-low border-t border-outline-variant w-full bottom-0">
+<div class="flex justify-between items-center w-full px-6 py-2 max-w-7xl mx-auto font-label text-xs text-on-surface-variant">
+<span>Synced 2m ago</span>
+<div class="flex items-center gap-4">
+<span>↵ open</span>
+<span>g get</span>
+<span>␣ tick</span>
+</div>
+</div>
+</footer>
+</div>
+<!-- Dimmed Backdrop -->
+<div class="fixed inset-0 bg-inverse-surface/40 backdrop-blur-[2px] z-20 flex items-center justify-center p-4">
+<!-- Centered 620px Confirmation Dialog -->
+<div aria-labelledby="dialog-title" aria-modal="true" class="w-full max-w-[620px] bg-surface-container-lowest border border-outline-variant rounded-lg shadow-xl overflow-hidden" role="dialog">
+<div class="p-6 space-y-5">
+<!-- 1. Title & 2. Big Monospace Summary -->
+<div>
+<h2 class="text-xl font-headline font-bold text-on-surface tracking-tight" id="dialog-title">
+            Get "Mining journal"?
+          </h2>
+<p class="font-label text-sm text-on-surface-variant mt-1.5">
+            1,930 reports · 5,412 files · 22 GiB
+          </p>
+</div>
+<!-- 3. Destination & Storage Rows -->
+<div class="bg-surface-container-low border border-outline-variant/70 rounded-lg p-3.5 space-y-3">
+<!-- Row 1: Save to -->
+<div class="flex items-center justify-between gap-3">
+<div class="flex items-center gap-3 min-w-0">
+<span class="text-xs font-medium text-on-surface-variant w-14 shrink-0">Save to</span>
+<span class="font-label text-xs text-on-surface truncate" title="~/Documents/Pelickan/GSQ/mining-journal">
+                ~/Documents/Pelickan/GSQ/mining-journal
+              </span>
+</div>
+<button class="font-label text-xs text-primary hover:text-primary-dim hover:bg-surface-container px-2 py-1 rounded transition-colors shrink-0" type="button">
+              [Change]
+            </button>
+</div>
+<!-- Row 2: Free space & Storage bar -->
+<div class="flex items-center justify-between gap-3">
+<div class="flex items-center gap-3 flex-1">
+<span class="text-xs font-medium text-on-surface-variant w-14 shrink-0">Free</span>
+<div class="flex-1 flex items-center gap-3">
+<div class="flex-1 h-2 bg-surface-container-highest rounded-full overflow-hidden">
+<!-- 22 GiB out of 410 GiB ≈ 5.36% -->
+<div class="h-full bg-primary rounded-full" style="width: 5.4%;"></div>
+</div>
+<span class="font-label text-xs font-medium text-tertiary shrink-0">
+                  410 GiB ✓
+                </span>
+</div>
+</div>
+</div>
+</div>
+<!-- 4. Options Section with Checkboxes -->
+<div class="space-y-3 pt-1">
+<!-- Option 1 -->
+<label class="flex items-start gap-2.5 cursor-pointer group">
+<input class="mt-0.5 h-4 w-4 rounded border-outline text-primary focus:ring-primary/30 cursor-pointer" type="checkbox"/>
+<span class="text-sm text-on-surface group-hover:text-on-surface/90">
+              Keep in sync <span class="text-on-surface-variant">(fetch new and changed files automatically)</span>
+</span>
+</label>
+<!-- Option 2 -->
+<div class="flex items-center gap-2.5">
+<label class="flex items-center gap-2.5 cursor-pointer group">
+<input class="h-4 w-4 rounded border-outline text-primary focus:ring-primary/30 cursor-pointer" type="checkbox"/>
+<span class="text-sm text-on-surface">Only files under</span>
+</label>
+<input aria-label="Maximum file size" class="font-label text-xs text-on-surface bg-surface-container-low border border-outline-variant rounded-md px-2 py-1 w-24 focus:border-primary focus:ring-1 focus:ring-primary/30 focus:outline-none" type="text" value="500 MiB"/>
+</div>
+<!-- Option 3 -->
+<div class="flex items-center gap-2.5">
+<label class="flex items-center gap-2.5 cursor-pointer group">
+<input class="h-4 w-4 rounded border-outline text-primary focus:ring-primary/30 cursor-pointer" type="checkbox"/>
+<span class="text-sm text-on-surface">Only types</span>
+</label>
+<input aria-label="Allowed file types" class="font-label text-xs text-on-surface bg-surface-container-low border border-outline-variant rounded-md px-2 py-1 w-28 focus:border-primary focus:ring-1 focus:ring-primary/30 focus:outline-none" type="text" value="PDF, XLSX"/>
+</div>
+</div>
+<!-- 5. Subtle Info Note -->
+<div class="flex items-center gap-2 text-xs text-on-surface-variant bg-surface-container/50 border border-outline-variant/50 rounded-lg px-3 py-2">
+<span class="material-symbols-outlined text-base text-on-surface-variant shrink-0" data-icon="info">info</span>
+<span>GSQ may ask you to confirm you're a person once before files start.</span>
+</div>
+</div>
+<!-- 6. Footer Action Buttons -->
+<div class="px-6 py-4 bg-surface-container-low border-t border-outline-variant flex items-center justify-end gap-2.5">
+<button class="px-4 py-2 text-sm font-medium text-on-surface bg-surface-container-lowest border border-outline-variant rounded-lg hover:bg-surface-container transition-colors" type="button">
+          Cancel
+        </button>
+<button class="px-4 py-2 text-sm font-medium text-on-primary bg-primary hover:bg-primary-dim rounded-lg transition-colors" type="button">
+          Get 22 GiB
+        </button>
+</div>
+</div>
+</div>
+</body></html>
