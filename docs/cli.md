@@ -1,0 +1,115 @@
+# Terminal: TUI and CLI reference
+
+The `pelickan` executable is one file with no dependencies. With no arguments it opens the TUI; with a command it runs that command and exits. This page specifies both. Nothing here is built yet; [Product](product.md#keyboard-tui-and-cli) gives the overview.
+
+## Global options
+
+| Option | Meaning |
+|---|---|
+| `--site <id\|url>` | Site to act on. Default: the last site used, or the only one installed |
+| `--json` | Machine-readable output on stdout, one JSON document per command (NDJSON for streaming commands such as `get` and `sync`) |
+| `--quiet`, `-q` | Errors only |
+| `--verbose`, `-v` | Repeat for more detail; `-vvv` logs every HTTP request (never tokens or keys) |
+| `--offline` | No network; use the cache and local index only |
+| `--data-dir <path>` | Database and cache folder. Default: the OS app-data folder shared with the desktop app |
+| `--download-dir <path>` | Download root. Also `PELICKAN_DOWNLOAD_DIR` |
+| `--no-color` | Also honoured: `NO_COLOR` |
+| `--yes`, `-y` | Accept preflight prompts. Never accepts a new host or a template's sensitive changes |
+
+## Commands
+
+### `pelickan sites`
+
+```
+pelickan sites                       list installed sites
+pelickan sites add <url|template-id> add a portal by URL (probes it) or a template from the registry
+pelickan sites add --file <path>     add from a .pelickan.json file (shows the consent screen in text)
+pelickan sites remove <id>           remove the site, its cache and index; downloaded files are kept
+pelickan sites use <id>              make it the default site
+```
+
+### `pelickan list`
+
+Collections for the site, with counts. `--sort count|name`, `--limit N`.
+
+### `pelickan search <query>`
+
+Server search with `package_search`. Filters as `--filter field=value` (repeatable), `--bbox minx,miny,maxx,maxy`, `--since YYYY-MM-DD`, `--sort`, `--limit`, `--page`. `--local` searches the offline index instead and prints how much of the site it covers.
+
+### `pelickan packages <collection>`
+
+Datasets in a collection: same paging, sort and filter options as `search`.
+
+### `pelickan show <dataset>`
+
+Metadata with template labels, then the files with size, format and host. `--fields all` shows every field.
+
+### `pelickan preview <dataset> [file]`
+
+Text preview: PDF text with page numbers, aligned tables, LAS headers and curves, archive listings, geometry summaries. `--page N`, `--rows A-B`. Fetches at most the preview cap (25 MiB) unless `--full`.
+
+### `pelickan get <target>`
+
+Target is a file (`<dataset>/<file>`), a dataset or a collection (`--collection <slug>`). Runs the preflight: count, total size where known, free space, any new hosts. `--formats pdf,las` limits by format, `--dry-run` prints the plan, `--parallel N`, `--limit-rate 2M`. Interrupted gets resume on the next run.
+
+### `pelickan watch <collection>` / `pelickan unwatch <collection>`
+
+Watch a collection for new or changed datasets. `--mirror` also keeps its files in sync.
+
+### `pelickan sync`
+
+Refresh watched collections and fetch what mirroring calls for. Suitable for cron or a scheduled task: exits when done.
+
+### `pelickan status`
+
+Sites, watched collections, queue, cache and index sizes, paths.
+
+### `pelickan template`
+
+```
+pelickan template init <url>         write a starting template from a probe
+pelickan template lint <file>        validate (see Template schema reference)
+pelickan template install <file|url> install, with the consent screen
+pelickan template update [id]        check for and apply updates; sensitive changes ask
+pelickan template publish-check <f>  run the registry's CI checks locally
+```
+
+### `pelickan ai`
+
+```
+pelickan ai connect openrouter       prints a sign-in URL, then reads the returned code
+pelickan ai connect anthropic|openai|google|compatible
+                                     reads a key from stdin (never from an argument, so it stays out of shell history)
+pelickan ai connect local [--url]    finds Ollama or uses the given OpenAI-compatible URL
+pelickan ai disconnect <provider>
+pelickan ai status                   connected providers, models, per-site policy
+```
+
+### `pelickan ask <question>`
+
+Runs Ask on the current site and prints the answer with citations and the steps taken. `--model`, `--max-files N`, `--max-tokens N`. It never downloads; `--get` turns the proposed download set into a `get` preflight that still needs confirmation (or `--yes`).
+
+### `pelickan update`
+
+Replaces the executable with the latest release when it was installed from the releases page. Installed by a package manager, it prints that manager's update command instead.
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | Success |
+| 1 | General error |
+| 2 | Usage error |
+| 3 | Network or portal error (including "this portal is refusing automated clients") |
+| 4 | Not found |
+| 5 | Preflight declined or a new host not approved |
+| 6 | Partial: some files in a get failed; details in the output |
+| 130 | Interrupted |
+
+## TUI
+
+The TUI has the same screens as the desktop app: site picker, collections, dataset list with a filter pane, dataset page, previews, downloads, Ask, help. Keys match the desktop app ([Product](product.md#keyboard-tui-and-cli)); `↵` opens and `g` gets on every screen. Mouse works where the terminal reports it. It runs over SSH and in Windows Terminal, and needs a terminal of at least 80×24.
+
+## Shared state
+
+The terminal executable and the desktop app on one machine share the database and download folder. Only one process runs the download queue at a time: the other shows its progress and adds to it. Phones have no terminal form.

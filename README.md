@@ -29,6 +29,13 @@ Nothing is released yet. The plan is one self-contained download per platform wi
 | [Features](docs/features.md) | Every specified feature and where it lives |
 | [Roadmap](docs/roadmap.md) | Build phases and open questions |
 | [Decisions](docs/decisions.md) | Settled choices and the reasons for them |
+| [Template schema reference](docs/template-schema.md) | Every template key, type, default and limit |
+| [Terminal: TUI and CLI](docs/cli.md) | Commands, options, exit codes |
+| [Security and privacy](docs/security-and-privacy.md) | What is sent where, secrets, threat model |
+| [GSQ portal reference](docs/gsq.md) | The first portal, as observed live |
+| [Development](docs/development.md) | Repository layout, testing, releases, conventions |
+| [History](docs/history.md) and [Glossary](docs/glossary.md) | Where it came from; terms |
+| [Handover](docs/HANDOVER.md) | Current state and next steps; start here if you are picking the project up |
 
 ## Licence
 

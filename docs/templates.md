@@ -17,7 +17,7 @@ GSQ is a real portal with an unusual shape: its collections come from a custom f
   "version": "1.0.0",
   "name": "Geological Survey of Queensland",
   "summary": "Company and government geoscience reports, maps and well logs.",
-  "publisher": { "name": "TODO", "official": false },
+  "publisher": { "name": "Pelickan contributors", "official": false },
   "notice": "Not affiliated with GSQ. Data is published by GSQ; check its terms.",
 
   "site": {
@@ -65,18 +65,27 @@ GSQ is a real portal with an unusual shape: its collections come from a custom f
   ],
 
   "fields": [
-    { "field": "georesource_report_type", "label": "Report type", "format": "uriTail" }
-    // TODO: other GSQ fields, once a live record has been inspected
+    { "field": "extra:identifier", "label": "Report ID" },
+    { "field": "georesource_report_type", "label": "Report type", "format": "uriTail" },
+    { "field": "resource_authority_permit", "label": "Permit" },
+    { "field": "owner", "label": "Report owner" },
+    { "field": "commodity", "label": "Commodity", "format": "list" },
+    { "field": "dataset_start_date", "label": "Period start", "format": "date" },
+    { "field": "dataset_completion_date", "label": "Period end", "format": "date" },
+    { "field": "open_file_date", "label": "Open file date", "format": "date" }
+    // labels and keys from scheming_dataset_schema_show?type=report, 13 Dec 2026 (see gsq.md)
   ],
 
   "files": {
-    "downloadUrl": "https://gsq-prod-ckan-horizon-public.s3.ap-southeast-2.amazonaws.com/resources/{resource.id}/{resource.url|basename|urlencode}",
-    "downloadUrlMode": "prefer",              // "prefer" | "fallback" | "off"
+    // Resource urls already point at S3, so no rewrite is needed. File access
+    // was blocked to non-browser clients on 13 Dec 2026: see gsq.md.
+    "downloadUrlMode": "off",
+    "sizeField": "resource:size",             // "6.25 MB": read as an estimate
     "formats": { "las": "well-log" },
     "layout": "{collection.slug}/{dataset.id}/{file.name}"
   },
 
-  "spatial": { "geometryField": "spatial", "search": "ext_bbox" },  // seen on cr169600, 13 Dec 2026; ext_bbox is in GSQ's API guide
+  "spatial": { "geometryField": "spatial", "search": "ext_bbox" },  // GeoJSON in EPSG:7844; ext_bbox tested live 13 Dec 2026
 
   "citation": {
     "type": "techreport",
@@ -88,17 +97,17 @@ GSQ is a real portal with an unusual shape: its collections come from a custom f
 
   "branding": {
     "accent": "#c5a3ff",
-    "tagline": "104,806 reports. Zero excuses.",
+    "tagline": "Over 100,000 reports. Zero excuses.",
     "host": "data.qld.gov.au",
     "motd": [
-      "104,806 reports. Zero excuses.",
+      "Over 100,000 reports. Zero excuses.",
       "Minerals don't download themselves, mate."
     ]
   }
 }
 ```
 
-With this file loaded, the generic client lists GSQ's report types, pages their reports and downloads their files using GSQ's documented `/api/3/action/` path and Pelickan's own user agent, with no GSQ-specific code. That is the acceptance test for Phase 0.
+With this file loaded, the generic client lists GSQ's report types, pages their reports and downloads their files using GSQ's documented `/api/3/action/` path and Pelickan's own user agent, with no GSQ-specific code. That is the acceptance test for Phase 0. Listing and paging work today; downloading is blocked until the file-access question in the [GSQ portal reference](gsq.md#access) is settled. Every key is defined in the [Template schema reference](template-schema.md).
 
 ## Second example, a differently shaped portal
 

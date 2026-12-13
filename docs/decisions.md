@@ -12,7 +12,7 @@ Settled choices, with the reason for each. Open questions live in the [roadmap](
 
 ## Honest user agent and the documented API path
 
-*13 December 2026.* Pelickan identifies itself as `Pelickan/<version> (+url)` and calls `/api/3/action/`, the path in GSQ's own API guide and the standard CKAN one. GSQ's load balancer refuses non-browser clients on the unversioned `/api/action/` path and answers any client on `/api/3/action/`, so no workaround is needed and templates have no option to impersonate a browser.
+*13 December 2026.* Pelickan identifies itself as `Pelickan/<version> (+url)` and calls `/api/3/action/`, the path in GSQ's own API guide and the standard CKAN one. GSQ's load balancer refuses non-browser clients on the unversioned `/api/action/` path and answers any client on `/api/3/action/`, so no workaround is needed and templates have no option to impersonate a browser. The same rule covers bot challenges: if a portal's firewall challenges file downloads, Pelickan reports it and offers to open the file in the browser; it does not try to pass the challenge ([GSQ portal reference](gsq.md#access)).
 
 ## Platforms
 
