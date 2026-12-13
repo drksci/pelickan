@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "templates": [
+    {
+      "id": "au.qld.gsq-reports",
+      "version": "1.0.0",
+      "name": "Geological Survey of Queensland",
+      "summary": "Company and government geoscience reports, maps and well logs.",
+      "site": "https://geoscience.data.qld.gov.au",
+      "path": "au.qld.gsq-reports/1.0.0.pelickan.json",
+      "builtIn": true,
+      "tier": "community"
+    },
+    {
+      "id": "au.gov.data",
+      "version": "1.0.0",
+      "name": "data.gov.au",
+      "summary": "Australian government open data from federal, state and local agencies.",
+      "site": "https://data.gov.au",
+      "path": "au.gov.data/1.0.0.pelickan.json",
+      "builtIn": true,
+      "tier": "community"
+    }
+  ]
+}

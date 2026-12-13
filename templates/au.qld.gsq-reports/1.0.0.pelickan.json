@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "id": "au.qld.gsq-reports",
+  "version": "1.0.0",
+  "name": "Geological Survey of Queensland",
+  "summary": "Company and government geoscience reports, maps and well logs.",
+  "publisher": { "name": "Pelickan contributors", "official": false },
+  "notice": "Not affiliated with GSQ. Data is published by GSQ; check its terms.",
+  "site": {
+    "url": "https://geoscience.data.qld.gov.au",
+    "apiPath": "/api/3/action/"
+  },
+  "hosts": {
+    "api": ["geoscience.data.qld.gov.au"],
+    "files": ["s3.ap-southeast-2.amazonaws.com/gsq-prod-ckan-horizon-public/"]
+  },
+  "http": { "pageSize": 50, "maxConcurrent": 4 },
+  "nouns": {
+    "collection": ["report type", "report types"],
+    "dataset": ["report", "reports"],
+    "resource": ["file", "files"]
+  },
+  "collections": {
+    "source": "facet",
+    "field": "georesource_report_type",
+    "q": "type:report",
+    "limit": 100,
+    "label": ["display_name", "{value|uriTail}"],
+    "slug": "{value|uriTail}",
+    "filter": "georesource_report_type:\"{value|solrQuote}\"",
+    "fallback": "groups"
+  },
+  "datasets": {
+    "sort": "metadata_modified desc",
+    "columns": ["name", "title", "formats", "fileCount", "modified", "status"],
+    "searchFields": ["title", "name", "notes"]
+  },
+  "facets": [
+    { "field": "res_format", "label": "File type" },
+    { "field": "metadata_modified", "label": "Updated", "kind": "dateRange" }
+  ],
+  "fields": [
+    { "field": "extra:identifier", "label": "Report ID" },
+    { "field": "georesource_report_type", "label": "Report type", "format": "uriTail" },
+    { "field": "resource_authority_permit", "label": "Permit" },
+    { "field": "owner", "label": "Report owner" },
+    { "field": "commodity", "label": "Commodity", "format": "list" },
+    { "field": "dataset_start_date", "label": "Period start", "format": "date" },
+    { "field": "dataset_completion_date", "label": "Period end", "format": "date" },
+    { "field": "open_file_date", "label": "Open file date", "format": "date" }
+  ],
+  "files": {
+    "link": "download_url",
+    "session": "browser",
+    "unavailable": "Some GSQ files (boreholes) are only offered through the portal's download cart.",
+    "sizeField": "resource:size",
+    "formats": { "las": "well-log" },
+    "layout": "{collection.slug}/{dataset.name}/{file.name}"
+  },
+  "spatial": { "geometryField": "spatial", "search": "ext_bbox" },
+  "citation": {
+    "type": "techreport",
+    "institution": "Geological Survey of Queensland",
+    "url": "{site.url}/dataset/{dataset.id}"
+  },
+  "refresh": { "suggestedMinutes": 15 },
+  "branding": {
+    "accent": "#c5a3ff",
+    "tagline": "Over 100,000 reports. Zero excuses.",
+    "host": "data.qld.gov.au",
+    "motd": [
+      "Over 100,000 reports. Zero excuses.",
+      "Minerals don't download themselves, mate."
+    ]
+  }
+}

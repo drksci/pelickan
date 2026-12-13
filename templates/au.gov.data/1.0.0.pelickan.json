@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "au.gov.data",
+  "version": "1.0.0",
+  "name": "data.gov.au",
+  "summary": "Australian government open data from federal, state and local agencies.",
+  "publisher": { "name": "Pelickan contributors", "official": false },
+  "notice": "Not affiliated with data.gov.au. Each dataset carries its publisher's licence.",
+  "site": {
+    "url": "https://data.gov.au",
+    "apiPath": "/data/api/3/action/"
+  },
+  "hosts": {
+    "api": ["data.gov.au"],
+    "files": ["data.gov.au"]
+  },
+  "http": { "pageSize": 50, "maxConcurrent": 4 },
+  "nouns": {
+    "collection": ["organisation", "organisations"],
+    "dataset": ["dataset", "datasets"],
+    "resource": ["file", "files"]
+  },
+  "collections": { "source": "organizations", "fallback": "all" },
+  "datasets": { "sort": "metadata_modified desc" },
+  "facets": [
+    { "field": "res_format", "label": "File type" },
+    { "field": "tags", "label": "Topic" },
+    { "field": "license_id", "label": "Licence" }
+  ],
+  "fields": [
+    { "field": "organization", "label": "Publisher" },
+    { "field": "license_title", "label": "Licence" },
+    { "field": "temporal_coverage_from", "label": "Coverage from", "format": "date" },
+    { "field": "contact_point", "label": "Contact", "format": "email" }
+  ],
+  "files": { "link": "url", "session": "none" },
+  "datastore": { "preview": true },
+  "citation": { "type": "dataset", "institution": "data.gov.au", "url": "{site.url}/dataset/{dataset.name}" },
+  "branding": {
+    "accent": "#4fb3bf",
+    "tagline": "Open data from across Australian government.",
+    "host": "data.gov.au"
+  }
+}

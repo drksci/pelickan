@@ -4,7 +4,7 @@
 
 One JSON file, validated against a published JSON Schema. It contains data only: strings, numbers, lists, and URL patterns with a fixed set of placeholders. There are no scripts, no expressions with conditionals or loops, and no HTML.
 
-Placeholders are `{value}`, `{site.url}`, `{collection.slug}`, `{dataset.id}`, `{dataset.name}`, `{resource.id}`, `{resource.url}`, `{file.name}`, with a closed set of filters: `basename`, `urlencode`, `uriTail`, `slug`, `solrQuote`, `year`. Anything else fails validation.
+Placeholders are `{value}`, `{field}` (collections only), `{site.url}`, `{collection.slug}`, `{dataset.id}`, `{dataset.name}`, `{resource.id}`, `{resource.url}`, `{file.name}`, with a closed set of filters: `basename`, `urlencode`, `uriTail`, `slug`, `solrQuote`, `year`. Anything else fails validation.
 
 ## Worked example for GSQ
 
@@ -86,7 +86,7 @@ GSQ is a real portal with an unusual shape: its collections come from a custom f
     "unavailable": "Some GSQ files (boreholes) are only offered through the portal's download cart.",
     "sizeField": "resource:size",             // "6.25 MB": read as an estimate
     "formats": { "las": "well-log" },
-    "layout": "{collection.slug}/{dataset.id}/{file.name}"
+    "layout": "{collection.slug}/{dataset.name}/{file.name}"
   },
 
   "spatial": { "geometryField": "spatial", "search": "ext_bbox" },  // GeoJSON in EPSG:7844; ext_bbox tested live 13 Dec 2026
