@@ -9,6 +9,8 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+  pull_request:
+    paths: [".github/workflows/desktop-release.yml"] # prove the installers build
 
 permissions:
   contents: write # only used to attach installers to the tag's release
