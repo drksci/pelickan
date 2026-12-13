@@ -230,6 +230,16 @@ pub fn session_for(site: &Site, sessions: &Sessions) -> Option<PortalSession> {
     sessions.get(&host).map(|s| s.portal_session())
 }
 
+/// The portal's own page for a dataset, to open in a browser.
+pub fn portal_page(site: &pelickan_core::Site, dataset_name: &str) -> String {
+    format!("{}/dataset/{}", site.template.site_url(), dataset_name)
+}
+
+/// What to tell a person when the portal refuses a file (403 and kin).
+pub fn unavailable_text(status: u16, page: &str) -> String {
+    format!("the portal refused this file (HTTP {status}); open it in your browser: {page}")
+}
+
 /// Get one file: skip it if it is already on disk, else resolve and download.
 pub async fn run_job(
     client: &FetchClient,
@@ -244,7 +254,17 @@ pub async fn run_job(
     if job.dest.exists() {
         return Outcome::AlreadyThere;
     }
-    match fetch::get_with_progress(client, policy, link, session, &job.dest, on_progress).await {
+    match fetch::get_with_retry(
+        client,
+        policy,
+        link,
+        session,
+        &job.dest,
+        on_progress,
+        &fetch::RetryPolicy::default(),
+    )
+    .await
+    {
         Ok(d) => Outcome::Done {
             bytes: d.bytes,
             resumed_from: d.resumed_from,
@@ -256,7 +276,7 @@ pub async fn run_job(
         Err(FetchError::NotResolved(Resolution::Unavailable { status, .. })) => {
             Outcome::Unavailable { status }
         }
-        Err(e) => Outcome::Failed(e.to_string()),
+        Err(e) => Outcome::Failed(fetch::redact_urls(&e.to_string())),
     }
 }
 

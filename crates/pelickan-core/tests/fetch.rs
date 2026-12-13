@@ -234,3 +234,112 @@ async fn expired_signed_link_is_re_resolved_once() {
     let portal_hits = portal.received_requests().await.unwrap().len();
     assert_eq!(portal_hits, 2, "portal link resolved twice");
 }
+
+fn fast_retry(attempts: u32) -> RetryPolicy {
+    RetryPolicy {
+        attempts,
+        base: std::time::Duration::from_millis(5),
+    }
+}
+
+#[tokio::test]
+async fn transient_503_is_retried_then_succeeds() {
+    let portal = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/f.csv"))
+        .respond_with(ResponseTemplate::new(503))
+        .up_to_n_times(2)
+        .with_priority(1)
+        .mount(&portal)
+        .await;
+    Mock::given(method("GET"))
+        .and(path("/f.csv"))
+        .respond_with(RangedFile)
+        .with_priority(2)
+        .mount(&portal)
+        .await;
+    let policy = SitePolicy {
+        api_hosts: vec![rule(&portal, "/")],
+        file_hosts: vec![],
+        session: SessionMode::None,
+    };
+    let link = Url::parse(&format!("{}/f.csv", portal.uri())).unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let dest = dir.path().join("f.csv");
+    let d = get_with_retry(
+        &client(),
+        &policy,
+        &link,
+        None,
+        &dest,
+        &mut |_| {},
+        &fast_retry(4),
+    )
+    .await
+    .unwrap();
+    assert_eq!(d.bytes, BODY.len() as u64);
+}
+
+#[tokio::test]
+async fn retries_stop_after_the_limit() {
+    let portal = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/f.csv"))
+        .respond_with(ResponseTemplate::new(503))
+        .expect(3)
+        .mount(&portal)
+        .await;
+    let policy = SitePolicy {
+        api_hosts: vec![rule(&portal, "/")],
+        file_hosts: vec![],
+        session: SessionMode::None,
+    };
+    let link = Url::parse(&format!("{}/f.csv", portal.uri())).unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let r = get_with_retry(
+        &client(),
+        &policy,
+        &link,
+        None,
+        &dir.path().join("f"),
+        &mut |_| {},
+        &fast_retry(3),
+    )
+    .await;
+    assert!(matches!(r, Err(FetchError::Status { status: 503, .. })));
+}
+
+#[tokio::test]
+async fn a_403_is_not_retried() {
+    let portal = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/f.csv"))
+        .respond_with(ResponseTemplate::new(403))
+        .expect(1)
+        .mount(&portal)
+        .await;
+    let policy = SitePolicy {
+        api_hosts: vec![rule(&portal, "/")],
+        file_hosts: vec![],
+        session: SessionMode::None,
+    };
+    let link = Url::parse(&format!("{}/f.csv", portal.uri())).unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let r = get_with_retry(
+        &client(),
+        &policy,
+        &link,
+        None,
+        &dir.path().join("f"),
+        &mut |_| {},
+        &fast_retry(3),
+    )
+    .await;
+    assert!(matches!(
+        r,
+        Err(FetchError::NotResolved(Resolution::Unavailable {
+            status: 403,
+            ..
+        }))
+    ));
+}

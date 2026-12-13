@@ -9,7 +9,7 @@ interface Props {
 	alt: string;
 	start?: 'terminal' | 'desktop' | 'phone';
 }
-const { title, terminal, desktop, phone, alt, start = 'terminal' } = Astro.props;
+const { title, terminal, desktop, phone, alt, start = 'desktop' } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '') + '/shots/';
 const views = [
 	{ id: 'desktop', label: 'Desktop', src: desktop, kind: 'Design' },

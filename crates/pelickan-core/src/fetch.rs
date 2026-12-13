@@ -169,7 +169,7 @@ pub enum FetchError {
 impl std::fmt::Display for FetchError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            FetchError::Http(e) => write!(f, "network error: {e}"),
+            FetchError::Http(e) => write!(f, "network error: {}", redact_urls(&e.to_string())),
             FetchError::Io(e) => write!(f, "file error: {e}"),
             FetchError::Status { status, at } => {
                 write!(f, "HTTP {status} from {}", at.host_str().unwrap_or("?"))
@@ -178,7 +178,7 @@ impl std::fmt::Display for FetchError {
             FetchError::LengthMismatch { expected, got } => {
                 write!(f, "size check failed: expected {expected} bytes, got {got}")
             }
-            FetchError::BadRedirect(m) => write!(f, "bad redirect: {m}"),
+            FetchError::BadRedirect(m) => write!(f, "bad redirect: {}", redact_urls(m)),
             FetchError::NotResolved(r) => write!(f, "{r}"),
         }
     }
@@ -478,10 +478,126 @@ pub async fn get_with_progress(
         match resolve(client, policy, link, session).await? {
             Resolution::Ready(url) => match download_with_progress(client, &url, dest, on_progress).await {
                 Err(FetchError::LinkExpired) if attempt == 0 => continue,
+                // Fresh link refused again: the file itself is refused.
+                Err(FetchError::LinkExpired) => {
+                    return Err(FetchError::NotResolved(Resolution::Unavailable {
+                        status: 403,
+                        at: url,
+                    }))
+                }
                 other => return other,
             },
             other => return Err(FetchError::NotResolved(other)),
         }
     }
     Err(FetchError::LinkExpired)
+}
+
+/// Remove query strings and fragments from every http(s) URL in `s`.
+/// Signed storage links carry their credentials there, so nothing that is
+/// logged, stored or shown may include them.
+pub fn redact_urls(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    let mut rest = s;
+    while let Some(i) = ["https://", "http://"].iter().filter_map(|p| rest.find(p)).min() {
+        out.push_str(&rest[..i]);
+        let tail = &rest[i..];
+        let end = tail
+            .find(|c: char| c.is_whitespace() || matches!(c, ')' | '"' | '\'' | '>' | '<' | ','))
+            .unwrap_or(tail.len());
+        let url = &tail[..end];
+        match url.find(['?', '#']) {
+            Some(q) => {
+                out.push_str(&url[..q]);
+                out.push_str("?…");
+            }
+            None => out.push_str(url),
+        }
+        rest = &tail[end..];
+    }
+    out.push_str(rest);
+    out
+}
+
+/// How hard to retry transient failures.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RetryPolicy {
+    /// Total tries, including the first.
+    pub attempts: u32,
+    /// Wait before the second try; doubles each time.
+    pub base: std::time::Duration,
+}
+
+impl Default for RetryPolicy {
+    fn default() -> Self {
+        RetryPolicy {
+            attempts: 4,
+            base: std::time::Duration::from_secs(2),
+        }
+    }
+}
+
+/// True for failures that often clear on their own: dropped connections,
+/// timeouts, short bodies, 408/425/429 and 5xx. Refusals (401/403/404/410),
+/// challenges and disk errors are not retried.
+pub fn is_transient(e: &FetchError) -> bool {
+    match e {
+        FetchError::Http(_) | FetchError::LengthMismatch { .. } => true,
+        FetchError::Status { status, .. } => matches!(status, 408 | 425 | 429 | 500 | 502 | 503 | 504),
+        _ => false,
+    }
+}
+
+/// [`get_with_progress`], retrying transient failures with doubling
+/// backoff. A `.part` file is kept between tries, so each one resumes.
+pub async fn get_with_retry(
+    client: &Client,
+    policy: &SitePolicy,
+    link: &Url,
+    session: Option<&PortalSession>,
+    dest: &Path,
+    on_progress: &mut (dyn FnMut(Progress) + Send),
+    retry: &RetryPolicy,
+) -> Result<Downloaded, FetchError> {
+    let mut attempt = 0;
+    loop {
+        match get_with_progress(client, policy, link, session, dest, on_progress).await {
+            Err(e) if is_transient(&e) && attempt + 1 < retry.attempts => {
+                tokio::time::sleep(retry.base * 2u32.saturating_pow(attempt)).await;
+                attempt += 1;
+            }
+            other => return other,
+        }
+    }
+}
+
+#[cfg(test)]
+mod redact_tests {
+    use super::*;
+
+    #[test]
+    fn signed_links_lose_their_query() {
+        let s = "network error: error sending request for url (https://b.s3.amazonaws.com/a/doc.pdf?X-Amz-Signature=abc&X-Amz-Credential=k): timed out";
+        let r = redact_urls(s);
+        assert!(!r.contains("Signature") && !r.contains("Credential"));
+        assert!(r.contains("https://b.s3.amazonaws.com/a/doc.pdf?…"));
+        assert!(r.ends_with("): timed out"));
+        assert_eq!(redact_urls("no url here"), "no url here");
+        assert_eq!(
+            redact_urls("see https://x.org/p#frag now"),
+            "see https://x.org/p?… now"
+        );
+    }
+
+    #[test]
+    fn only_transient_errors_retry() {
+        let u = Url::parse("https://x.org/").unwrap();
+        assert!(is_transient(&FetchError::Status {
+            status: 503,
+            at: u.clone()
+        }));
+        assert!(is_transient(&FetchError::LengthMismatch { expected: 2, got: 1 }));
+        assert!(!is_transient(&FetchError::Status { status: 404, at: u }));
+        assert!(!is_transient(&FetchError::LinkExpired));
+    }
 }
