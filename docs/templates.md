@@ -1,0 +1,189 @@
+# Site templates
+
+## What a template is
+
+One JSON file, validated against a published JSON Schema. It contains data only: strings, numbers, lists, and URL patterns with a fixed set of placeholders. There are no scripts, no expressions with conditionals or loops, and no HTML.
+
+Placeholders are `{value}`, `{site.url}`, `{collection.slug}`, `{dataset.id}`, `{dataset.name}`, `{resource.id}`, `{resource.url}`, `{file.name}`, with a closed set of filters: `basename`, `urlencode`, `uriTail`, `slug`, `solrQuote`, `year`. Anything else fails validation.
+
+## Worked example for GSQ
+
+This reproduces what geobambi hardcoded. The format is strict JSON; comments are for this document only.
+
+```jsonc
+{
+  "schema": 1,
+  "id": "au.qld.gsq-reports",
+  "version": "1.0.0",
+  "name": "Geological Survey of Queensland",
+  "summary": "Company and government geoscience reports, maps and well logs.",
+  "publisher": { "name": "TODO", "official": false },
+  "notice": "Not affiliated with GSQ. Data is published by GSQ; check its terms.",
+
+  "site": {
+    "url": "https://geoscience.data.qld.gov.au",
+    "apiPath": "/api/3/action/"
+  },
+
+  // Every host the app may contact for this site. Shown at install.
+  "hosts": {
+    "api":   ["geoscience.data.qld.gov.au"],
+    "files": ["gsq-prod-ckan-horizon-public.s3.ap-southeast-2.amazonaws.com"]
+  },
+
+  "http": {
+    "pageSize": 50,
+    "maxConcurrent": 4
+  },
+
+  "nouns": {
+    "collection": ["report type", "report types"],
+    "dataset":    ["report", "reports"],
+    "resource":   ["file", "files"]
+  },
+
+  "collections": {
+    "source": "facet",
+    "field": "georesource_report_type",
+    "q": "type:report",
+    "limit": 100,
+    "label": ["display_name", "{value|uriTail}"],
+    "slug": "{value|uriTail}",
+    "filter": "georesource_report_type:\"{value|solrQuote}\"",
+    "fallback": "groups"
+  },
+
+  "datasets": {
+    "sort": "metadata_modified desc",
+    "columns": ["name", "title", "formats", "fileCount", "modified", "status"],
+    "searchFields": ["title", "name", "notes"]
+  },
+
+  "facets": [
+    { "field": "res_format", "label": "File type" },
+    { "field": "metadata_modified", "label": "Updated", "kind": "dateRange" }
+  ],
+
+  "fields": [
+    { "field": "georesource_report_type", "label": "Report type", "format": "uriTail" }
+    // TODO: other GSQ fields, once a live record has been inspected
+  ],
+
+  "files": {
+    "downloadUrl": "https://gsq-prod-ckan-horizon-public.s3.ap-southeast-2.amazonaws.com/resources/{resource.id}/{resource.url|basename|urlencode}",
+    "downloadUrlMode": "prefer",              // "prefer" | "fallback" | "off"
+    "formats": { "las": "well-log" },
+    "layout": "{collection.slug}/{dataset.id}/{file.name}"
+  },
+
+  "spatial": { "geometryField": "spatial", "search": "ext_bbox" },  // seen on cr169600, 13 Dec 2026; ext_bbox is in GSQ's API guide
+
+  "citation": {
+    "type": "techreport",
+    "institution": "Geological Survey of Queensland",
+    "url": "{site.url}/dataset/{dataset.id}"
+  },
+
+  "refresh": { "suggestedMinutes": 15 },
+
+  "branding": {
+    "accent": "#c5a3ff",
+    "tagline": "104,806 reports. Zero excuses.",
+    "host": "data.qld.gov.au",
+    "motd": [
+      "104,806 reports. Zero excuses.",
+      "Minerals don't download themselves, mate."
+    ]
+  }
+}
+```
+
+With this file loaded, the generic client makes the same queries geobambi makes today, on GSQ's documented `/api/3/action/` path and under its own user agent. That is the acceptance test for Phase 0.
+
+## Second example, a differently shaped portal
+
+Illustrative (`data.example.org` is not a real portal). Organisations instead of a custom facet, tabular data in the DataStore, standard download URLs.
+
+```jsonc
+{
+  "schema": 1,
+  "id": "org.example.city-open-data",
+  "version": "0.3.1",
+  "name": "Example City Open Data",
+  "site": { "url": "https://data.example.org" },      // apiPath defaults to /api/3/action/
+  "hosts": { "api": ["data.example.org"], "files": ["data.example.org"] },
+  "collections": { "source": "organizations" },
+  "facets": [
+    { "field": "tags", "label": "Topic" },
+    { "field": "res_format", "label": "File type" },
+    { "field": "license_id", "label": "Licence" }
+  ],
+  "datastore": { "preview": true },                    // table preview straight from the API
+  "spatial": { "geometryField": "spatial", "search": "ext_bbox" }
+}
+```
+
+## With no template
+
+Paste a URL and the app probes it, then builds a provisional template in memory. There is one code path: "no template" means "the generated default template".
+
+| Probe | Used for |
+|---|---|
+| `status_show` | CKAN version, list of extensions (when exposed) |
+| `package_search?rows=0` with `facet.field` for `organization`, `groups`, `tags`, `res_format`, `license_id` | Dataset count, default filters, and which grouping has content |
+| `organization_list` / `group_list` | Collections. Organisations if any exist, else groups, else one collection called "All datasets" |
+| `scheming_dataset_schema_list` / `_show` (if ckanext-scheming is listed) | Field labels and choice lists for custom schemas |
+| First page of results | Whether resources carry `datastore_active`, whether datasets carry a `spatial` field |
+
+Everything in the parity table works on a bare URL: browse, search, filter, drill down, preview, get, watch, sync, CLI. What is missing is polish: custom facets get their raw field names, unknown fields appear under "All fields" as key and value, there is no download-URL rewrite, no citation format, no map unless a standard `spatial` field is found, and no branding. GSQ works on a bare URL; its template adds report types, labels, citation and branding, which is why it ships built in.
+
+## Authoring
+
+1. `Add site` → paste URL → the app shows the provisional template working.
+2. `Customise this site` opens the template editor: a form on the left (collections source, filters, field labels, file rules, branding), the live site on the right. Each change re-renders. No JSON is shown unless asked for.
+3. A "Check" button runs the linter: schema validation, every host reachable, collections query returns rows, a sample download URL answers a `HEAD`, placeholders resolve.
+4. `Export` writes `<id>-<version>.pelickan.json`. It can be emailed, put on a shared drive, or published.
+
+CLI equivalent: `pelickan template init <url>`, edit, `pelickan template lint`.
+
+## Publishing, discovery, versioning, updates
+
+**Registry.** A public Git repository: `templates/<id>/<version>.json` plus a generated `index.json`. Publishing is a pull request; the editor's `Publish…` button exports the file and opens the repository's "new file" page in the browser, and the author submits it under their own account. CI runs the linter and a live smoke test against the portal. A maintainer merges. The app reads `index.json` over HTTPS and caches it, so discovery works offline after the first run.
+
+**Three ways in.** The in-app directory (search by name, place or URL), a file opened or dropped on the window, or a URL to a template file. Pasting a portal URL also checks the directory for templates whose `site.url` matches and offers them.
+
+**Tiers.**
+
+| Tier | Meaning | Install behaviour |
+|---|---|---|
+| Verified | In the registry, reviewed, and the portal operator or a registry maintainer vouches for it | One click |
+| Community | In the registry, passed CI, reviewed for form only | One click, with the hosts shown |
+| Unlisted | From a file or URL | The consent screen in [Screens](product.md#screens), every time |
+
+**Versioning.** `schema` is the format version (integer); the app reads the current and previous schema and migrates on load. `version` is semver for the template itself. Old versions stay in the registry so a user can pin or roll back.
+
+**Updates.** Checked when the directory index refreshes. An update that only changes labels, filters, fields or branding applies automatically and is noted in "What changed". An update that changes `hosts`, `files.downloadUrl` or `site.url` never applies automatically: the user sees the difference and approves or stays on the old version.
+
+**Local changes.** User edits to an installed template are stored as an overlay on top of it, so an update does not discard them. "Reset to published" removes the overlay.
+
+**Integrity.** `index.json` carries a SHA-256 for each template file and is signed with a registry key pinned in the app. This protects against a tampered mirror or CDN; it does not make a reviewed template trustworthy by itself, which is what the next section is for.
+
+## Trust model
+
+Templates contain no code, and that is deliberate. The app can write to disk and reach the network. A scripting hook in a template would hand both to whoever wrote the template, and the only way to make that safe is a sandbox plus a permission system, which is more product than the rest of this document. Every portal difference found in the two repos (a facet name, a URL rewrite, a header, a label) fits in declarative fields. If a portal ever needs logic the schema cannot express, the answer is a new declarative field shipped in the app, reviewed once, available to everyone.
+
+What a hostile template could still do, and what limits it:
+
+| Risk | Limit |
+|---|---|
+| Point at a fake portal and show misleading data | Hosts are shown at install and in the site header; Verified tier requires the real operator's domain; `site.url` changes need re-approval |
+| Send the user's requests or token to a third party | Network access for a site is restricted to its `hosts`. Tokens are stored per site origin in the OS keychain, sent only to `hosts.api`, never to `hosts.files`, never written into a template |
+| Serve malware as a "dataset" | Same as any download: files are saved, never executed; "Open" hands the file to the OS with its usual warnings; previewers parse in a worker with size and time caps and no network |
+| Inject script through text | Descriptions render as sanitised Markdown; HTML resources are shown as text or handed to the browser, never rendered in the app window; branding accepts PNG/JPEG under a size cap, no SVG |
+| Write outside the download folder | `files.layout` output is sanitised per segment (gsq-sync's `fsutil.py` rules), `..` and absolute paths are rejected, the result must stay under the chosen root |
+| Hammer a portal | App-wide ceilings on concurrency and request rate that a template can lower but not raise |
+| Quietly change behaviour later | Sensitive fields need approval on update ([Publishing](templates.md#publishing-discovery-versioning-updates)); every version stays in Git history |
+
+## Licence
+
+Templates published to the registry are dedicated to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), so anyone can copy, adapt or ship them. The data they point at stays under each portal's own terms.
