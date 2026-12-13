@@ -2,7 +2,7 @@
 
 The `pelickan` executable is one file with no dependencies. With no arguments it opens the TUI; with a command it runs that command and exits. This page specifies both; [Product](product.md#keyboard-tui-and-cli) gives the overview.
 
-**Built so far** (`crates/pelickan-cli`, 13 December 2026): the TUI (sites, collections, dataset list with filters, dataset page, downloads, search, help) and the commands `sites`, `list`, `search`, `packages`, `show`, `get`, `session`, `status`, `template lint` and `template init`, with the global options and exit codes below. Not built yet: `preview`, `watch`, `sync`, `ai`, `ask`, `update`, `template install|update|publish-check`, `--offline`, `--limit-rate` and `get --browser`, `get --search`, `text` and `find`. Gets resume from `.part` files; the stored queue in SQLite comes with the cache.
+**Built so far** (`crates/pelickan-cli`, 13 December 2026): the TUI (sites, collections, dataset list with filters, dataset page, downloads, search, help) and the commands `sites`, `list`, `search`, `packages`, `show`, `get`, `session`, `status`, `template lint` and `template init`, with the global options and exit codes below. Not built yet: `preview`, `watch`, `sync`, `ai`, `ask`, `update`, `template install|update|publish-check`, `--offline`, `--limit-rate`, `get --browser`, `text` and `find`. Gets resume from `.part` files; the stored queue in SQLite comes with the cache.
 
 ## Global options
 
