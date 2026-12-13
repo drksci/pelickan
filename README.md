@@ -21,8 +21,8 @@ The Rust core and the terminal executable are built (Phase 0, in progress). The 
 With a Rust toolchain (1.88 or later):
 
 ```
-cargo run --release -p pelickan-cli             # the TUI
-cargo run --release -p pelickan-cli -- --help   # the CLI
+cargo run --release -p pelickan             # the TUI
+cargo run --release -p pelickan -- --help   # the CLI
 ```
 
 ```
@@ -36,7 +36,19 @@ pelickan sites add demo.ckan.org   # any CKAN portal by its address
 
 ## Install
 
-Nothing is released yet. The plan is one self-contained download per platform with nothing to install first: the App Store on iOS, Google Play or an APK on Android, a DMG on macOS, one installer on Windows, an AppImage on Linux, and a single `pelickan` executable for the terminal. Detail in [Architecture](docs/architecture.md#install-and-distribution).
+The terminal app, once a release is tagged (none yet):
+
+```
+# macOS and Linux
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/drksci/pelickan/releases/latest/download/pelickan-installer.sh | sh
+
+# Windows (PowerShell)
+powershell -ExecutionPolicy Bypass -c "irm https://github.com/drksci/pelickan/releases/latest/download/pelickan-installer.ps1 | iex"
+```
+
+Or download the archive for your system from the [releases page](https://github.com/drksci/pelickan/releases), or build it yourself (above). The installers put `pelickan` in `~/.cargo/bin`.
+
+The desktop and mobile apps are not built yet. The plan is one self-contained download per platform: the App Store on iOS, Google Play or an APK on Android, a DMG on macOS, one installer on Windows, an AppImage on Linux. Detail in [Architecture](docs/architecture.md#install-and-distribution).
 
 ## Documentation
 
