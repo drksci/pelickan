@@ -123,6 +123,6 @@ mod tests {
         assert_eq!(truncate("abcdef", 4), "abc…");
         assert_eq!(parse_iso("1970-01-02T00:00:01.123"), Some(86_401));
         assert_eq!(parse_iso("2000-03-01"), Some(951_868_800));
-        assert_eq!(size(Some(Size::Estimate(3_500_000))), "~3.3 MiB");
+        assert_eq!(size(Some(Size::Estimate(3_670_016))), "~3.5 MiB");
     }
 }
