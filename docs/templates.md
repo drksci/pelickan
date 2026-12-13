@@ -56,9 +56,22 @@ GSQ is a real portal with an unusual shape: its collections come from a custom f
 
   "datasets": {
     "sort": "metadata_modified desc",
-    "columns": ["name", "title", "formats", "fileCount", "modified", "status"],
-    "searchFields": ["title", "name", "notes"]
+    "columns": ["name", "title", "formats", "fileCount", "modified", "license", "thumbnail", "status"],
+    "searchFields": ["title", "name", "notes"],
+    "groupBy": "year:modified"
   },
+
+  // Pleasure-path keys (proposed; see design/personas.md). Values here are illustrative
+  // until checked against GSQ's real data.
+  "identifiers": [
+    { "label": "Report ID", "match": "^(CR\\d{3,6})$", "query": "extra_identifier:\"{id}\"", "example": "CR122290" }
+  ],
+  "starters": [
+    { "label": "New this week", "hint": "Reports lodged in the last 7 days", "sort": "metadata_modified desc", "icon": "new" },
+    { "label": "Well logs (LAS)", "facets": { "res_format": ["LAS"] }, "icon": "well" },
+    { "label": "Mining Journal, every issue", "collection": "Queensland Government Mining Journal", "series": true, "icon": "book" }
+  ],
+  "search": { "suggest": "autocomplete", "sortWhenQuery": "score desc, metadata_modified desc" },
 
   "facets": [
     { "field": "res_format", "label": "File type" },
@@ -86,7 +99,16 @@ GSQ is a real portal with an unusual shape: its collections come from a custom f
     "unavailable": "Some GSQ files (boreholes) are only offered through the portal's download cart.",
     "sizeField": "resource:size",             // "6.25 MB": read as an estimate
     "formats": { "las": "well-log" },
-    "layout": "{collection.slug}/{dataset.name}/{file.name}"
+    "layout": "{collection.slug}/{dataset.name}/{file.name}",
+    "primary": [
+      { "name": "(^|[-_])(report|body|main)", "formats": ["pdf"], "pick": "largest" },
+      { "formats": ["pdf"], "pick": "largest" }
+    ],
+    "hide": [ { "formats": ["prj", "dbf", "xml"] } ],
+    "presets": [
+      { "label": "Report PDFs", "rule": { "formats": ["pdf"] } },
+      { "label": "Logs (LAS)", "rule": { "formats": ["las"] } }
+    ]
   },
 
   "spatial": { "geometryField": "spatial", "search": "ext_bbox" },  // GeoJSON in EPSG:7844; ext_bbox tested live 13 Dec 2026
@@ -94,7 +116,8 @@ GSQ is a real portal with an unusual shape: its collections come from a custom f
   "citation": {
     "type": "techreport",
     "institution": "Geological Survey of Queensland",
-    "url": "{site.url}/dataset/{dataset.id}"
+    "url": "{site.url}/dataset/{dataset.id}",
+    "formats": ["bibtex", "ris", "text"]
   },
 
   "refresh": { "suggestedMinutes": 15 },

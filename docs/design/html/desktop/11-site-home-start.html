@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Pelican — GSQ</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-error": "#ffffff",
+            "on-tertiary-container": "#ffffff",
+            "on-primary": "#e4e1e6",
+            "surface-tint": "#5f5e61",
+            "primary-fixed": "#5f5e61",
+            "secondary-fixed-dim": "#d6a400",
+            "on-secondary-container": "#251a00",
+            "surface-bright": "#fbf8ff",
+            "on-secondary-fixed-variant": "#4c3800",
+            "on-secondary": "#ffffff",
+            "on-secondary-fixed": "#251a00",
+            "on-tertiary-fixed-variant": "#7ffc97",
+            "error": "#ba1a1a",
+            "outline": "#777777",
+            "secondary": "#775a00",
+            "on-tertiary": "#7ffc97",
+            "surface-container-low": "#f4f2fd",
+            "error-container": "#ffdad6",
+            "on-tertiary-fixed": "#ffffff",
+            "inverse-surface": "#2f3038",
+            "surface-variant": "#e3e1ec",
+            "tertiary-fixed-dim": "#005320",
+            "primary-container": "#3b3b3e",
+            "tertiary-fixed": "#006e2d",
+            "on-background": "#1a1b22",
+            "secondary-container": "#ffce54",
+            "primary": "#000000",
+            "inverse-primary": "#c8c5ca",
+            "surface-container-high": "#e8e7f1",
+            "tertiary-container": "#00873a",
+            "tertiary": "#00461a",
+            "on-error-container": "#410002",
+            "background": "#fbf8ff",
+            "outline-variant": "#c6c6c6",
+            "secondary-fixed": "#f6bf22",
+            "surface-container": "#eeedf7",
+            "primary-fixed-dim": "#47464a",
+            "on-primary-container": "#ffffff",
+            "on-primary-fixed": "#ffffff",
+            "surface": "#fbf8ff",
+            "on-surface": "#1a1b22",
+            "on-primary-fixed-variant": "#e4e1e6",
+            "on-surface-variant": "#474747",
+            "surface-container-lowest": "#ffffff",
+            "inverse-on-surface": "#f1effa",
+            "surface-container-highest": "#e3e1ec",
+            "surface-dim": "#dad9e3"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Geist"
+            ],
+            "display": [
+              "Geist"
+            ],
+            "body": [
+              "Geist"
+            ],
+            "label": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+      font-size: 16px;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body text-sm antialiased min-h-screen flex flex-col">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-30 w-full bg-surface-container-lowest dark:bg-inverse-surface border-b border-outline-variant dark:border-outline">
+<div class="flex justify-between items-center w-full px-6 h-12 gap-6">
+<!-- Left: Brand & Site -->
+<div class="flex items-center gap-2 shrink-0">
+<a class="flex items-center gap-2 text-base font-headline font-semibold text-on-surface dark:text-inverse-on-surface tracking-tight" href="#">
+<span aria-hidden="true" class="w-2.5 h-2.5 rounded-DEFAULT bg-secondary-fixed inline-block shrink-0"></span>
+<span>Pelican</span>
+</a>
+<span class="text-on-surface-variant dark:text-surface-variant text-sm">/</span>
+<button class="flex items-center gap-1 px-1.5 py-1 rounded-lg text-sm font-medium text-on-surface dark:text-inverse-on-surface hover:bg-surface-container dark:hover:bg-surface-container-high transition-colors duration-150" type="button">
+<span>GSQ</span>
+<span class="material-symbols-outlined text-on-surface-variant">expand_more</span>
+</button>
+</div>
+<!-- Center: Smart Search -->
+<div class="flex-1 max-w-2xl">
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-on-surface-variant pointer-events-none">search</span>
+<input class="w-full h-8 pl-9 pr-10 bg-surface-container-lowest border border-outline-variant rounded-lg text-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-secondary-fixed focus:border-outline transition-colors duration-150" id="smart-search" placeholder="Search, or type a report ID like CR122290, or paste a link" type="text"/>
+<kbd class="absolute right-2.5 px-1.5 py-0.5 text-xs font-label text-on-surface-variant border border-outline-variant rounded-DEFAULT bg-surface-container-lowest pointer-events-none">/</kbd>
+</div>
+</div>
+<!-- Right: Trailing Actions -->
+<nav class="flex items-center gap-1 shrink-0">
+<button class="px-2.5 py-1.5 rounded-lg text-sm text-on-surface-variant dark:text-surface-variant hover:bg-surface-container dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" type="button">
+          Ask
+        </button>
+<button class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm text-on-surface dark:text-inverse-on-surface font-medium hover:bg-surface-container dark:hover:bg-surface-container-high transition-colors duration-150" type="button">
+<span>Downloads</span>
+<span class="font-label text-xs px-1.5 py-0.5 rounded-DEFAULT border border-outline-variant text-on-surface-variant">2</span>
+</button>
+<button aria-label="Help" class="p-1.5 rounded-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150 flex items-center justify-center" type="button">
+<span class="material-symbols-outlined">help</span>
+</button>
+</nav>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-[1440px] mx-auto px-8 py-8 pb-16 space-y-10">
+<!-- 1. Continue Section -->
+<section aria-labelledby="continue-heading">
+<div class="flex items-center justify-between mb-4">
+<h2 class="text-sm font-medium text-on-surface-variant" id="continue-heading">Continue</h2>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<!-- Card 1 -->
+<div class="border border-outline-variant rounded-lg p-4 bg-surface-container-lowest flex items-center justify-between gap-4">
+<div class="min-w-0">
+<p class="text-sm font-medium text-on-surface truncate">Cameron 132 well completion report</p>
+<p class="text-xs text-on-surface-variant mt-1">opened 2 h ago</p>
+</div>
+<button class="shrink-0 px-3 py-1.5 rounded-lg bg-primary text-on-primary text-xs font-medium hover:bg-primary-container transition-colors duration-150" type="button">
+            Open
+          </button>
+</div>
+<!-- Card 2 -->
+<div class="border border-outline-variant rounded-lg p-4 bg-surface-container-lowest flex items-center justify-between gap-4">
+<div class="min-w-0 flex-1">
+<div class="flex items-center justify-between gap-2">
+<p class="text-sm font-medium text-on-surface truncate">Getting 5 files · 68%</p>
+</div>
+<div class="w-full h-1 bg-surface-variant rounded-full mt-2.5 overflow-hidden">
+<div class="h-full bg-secondary-fixed rounded-full" style="width: 68%;"></div>
+</div>
+</div>
+<button class="shrink-0 px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-xs font-medium hover:bg-surface-container transition-colors duration-150" type="button">
+            Open downloads
+          </button>
+</div>
+<!-- Card 3 -->
+<div class="border border-outline-variant rounded-lg p-4 bg-surface-container-lowest flex items-center justify-between gap-4">
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<span aria-hidden="true" class="w-1.5 h-1.5 rounded-full bg-secondary-fixed shrink-0"></span>
+<p class="text-sm font-medium text-on-surface truncate">12 new in "LAS near Roma"</p>
+</div>
+<p class="text-xs text-on-surface-variant mt-1 pl-3.5">Saved search</p>
+</div>
+<button class="shrink-0 px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-xs font-medium hover:bg-surface-container transition-colors duration-150" type="button">
+            See new
+          </button>
+</div>
+</div>
+</section>
+<!-- 2. Start here Section -->
+<section aria-labelledby="start-here-heading">
+<div class="flex items-center justify-between mb-4">
+<h2 class="text-sm font-medium text-on-surface-variant" id="start-here-heading">Start here</h2>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+<!-- Starter 1 -->
+<a class="group border border-outline-variant rounded-lg p-4 bg-surface-container-lowest hover:bg-surface-container-low transition-colors duration-150 flex flex-col justify-between min-h-[120px]" href="#">
+<div class="flex items-center justify-between">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-on-surface transition-colors">calendar_today</span>
+<span class="font-label text-xs text-on-surface-variant border border-outline-variant rounded-DEFAULT px-1.5 py-0.5">+38</span>
+</div>
+<div class="mt-4">
+<p class="text-sm font-medium text-on-surface">New this week</p>
+<p class="text-xs text-on-surface-variant mt-1 line-clamp-1">Reports added in the last 7 days</p>
+</div>
+</a>
+<!-- Starter 2 -->
+<a class="group border border-outline-variant rounded-lg p-4 bg-surface-container-lowest hover:bg-surface-container-low transition-colors duration-150 flex flex-col justify-between min-h-[120px]" href="#">
+<div class="flex items-center justify-between">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-on-surface transition-colors">monitoring</span>
+</div>
+<div class="mt-4">
+<p class="text-sm font-medium text-on-surface">Well logs (LAS)</p>
+<p class="text-xs text-on-surface-variant mt-1 line-clamp-1">Wireline &amp; petrophysical curves</p>
+</div>
+</a>
+<!-- Starter 3 -->
+<a class="group border border-outline-variant rounded-lg p-4 bg-surface-container-lowest hover:bg-surface-container-low transition-colors duration-150 flex flex-col justify-between min-h-[120px]" href="#">
+<div class="flex items-center justify-between gap-2">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-on-surface transition-colors">menu_book</span>
+<span class="font-label text-[11px] text-on-surface-variant truncate">Series · 1,266 issues</span>
+</div>
+<div class="mt-4">
+<p class="text-sm font-medium text-on-surface">Mining Journal, every issue</p>
+<p class="text-xs text-on-surface-variant mt-1 line-clamp-1">Complete Queensland Mining Journal archive</p>
+</div>
+</a>
+<!-- Starter 4 -->
+<a class="group border border-outline-variant rounded-lg p-4 bg-surface-container-lowest hover:bg-surface-container-low transition-colors duration-150 flex flex-col justify-between min-h-[120px]" href="#">
+<div class="flex items-center justify-between">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-on-surface transition-colors">map</span>
+</div>
+<div class="mt-4">
+<p class="text-sm font-medium text-on-surface">Reports near me / draw an area</p>
+<p class="text-xs text-on-surface-variant mt-1 line-clamp-1">Search by location or bounding box</p>
+</div>
+</a>
+<!-- Starter 5 -->
+<a class="group border border-outline-variant rounded-lg p-4 bg-surface-container-lowest hover:bg-surface-container-low transition-colors duration-150 flex flex-col justify-between min-h-[120px]" href="#">
+<div class="flex items-center justify-between">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-on-surface transition-colors">folder</span>
+</div>
+<div class="mt-4">
+<p class="text-sm font-medium text-on-surface">Annual reports</p>
+<p class="text-xs text-on-surface-variant mt-1 line-clamp-1">Yearly permit &amp; tenure summaries</p>
+</div>
+</a>
+<!-- Starter 6 -->
+<a class="group border border-outline-variant rounded-lg p-4 bg-surface-container-lowest hover:bg-surface-container-low transition-colors duration-150 flex flex-col justify-between min-h-[120px]" href="#">
+<div class="flex items-center justify-between">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-on-surface transition-colors">layers</span>
+</div>
+<div class="mt-4">
+<p class="text-sm font-medium text-on-surface">Seismic surveys</p>
+<p class="text-xs text-on-surface-variant mt-1 line-clamp-1">2D &amp; 3D seismic lines and reports</p>
+</div>
+</a>
+</div>
+</section>
+<!-- 3. Report types Section -->
+<section aria-labelledby="report-types-heading">
+<div class="flex items-center justify-between mb-3">
+<h2 class="text-sm font-medium text-on-surface-variant" id="report-types-heading">Report types</h2>
+<a class="text-xs text-on-surface-variant hover:text-on-surface transition-colors duration-150" href="#">See all 31</a>
+</div>
+<div class="w-full overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant text-xs font-medium text-on-surface-variant">
+<th class="py-2.5 pr-4 font-medium">Name</th>
+<th class="py-2.5 px-4 font-medium w-28 text-right">New</th>
+<th class="py-2.5 pl-4 font-medium w-32 text-right">Count</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-[13px]">
+<tr class="h-12 hover:bg-surface-container-low transition-colors duration-150 cursor-pointer">
+<td class="pr-4 font-medium text-on-surface">Well completion report</td>
+<td class="px-4 text-right font-label text-xs text-on-surface-variant">+12</td>
+<td class="pl-4 text-right font-label text-xs text-on-surface-variant">14,820</td>
+</tr>
+<tr class="h-12 hover:bg-surface-container-low transition-colors duration-150 cursor-pointer">
+<td class="pr-4 font-medium text-on-surface">Coal or mineral permit report – activity</td>
+<td class="px-4 text-right font-label text-xs text-on-surface-variant">+3</td>
+<td class="pl-4 text-right font-label text-xs text-on-surface-variant">9,412</td>
+</tr>
+<tr class="h-12 hover:bg-surface-container-low transition-colors duration-150 cursor-pointer">
+<td class="pr-4 font-medium text-on-surface">Permit report, annual</td>
+<td class="px-4 text-right font-label text-xs text-on-surface-variant">+5</td>
+<td class="pl-4 text-right font-label text-xs text-on-surface-variant">6,104</td>
+</tr>
+<tr class="h-12 hover:bg-surface-container-low transition-colors duration-150 cursor-pointer">
+<td class="pr-4 font-medium text-on-surface">Seismic survey report</td>
+<td class="px-4 text-right font-label text-xs text-on-surface-variant">—</td>
+<td class="pl-4 text-right font-label text-xs text-on-surface-variant">2,890</td>
+</tr>
+<tr class="h-12 hover:bg-surface-container-low transition-colors duration-150 cursor-pointer">
+<td class="pr-4 font-medium text-on-surface">Geochemical survey report</td>
+<td class="px-4 text-right font-label text-xs text-on-surface-variant">+1</td>
+<td class="pl-4 text-right font-label text-xs text-on-surface-variant">1,745</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="fixed bottom-0 left-0 right-0 z-20 bg-surface-container-lowest dark:bg-inverse-surface border-t border-outline-variant dark:border-outline">
+<div class="flex justify-between items-center w-full px-6 h-8 font-label text-xs text-on-surface-variant dark:text-surface-variant">
+<span>Checked 4 min ago · next check in 11 min</span>
+<span class="whitespace-pre">↵ open  ␣ watch  g get</span>
+</div>
+</footer>
+<script>
+    document.addEventListener('keydown', function (e) {
+      if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        document.getElementById('smart-search').focus();
+      }
+    });
+  </script>
+</body></html>
