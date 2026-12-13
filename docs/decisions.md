@@ -12,7 +12,7 @@ Settled choices, with the reason for each. Open questions live in the [roadmap](
 
 ## Honest user agent and the documented API path
 
-*13 December 2026.* Pelickan identifies itself as `Pelickan/<version> (+url)` and calls `/api/3/action/`, the path in GSQ's own API guide and the standard CKAN one. GSQ's load balancer refuses non-browser clients on the unversioned `/api/action/` path and answers any client on `/api/3/action/`, so no workaround is needed and templates have no option to impersonate a browser. The same rule covers bot challenges: if a portal's firewall challenges file downloads, Pelickan reports it and offers to open the file in the browser; it does not try to pass the challenge ([GSQ portal reference](gsq.md#access)).
+*13 December 2026.* Pelickan identifies itself as `Pelickan/<version> (+url)` and calls `/api/3/action/`, the path in GSQ's own API guide and the standard CKAN one. GSQ's load balancer refuses non-browser clients on the unversioned `/api/action/` path and answers any client on `/api/3/action/`, so no workaround is needed and templates have no option to impersonate a browser. The same rule covers bot challenges: Pelickan does not try to pass one itself ([next decision](#portal-checks-are-cleared-by-a-person)).
 
 ## Platforms
 
@@ -29,3 +29,11 @@ Settled choices, with the reason for each. Open questions live in the [roadmap](
 ## Optional AI, connected by the user
 
 *13 December 2026.* AI assistance is optional. Every feature works without it, nothing is sent to an AI provider until the user connects one, and requests go from the device to that provider with no Pelickan account or server between. The user connects by OpenRouter sign-in, an API key, or a local model; the model can search, read and propose, and cannot download or change anything without the user's confirmation. Templates cannot configure AI beyond restricting it. Detail in [Product](product.md#ask-optional-ai-assistance) and [Architecture](architecture.md#ai-assistance).
+
+## Portal checks are cleared by a person
+
+*13 December 2026.* Some portals put file links behind a firewall check for people (GSQ's AWS WAF challenge). Pelickan's gets are started by a person, including AI-proposed sets the person confirms, so the person clears the check: once, in a small visible window, and the app reuses that session for the portal's link hops until the portal asks again. Downloads then continue in the background. Pelickan does not use hidden or headless browsers, fingerprint spoofing, challenge solvers or a browser user agent to get past such checks; those are built to fool the check rather than satisfy it. Which portals need this is declared per site in the template (`files.session`), never coded per portal. Detail in [Architecture](architecture.md#file-fetch).
+
+## Sources directory lives in this repository
+
+*13 December 2026.* The registry of site templates is the `templates/` folder of this repository: one folder per CKAN source, of any organisation, government or open-data portal, holding its template and notes on what was observed there. Publishing a template is a pull request to this repository. This settles where the registry lives; who reviews is still open ([Roadmap](roadmap.md#open-questions)).

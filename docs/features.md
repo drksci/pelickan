@@ -100,6 +100,8 @@ Every feature Pelickan is specified to have, and where it lives. "App" means the
 | Download folder: picker per site on desktop; `--dir` and `PELICKAN_DOWNLOAD_DIR` in the terminal | Desktop, terminal |
 | Folder layout from `files.layout` (GSQ: `{collection}/{dataset-id}/…`); filename sanitising, Windows long paths, case collisions | Core |
 | Direct download URL rewrite (`files.downloadUrl`) | Template |
+| Link resolution hop by hop against the site's hosts; "View on portal" for files the API refuses | Core |
+| Portal person check: clear it once in a visible window, then gets continue in the background until the session expires (`files.session`) | App; terminal reuses the app's session or `pelickan session set` |
 | Per-host concurrency and scan interval settings, capped by app-wide ceilings | Settings |
 | Wi-Fi only, and continuation when the app leaves the screen | Mobile ([Background work on mobile](product.md#background-work-on-mobile)) |
 
@@ -125,6 +127,7 @@ Every feature Pelickan is specified to have, and where it lives. "App" means the
 | Any CKAN portal from its bare URL, through a generated default template | All |
 | Install from the directory, a file or a URL, with a consent screen for unlisted templates | App; `pelickan template install` |
 | Template editor with live preview and linter | Desktop; `pelickan template init`, `lint` |
+| Sources directory in this repository: one folder per CKAN source with its template and observed notes | `templates/` ([Site templates](templates.md#publishing-discovery-versioning-updates)) |
 | Updates, with approval for changes to hosts and download URLs | All |
 
 Detail in [Site templates](templates.md).

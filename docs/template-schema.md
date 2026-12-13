@@ -77,7 +77,7 @@ Every host the app may contact for this site. Shown at install; a change needs a
 | Key | Type | Meaning |
 |---|---|---|
 | `api` | array of hostnames | Hosts for API calls. Must include the host of `site.url`. Portal tokens go only here |
-| `files` | array of hostnames | Hosts files may be downloaded from without asking. A resource on any other host asks the user once per host |
+| `files` | array of host rules | Where files may be downloaded from without asking, including redirect targets such as signed storage links. A rule is `host`, `host:port` or `host/path/prefix/`; with a prefix only URLs under it match (`s3.ap-southeast-2.amazonaws.com/gsq-prod-ckan-horizon-public/`). A resource elsewhere asks the user once per host |
 
 Exact hostnames only. No wildcards, IP addresses or ports.
 
@@ -155,6 +155,9 @@ Array of dataset fields to show with friendly labels, in this order, before "All
 
 | Key | Type | Default | Meaning |
 |---|---|---|---|
+| `link` | string | `"url"` | Which resource field to fetch: `"url"`, or `"download_url"` (falls back to `url` when a resource has none) |
+| `session` | string | `"none"` | `"browser"`: the portal checks for a person on file links, and the app may ask the person to clear it in a visible window and reuse that session for resolve hops ([File fetch](architecture.md#file-fetch)). `"none"`: a challenge is reported with "Open in browser" |
+| `unavailable` | string | | Short note shown when a file is refused through the API, next to "View on portal" |
 | `downloadUrl` | pattern | | Rewrite for the URL a file is fetched from |
 | `downloadUrlMode` | string | `"off"` | `"prefer"` (use the rewrite, fall back to `url`), `"fallback"` (use `url`, try the rewrite on failure), `"off"` |
 | `sizeField` | string | `size` | Field holding a size. Strings like `6.25 MB` are read as estimates |
@@ -199,6 +202,6 @@ Array of dataset fields to show with friendly labels, in this order, before "All
 1. JSON Schema validation.
 2. Placeholder and filter names against the closed lists.
 3. `site.url` host is in `hosts.api`.
-4. Live checks (skipped with `--offline`): `status_show` answers; the collections query returns at least one row; a sample dataset resolves every `fields` key; a sample file URL answers a ranged GET on a `hosts.files` host.
+4. Live checks (skipped with `--offline`): `status_show` answers; the collections query returns at least one row; a sample dataset resolves every `fields` key; a sample file link resolves, hop by hop, to a ranged GET on a `hosts.files` host. A firewall challenge on that check is a warning, and an error unless `files.session` is `"browser"`.
 
 Errors block export and publishing. Warnings (an unlabelled custom field, a facet with no values) do not.

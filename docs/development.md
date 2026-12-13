@@ -15,7 +15,9 @@ pelickan/
 │   ├── plugins/background-transfer/   Swift (iOS) and Kotlin (Android) for system-managed downloads
 │   └── ui/                    TypeScript + React, desktop and phone layouts
 ├── schema/template.v1.json    JSON Schema for site templates
-├── templates/                 built-in templates (GSQ)
+├── templates/                 the sources directory and registry: <id>/<version>.pelickan.json,
+│                              <id>/README.md (observations), index.json; some flagged builtIn (GSQ)
+├── prototypes/fetch/          throwaway prototype of the generic file fetch (see its README)
 ├── fixtures/                  recorded CKAN responses per portal, for contract tests
 ├── docs/
 └── .github/workflows/

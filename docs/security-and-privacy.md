@@ -22,13 +22,16 @@ Settings show a log of the hosts contacted in the last 30 days.
 - In the terminal, where no keychain is available (a headless server), secrets fall back to a file readable only by the user, and the CLI says so when it writes one.
 - Secrets never go into templates, logs, the cache database, `--json` output or crash text. Keys are read from stdin in the CLI, never from arguments.
 - A token is sent only to its site's `hosts.api` over HTTPS.
+- **Portal sessions.** When a portal asks a person to clear a check, the cookies that window ends up with are kept per portal host, in memory and in the site's data folder (not the keychain: they are short-lived and portal-issued), until the portal stops accepting them. They are sent only on resolve hops to that host, never to file hosts, redirect targets, AI providers or logs, and `pelickan session clear` or the site's settings forget them. A template cannot read or redirect them ([File fetch](architecture.md#file-fetch)).
 
 ## Network rules
 
 - HTTPS only. No option to turn off certificate checks.
 - Each site's requests are limited to its `hosts`. A file on another host needs a one-time approval per host.
 - Redirects are followed only to an allowed host, and a token is dropped on any redirect.
-- The webview makes no network requests of its own; a content security policy blocks them.
+- The app's own webview makes no network requests of its own; a content security policy blocks them. The one exception is the separate, visible portal window a person uses to clear a portal's check, which loads only that portal and closes when done.
+- Every redirect hop of a file link is checked against the site's `hosts` before it is followed. A link that leads elsewhere stops and asks.
+- Pelickan does not solve, automate or hide bot challenges, and does not send a browser user agent ([Decisions](decisions.md#portal-checks-are-cleared-by-a-person)).
 
 ## Untrusted input
 

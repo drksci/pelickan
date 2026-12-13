@@ -8,7 +8,7 @@ Placeholders are `{value}`, `{site.url}`, `{collection.slug}`, `{dataset.id}`, `
 
 ## Worked example for GSQ
 
-GSQ is a real portal with an unusual shape: its collections come from a custom facet holding URIs, and its files sit in a public S3 bucket. The format is strict JSON; comments are for this document only.
+GSQ is a real portal with an unusual shape: its collections come from a custom facet holding URIs, and its files are reached through the portal's download link, which sits behind a firewall check and redirects to a signed S3 link. The format is strict JSON; comments are for this document only.
 
 ```jsonc
 {
@@ -28,7 +28,8 @@ GSQ is a real portal with an unusual shape: its collections come from a custom f
   // Every host the app may contact for this site. Shown at install.
   "hosts": {
     "api":   ["geoscience.data.qld.gov.au"],
-    "files": ["gsq-prod-ckan-horizon-public.s3.ap-southeast-2.amazonaws.com"]
+    // A host may carry a path prefix: only this bucket on the regional S3 endpoint.
+    "files": ["s3.ap-southeast-2.amazonaws.com/gsq-prod-ckan-horizon-public/"]
   },
 
   "http": {
@@ -77,9 +78,12 @@ GSQ is a real portal with an unusual shape: its collections come from a custom f
   ],
 
   "files": {
-    // Resource urls already point at S3, so no rewrite is needed. File access
-    // was blocked to non-browser clients on 13 Dec 2026: see gsq.md.
-    "downloadUrlMode": "off",
+    // GSQ's resource `url` (S3) is refused to everyone; its portal download link
+    // redirects to a signed S3 link. The download link is behind a firewall check
+    // that a person clears once per session (13 Dec 2026, see gsq.md).
+    "link": "download_url",
+    "session": "browser",
+    "unavailable": "Some GSQ files (boreholes) are only offered through the portal's download cart.",
     "sizeField": "resource:size",             // "6.25 MB": read as an estimate
     "formats": { "las": "well-log" },
     "layout": "{collection.slug}/{dataset.id}/{file.name}"
@@ -107,7 +111,7 @@ GSQ is a real portal with an unusual shape: its collections come from a custom f
 }
 ```
 
-With this file loaded, the generic client lists GSQ's report types, pages their reports and downloads their files using GSQ's documented `/api/3/action/` path and Pelickan's own user agent, with no GSQ-specific code. That is the acceptance test for Phase 0. Listing and paging work today; downloading is blocked until the file-access question in the [GSQ portal reference](gsq.md#access) is settled. Every key is defined in the [Template schema reference](template-schema.md).
+With this file loaded, the generic client lists GSQ's report types, pages their reports and downloads their files using GSQ's documented `/api/3/action/` path and Pelickan's own user agent, with no GSQ-specific code. That is the acceptance test for Phase 0. Listing and paging work today. Downloading works through the portal's download link once a person has cleared GSQ's check ([File fetch](architecture.md#file-fetch)); whether the cleared session can be reused from the core's HTTP client is still to be proven by prototype. Every key is defined in the [Template schema reference](template-schema.md).
 
 ## Second example, a differently shaped portal
 
@@ -144,7 +148,7 @@ Paste a URL and the app probes it, then builds a provisional template in memory.
 | `scheming_dataset_schema_list` / `_show` (if ckanext-scheming is listed) | Field labels and choice lists for custom schemas |
 | First page of results | Whether resources carry `datastore_active`, whether datasets carry a `spatial` field |
 
-Every entry in [Features](features.md) works on a bare URL: browse, search, filter, drill down, preview, get, watch, sync, CLI. What is missing is polish: custom facets get their raw field names, unknown fields appear under "All fields" as key and value, there is no download-URL rewrite, no citation format, no map unless a standard `spatial` field is found, and no branding. GSQ works on a bare URL; its template adds report types, labels, citation and branding, which is why it ships built in.
+Every entry in [Features](features.md) works on a bare URL: browse, search, filter, drill down, preview, get, watch, sync, CLI. What is missing is polish: custom facets get their raw field names, unknown fields appear under "All fields" as key and value, there is no download-URL rewrite, no session fallback (a firewall challenge on a bare URL is reported with "Open in browser"), no citation format, no map unless a standard `spatial` field is found, and no branding. GSQ works on a bare URL; its template adds report types, labels, citation and branding, which is why it ships built in.
 
 ## AI policy
 
@@ -161,7 +165,7 @@ CLI equivalent: `pelickan template init <url>`, edit, `pelickan template lint`.
 
 ## Publishing, discovery, versioning, updates
 
-**Registry.** A public Git repository: `templates/<id>/<version>.json` plus a generated `index.json`. Publishing is a pull request; the editor's `Publish…` button exports the file and opens the repository's "new file" page in the browser, and the author submits it under their own account. CI runs the linter and a live smoke test against the portal. A maintainer merges. The app reads `index.json` over HTTPS and caches it, so discovery works offline after the first run.
+**Registry: the sources directory in this repository.** The registry is the `templates/` folder of `drksci/pelickan` itself, one folder per CKAN source: `templates/<id>/<version>.pelickan.json`, a `README.md` per source recording what was observed on that portal and when (the way [gsq.md](gsq.md) does for GSQ), and a generated `templates/index.json`. A source can be any organisation's, government's or open-data CKAN portal. Each template carries everything Pelickan needs to present that portal well: collections, labels, filters, fields, branding, and download behaviour such as `files.link` and `files.session`. Built-in templates are the ones flagged `builtIn` in the index and compiled into the app; the rest are fetched from the index. Publishing is a pull request; the editor's `Publish…` button exports the file and opens the repository's "new file" page in the browser, and the author submits it under their own account. CI runs the linter and a live smoke test against the portal. A maintainer merges. The app reads `index.json` over HTTPS and caches it, so discovery works offline after the first run.
 
 **Three ways in.** The in-app directory (search by name, place or URL), a file opened in the app (dropped on the window on desktop, shared to Pelickan on a phone), or a URL to a template file. Pasting a portal URL also checks the directory for templates whose `site.url` matches and offers them.
 
@@ -175,7 +179,7 @@ CLI equivalent: `pelickan template init <url>`, edit, `pelickan template lint`.
 
 **Versioning.** `schema` is the format version (integer); the app reads the current and previous schema and migrates on load. `version` is semver for the template itself. Old versions stay in the registry so a user can pin or roll back.
 
-**Updates.** Checked when the directory index refreshes. An update that only changes labels, filters, fields or branding applies automatically and is noted in "What changed". An update that changes `hosts`, `files.downloadUrl` or `site.url`, or loosens `ai.policy`, never applies automatically: the user sees the difference and approves or stays on the old version.
+**Updates.** Checked when the directory index refreshes. An update that only changes labels, filters, fields or branding applies automatically and is noted in "What changed". An update that changes `hosts`, `files.downloadUrl`, `files.link`, `files.session` or `site.url`, or loosens `ai.policy`, never applies automatically: the user sees the difference and approves or stays on the old version.
 
 **Local changes.** User edits to an installed template are stored as an overlay on top of it, so an update does not discard them. "Reset to published" removes the overlay.
 
@@ -196,6 +200,7 @@ What a hostile template could still do, and what limits it:
 | Write outside the download folder | `files.layout` output is sanitised per segment (reserved characters and names, length, case collisions), `..` and absolute paths are rejected, the result must stay under the chosen root |
 | Hammer a portal | App-wide ceilings on concurrency and request rate that a template can lower but not raise |
 | Send the user's data to an AI service | Templates cannot name an AI provider, endpoint, prompt or key. The only AI field is `ai.policy`, which can restrict and never enable ([AI policy](#ai-policy)) |
+| Use a portal session for something else | A session the person cleared is stored per portal host and sent only on resolve hops to `hosts.api`, never to file hosts or redirect targets. A template can say a portal uses one (`files.session`); it cannot read, export or redirect it ([File fetch](architecture.md#file-fetch)) |
 | Quietly change behaviour later | Sensitive fields need approval on update ([Publishing](templates.md#publishing-discovery-versioning-updates)); every version stays in Git history |
 
 ## Licence
