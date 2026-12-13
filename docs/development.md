@@ -43,7 +43,7 @@ In use in the core: `reqwest` 0.12 with `rustls` (no OpenSSL; gzip for API calls
 ```
 cargo test --workspace               # unit and contract tests (no network)
 cargo test -p pelickan-core --test live -- --ignored   # gentle live checks: data.gov.au, GSQ
-cargo build -p pelickan-cli          # terminal executable
+cargo build -p pelickan          # terminal executable
 cargo tauri dev                      # desktop app, from app/
 cargo tauri android dev              # Android emulator or device
 cargo tauri ios dev                  # iOS simulator (macOS only)
@@ -71,7 +71,7 @@ On each pull request: `cargo fmt --check`, `cargo clippy -D warnings`, `cargo te
 ## Releases
 
 - Versioning: semver for the app and the terminal executable together.
-- Terminal executable: cargo-dist builds for Windows (x64, arm64), macOS (universal) and Linux (x64, arm64, static musl), with shell and PowerShell installers, Homebrew and npm.
+- Terminal executable: [cargo-dist](https://opensource.axo.dev/cargo-dist/) (`dist-workspace.toml`, `.github/workflows/release.yml`). Pushing a tag such as `v0.1.0` builds Linux (x64, arm64), macOS (x64, arm64) and Windows (x64) archives, a shell and a PowerShell installer, and checksums, and attaches them to a GitHub release. Check the plan with `dist plan`; after changing `dist-workspace.toml` run `dist generate` and commit the workflow. Not done yet: Windows arm64, static musl, Homebrew (needs a `drksci/homebrew-tap` repository and a `HOMEBREW_TAP_TOKEN` secret; then add `installers = [..., "homebrew"]` and `tap = "drksci/homebrew-tap"`), and npm.
 - Desktop: Tauri bundles (MSI or NSIS, DMG, AppImage, `.deb`, `.rpm`), signed where accounts exist, with updater manifests on GitHub releases.
 - Mobile: store builds; APK on GitHub releases.
 - Signing and store accounts are an open question ([Roadmap](roadmap.md#open-questions)).

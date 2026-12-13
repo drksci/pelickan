@@ -1,5 +1,5 @@
 [package]
-name = "pelickan-cli"
+name = "pelickan"
 description = "The pelickan terminal executable: CLI and Ratatui TUI"
 version.workspace = true
 edition.workspace = true
