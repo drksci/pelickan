@@ -1,10 +1,10 @@
 # Getting started
 
-Pelickan today is the terminal app: one `pelickan` executable with a full-screen TUI and a CLI. Install it, type `pelickan`, and you are browsing a portal in under a minute.
+Most people should use the desktop app: download the [Mac or Windows installer](desktop-downloads.md), open it, search, and press **Get all**. This page is for the terminal app: one `pelickan` executable with a full-screen TUI and a CLI. Install it, type `pelickan`, and you are browsing a portal in under a minute.
 
 ## Install
 
-The quickest way is one line in a terminal. It downloads the right build for your machine from the [latest release](https://github.com/drksci/pelickan/releases/latest) and puts `pelickan` on your path.
+For the terminal app, the quickest way is one line in a terminal. It downloads the right build for your machine from the [latest release](https://github.com/drksci/pelickan/releases/latest) and puts `pelickan` on your path.
 
 macOS and Linux:
 

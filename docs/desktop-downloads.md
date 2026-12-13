@@ -1,0 +1,37 @@
+# Desktop app downloads
+
+The desktop app is a normal download: a `.dmg` for Mac and an installer for Windows. No terminal needed.
+
+| System | File (always the newest release) |
+|---|---|
+| Mac, Apple silicon and Intel | [Pelickan-mac.dmg](https://github.com/drksci/pelickan/releases/latest/download/Pelickan-mac.dmg) |
+| Windows 64-bit, installer | [Pelickan-windows-setup.exe](https://github.com/drksci/pelickan/releases/latest/download/Pelickan-windows-setup.exe) |
+| Windows 64-bit, MSI (for managed PCs) | [Pelickan-windows.msi](https://github.com/drksci/pelickan/releases/latest/download/Pelickan-windows.msi) |
+
+Terminal users can still use the one-line installers in [Getting started](getting-started.md).
+
+## First open: what your computer will say
+
+These builds are **not code-signed yet**, so each system shows a one-time warning. Pelickan is open source and the files are built by GitHub Actions from this repository; the warning is about the missing paid signature, not a problem found in the file.
+
+**Mac.** Open the `.dmg` and drag Pelickan to Applications. The first time, macOS may say it "can't be opened because Apple cannot check it for malicious software".
+1. Try to open Pelickan once and close the message.
+2. Open **System Settings → Privacy & Security**, scroll down, and press **Open Anyway** next to Pelickan. Enter your password.
+3. Press **Open** on the next message. It will open normally from then on.
+
+(On older macOS, right-click the app, choose **Open**, then **Open** again.)
+
+**Windows.** Run the installer. If a blue "Windows protected your PC" box appears, press **More info**, then **Run anyway**. After that the app installs like any other.
+
+## What signing would take (for Blake, nothing bought yet)
+
+Signing removes those warnings. It needs paid identities, so it waits for a decision.
+
+- **Mac:** an Apple Developer Program membership (US$99 a year) gives a *Developer ID Application* certificate; the app is then notarized by Apple. In GitHub, add repository secrets `APPLE_CERTIFICATE` (the .p12, base64), `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD` (an app-specific password) and `APPLE_TEAM_ID`. The workflow already passes them to the build; with them set, Tauri signs and notarizes with no other change.
+- **Windows:** a code-signing certificate (an OV certificate from a certificate authority, or Azure Trusted Signing, which is cheaper) is needed. SmartScreen trusts a new publisher only after it builds reputation, even with an OV certificate, unless the certificate is EV. Wiring it in means adding the certificate secrets and a signing command to `tauri.conf.json` under `bundle.windows`; that step is not done yet.
+
+Until then the downloads work, with the one-time confirmation above.
+
+## For maintainers
+
+`.github/workflows/desktop-release.yml` runs on every `v*` tag. It builds the `.dmg` (a universal binary) on a Mac runner and the `.exe` and `.msi` on a Windows runner, takes the app version from the tag, and attaches the files to the release that the cargo-dist workflow creates. It also runs on a pull request that changes the workflow, so a broken installer build shows up before a tag. File names carry no version so the links above never change.

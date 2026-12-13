@@ -87,10 +87,10 @@ jobs:
           mkdir -p out
           B=apps/desktop/src-tauri/target
           if [ "${{ matrix.name }}" = mac ]; then
-            cp "$(find $B -name '*.dmg' | head -n1)" "out/Pelickan-$V-mac.dmg"
+            cp "$(find $B -name '*.dmg' | head -n1)" "out/Pelickan-mac.dmg"
           else
-            cp "$(find $B -path '*bundle/nsis/*.exe' | head -n1)" "out/Pelickan-$V-windows-setup.exe"
-            cp "$(find $B -path '*bundle/msi/*.msi' | head -n1)" "out/Pelickan-$V-windows.msi"
+            cp "$(find $B -path '*bundle/nsis/*.exe' | head -n1)" "out/Pelickan-windows-setup.exe"
+            cp "$(find $B -path '*bundle/msi/*.msi' | head -n1)" "out/Pelickan-windows.msi"
           fi
           ls -l out
 

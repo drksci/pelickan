@@ -20,10 +20,32 @@ const platforms = [
 	{ id: 'linux-x64', os: 'linux', arm: false, name: 'Linux', sub: 'x86-64', file: 'pelickan-x86_64-unknown-linux-gnu.tar.xz', icon: icons.linux, cmd: unix },
 	{ id: 'linux-arm', os: 'linux', arm: true, name: 'Linux', sub: 'ARM64', file: 'pelickan-aarch64-unknown-linux-gnu.tar.xz', icon: icons.linux, cmd: unix },
 ];
+const app = {
+	mac: `${dl}/Pelickan-mac.dmg`,
+	win: `${dl}/Pelickan-windows-setup.exe`,
+	msi: `${dl}/Pelickan-windows.msi`,
+};
 const source = `cargo install --git https://github.com/${repo} pelickan`;
 ---
 
 <section class="pk-download" id="install" data-repo={repo}>
+	<div class="pk-app" role="group" aria-label="Download the app">
+		<a class="pk-app-btn" data-os="macos" href={app.mac}>
+			<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d={icons.apple} /></svg>
+			<span><strong>Download for Mac</strong><small>Apple silicon and Intel · .dmg</small></span>
+		</a>
+		<a class="pk-app-btn" data-os="windows" href={app.win}>
+			<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d={icons.windows} /></svg>
+			<span><strong>Download for Windows</strong><small>64-bit · installer .exe</small></span>
+		</a>
+	</div>
+	<p class="pk-dl-note">
+		Open the file and follow the prompts. Free and open source. The first release is not code-signed yet, so your computer may ask you to confirm once:
+		<a href="/pelickan/guide/desktop-downloads/">what to expect</a>. Windows MSI: <a href={app.msi}>download</a>.
+	</p>
+
+	<details class="pk-term">
+	<summary>For terminal users</summary>
 	<div class="pk-dl-grid" role="list">
 		{platforms.map((p) => (
 			<a class="pk-dl-card" role="listitem" href={`${dl}/${p.file}`} data-id={p.id} data-os={p.os} data-arm={String(p.arm)} data-cmd={p.cmd}>
@@ -46,6 +68,7 @@ const source = `cargo install --git https://github.com/${repo} pelickan`;
 			<a href={releases}>All downloads</a> · <a href="#source" data-cmd={source} data-label="from source (Rust 1.88+)">Build from source</a>
 		</p>
 	</div>
+	</details>
 </section>
 
 <script>
@@ -65,6 +88,7 @@ const source = `cargo install --git https://github.com/${repo} pelickan`;
 
 		// Highlight the visitor's platform. Macs cannot reliably report Apple Silicon, so both Mac buttons stay
 		// equal and only an ARM Linux or Windows-on-ARM hint picks a CPU.
+		root.querySelectorAll<HTMLElement>('.pk-app-btn').forEach((b) => { if (b.dataset.os === os) b.classList.add('is-mine'); });
 		const mine = cards.filter((c) => c.dataset.os === os);
 		const best = mine.find((c) => c.dataset.arm === String(arm)) ?? mine[0];
 		mine.forEach((c) => c.classList.add('is-mine'));
@@ -102,6 +126,16 @@ const source = `cargo install --git https://github.com/${repo} pelickan`;
 
 <style>
 	.pk-download { display: grid; gap: 1.25rem; margin: 2rem 0; }
+	.pk-app { display: grid; gap: 0.7rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+	.pk-app-btn {
+		display: flex; align-items: center; gap: 0.9rem; padding: 1.05rem 1.2rem; border-radius: 10px; text-decoration: none !important;
+		border: 1px solid var(--sl-color-hairline); color: var(--sl-color-white) !important; transition: border-color 0.15s, background 0.15s;
+	}
+	.pk-app-btn strong { display: block; font-size: 1.05rem; letter-spacing: -0.01em; }
+	.pk-app-btn small { color: var(--sl-color-gray-2); font-size: 0.78rem; }
+	.pk-app-btn:hover, .pk-app-btn:focus-visible { border-color: var(--sl-color-gray-3); background: var(--sl-color-gray-6); }
+	.pk-app-btn.is-mine { border-color: var(--pk-yellow); background: color-mix(in srgb, var(--pk-yellow) 12%, transparent); }
+	.pk-term summary { cursor: pointer; font-size: 0.85rem; color: var(--sl-color-gray-2); margin-bottom: 0.8rem; }
 	.pk-download > * { min-width: 0; }
 	.pk-dl-cmd { min-width: 0; }
 	.pk-dl-cmd code { min-width: 0; }
