@@ -1,0 +1,36 @@
+---
+title: Find and get one report
+description: Pick a portal, search, preview and get a single report.
+tableOfContents: false
+---
+
+import Preview from '../../../components/Preview.astro';
+import Step from '../../../components/Step.astro';
+
+**The job.** You know roughly what you want: one issue of a state mining journal. Four steps.
+
+<div class="pk-steps">
+
+<Step n="1" title="Pick the portal">
+<Preview title="Choose a portal" terminal="tui-sites.webp" desktop="design-desktop-picker.webp" phone="design-phone-picker.webp" alt="Choosing a portal" />
+<Fragment slot="text">Open the Geological Survey of Queensland from the list.</Fragment>
+</Step>
+
+<Step n="2" title="Search">
+<Preview title="Search" terminal="tui-search.webp" desktop="design-desktop-list.webp" phone="design-phone-list.webp" alt="Search results" />
+<Fragment slot="text">Type what you remember. Narrow by file type if you only want PDFs.</Fragment>
+</Step>
+
+<Step n="3" title="Look first">
+<Preview title="A report" terminal="tui-dataset.webp" desktop="design-desktop-preview.webp" phone="design-phone-dataset.webp" alt="A report and its files" />
+<Fragment slot="text">Open the report to see its details and files with sizes.</Fragment>
+</Step>
+
+<Step n="4" title="Get it">
+<Preview title="Downloads" terminal="tui-downloads.webp" desktop="design-desktop-downloads.webp" phone="design-phone-get.webp" alt="Downloading" />
+<Fragment slot="text">Get the file. It lands in your download folder, named and sorted for you.</Fragment>
+</Step>
+
+</div>
+
+Next: [get a whole series](/pelickan/use/get-a-series/).

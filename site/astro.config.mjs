@@ -27,10 +27,11 @@ export default defineConfig({
 				{
 					label: 'Start here',
 					items: [
-						{ label: 'Visual guide', link: '/tour/' },
+						{ label: 'See it go', link: '/tour/' },
+						{ label: 'Use cases', link: '/use/' },
 						{ label: 'Getting started', slug: 'guide/getting-started' },
 						{ label: 'User guide', slug: 'guide/user-guide' },
-						{ label: 'Use cases', slug: 'guide/use-cases' },
+						{ label: 'Use case stories', slug: 'guide/use-cases' },
 						{ label: 'Features', slug: 'guide/features' },
 					],
 				},

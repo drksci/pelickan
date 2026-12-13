@@ -1,0 +1,39 @@
+---
+title: Get a whole series
+description: Queue every issue of a journal or every annual report in one go.
+tableOfContents: false
+---
+
+import Preview from '../../../components/Preview.astro';
+import Step from '../../../components/Step.astro';
+
+**The job.** A researcher wants every issue of the Queensland Government Mining Journal, over a thousand of them, in one folder.
+
+<div class="pk-steps">
+
+<Step n="1" title="Search the series">
+<Preview title="1,556 matches" terminal="tui-series-results.webp" desktop="design-desktop-list.webp" phone="design-phone-list.webp" alt="Search results for the whole series" />
+<Fragment slot="text">Search for the series. The count shows how many reports match.</Fragment>
+</Step>
+
+<Step n="2" title="Check the plan first">
+<Preview title="Preflight" terminal="tui-series-confirm.webp" desktop="design-desktop-preflight.webp" phone="design-phone-downloads.webp" alt="Preflight before a large get" />
+<Fragment slot="text">Get every match. Pelickan finds every file and shows the count, size and free space before it starts.</Fragment>
+</Step>
+
+<Step n="3" title="Leave it running">
+<Preview title="Downloads" terminal="tui-downloads.webp" desktop="design-desktop-downloads.webp" phone="design-phone-downloads.webp" alt="Downloads in progress" />
+<Fragment slot="text">Progress stays one key away. Close the laptop and it resumes where it stopped.</Fragment>
+</Step>
+
+</div>
+
+## Or from the command line
+
+```sh
+pelickan get --site gsq --query "queensland government mining journal" --formats pdf --dry-run
+pelickan get --site gsq --query "queensland government mining journal" --formats pdf
+pelickan queue run   # resume after a stop
+```
+
+Searching the text of every page you downloaded, with OCR for old scans, is [planned](/pelickan/project/roadmap/).

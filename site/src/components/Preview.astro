@@ -1,0 +1,63 @@
+---
+// One framed viewer for a step: Desktop / Phone / Terminal toggles in the header.
+// Names are files in public/shots. Desktop and phone are designs; terminal is a real capture.
+interface Props {
+	title: string;
+	terminal?: string;
+	desktop?: string;
+	phone?: string;
+	alt: string;
+	start?: 'terminal' | 'desktop' | 'phone';
+}
+const { title, terminal, desktop, phone, alt, start = 'terminal' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '') + '/shots/';
+const views = [
+	{ id: 'desktop', label: 'Desktop', src: desktop, kind: 'Design' },
+	{ id: 'phone', label: 'Phone', src: phone, kind: 'Design' },
+	{ id: 'terminal', label: 'Terminal', src: terminal, kind: 'Live capture' },
+].filter((v) => v.src);
+const first = views.find((v) => v.id === start) ?? views[0];
+const icons = {
+	desktop: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+	phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+	terminal: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 10 3 2.5L7 15M12 15h5"/>',
+};
+---
+
+<figure class="pk-viewer" data-active={first.id}>
+	<div class="pk-bar">
+		<span class="pk-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+		<span class="pk-wtitle">{title}</span>
+		<span class="pk-tag" data-kind={first.kind === 'Design' ? 'design' : 'live'}>{first.kind}</span>
+		<div class="pk-toggles" role="tablist" aria-label="Choose a view">
+			{views.map((v) => (
+				<button type="button" role="tab" data-view={v.id} data-kind={v.kind} aria-selected={v.id === first.id} aria-label={v.label} title={v.label}>
+					<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" set:html={icons[v.id]} />
+				</button>
+			))}
+		</div>
+	</div>
+	<div class="pk-stage">
+		{views.map((v) => (
+			<div class={`pk-pane ${v.id}`} data-view={v.id} hidden={v.id !== first.id}>
+				<img src={base + v.src} alt={`${alt} (${v.label.toLowerCase()})`} loading="lazy" />
+			</div>
+		))}
+	</div>
+</figure>
+
+<script>
+	document.querySelectorAll<HTMLElement>('.pk-viewer').forEach((el) => {
+		const tag = el.querySelector<HTMLElement>('.pk-tag')!;
+		el.querySelectorAll<HTMLButtonElement>('.pk-toggles button').forEach((btn) => {
+			btn.addEventListener('click', () => {
+				const v = btn.dataset.view!;
+				el.dataset.active = v;
+				el.querySelectorAll('.pk-toggles button').forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+				el.querySelectorAll<HTMLElement>('.pk-pane').forEach((p) => (p.hidden = p.dataset.view !== v));
+				tag.textContent = btn.dataset.kind!;
+				tag.dataset.kind = btn.dataset.kind === 'Design' ? 'design' : 'live';
+			});
+		});
+	});
+</script>

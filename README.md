@@ -84,7 +84,7 @@ With Pelickan they search the portal once, press **Get all**, and leave it. The 
 </p>
 <p align="center">
   <img src="docs/images/tui-search.png" alt="A search across the whole portal" width="49%">
-  <img src="docs/images/tui-downloads.png" alt="The downloads panel, with two files the host refused shown as failed" width="49%">
+  <img src="docs/images/tui-downloads.png" alt="The downloads panel, with a file fetched and marked done" width="49%">
 </p>
 
 These are captures of the current build against the live portals (GSQ above; data.gov.au for downloads, where two of seven files in that dataset really were refused by the publisher's host). Rounded panels, a selection bar, format badges and progress follow the look of Charm's Bubble Tea, drawn with [Ratatui](https://ratatui.rs).
