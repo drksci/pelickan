@@ -71,6 +71,11 @@ jobs:
           APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
+          # An unset secret arrives as an empty string, which Tauri would read as
+          # "sign with this": drop empty ones so the build is cleanly unsigned.
+          for v in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+            if [ -z "${!v}" ]; then unset "$v"; fi
+          done
           npm ci
           npm run tauri -- build ${{ matrix.args }} \
             --config "{\"version\":\"${{ steps.ver.outputs.version }}\"}"
