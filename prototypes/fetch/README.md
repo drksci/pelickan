@@ -31,7 +31,19 @@ Run from a cloud environment (a datacentre address) with the prototype's own use
 | GSQ resource `url` (raw S3) | 403 |
 | GSQ report `download_url` (two reports) | 202, empty body, `x-amzn-waf-action: challenge`. Prototype reported `Challenge { kind: AwsWaf }` and stopped, as designed |
 
-So data.gov.au works end to end with no session, and GSQ's `/download/` hop challenges a plain non-browser client, at least from a datacentre address. Nothing was tried to get past the check. The session test below still needs a person at a desktop.
+So data.gov.au works end to end with no session, and GSQ's `/download/` hop challenges a plain non-browser client from a datacentre address. Nothing was tried to get past the check.
+
+### From a home connection, the same evening
+
+Run on a desktop Mac on a residential connection (Vodafone Australia), same code, same user agent, no cookies. The seven mock tests passed there first.
+
+| Test | Result |
+|---|---|
+| GSQ report `download_url`, `--resolve-only` (two reports) | `ready`: one hop to `s3.ap-southeast-2.amazonaws.com/gsq-prod-ckan-horizon-public/…`, no challenge |
+| Same two links, full download | Saved, 3,667,519 and 4,635,428 bytes, both valid PDFs, ETags recorded |
+| One `download_url` each from map-collection, magnetic, dataset (`curl` with the prototype's user agent) | 302 to the public bucket, no `x-amzn-waf-action` |
+
+So GSQ's challenge depends on the address, not the client. From home the prototype downloads GSQ files with no session. The session test below was not run, because nothing challenged; it still needs a challenged address (a datacentre or VPN) and a person.
 
 ## Trying it on GSQ
 

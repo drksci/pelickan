@@ -58,7 +58,7 @@ Getting a file is the same three steps on every portal. Nothing in this path is 
 2. **Classify.** A 200 or 206 means the link is ready. 401, 403, 404 or 410 means the file is not available through the API, and the app offers "View on portal", which opens the dataset page in the system browser. A recognised bot challenge (`x-amzn-waf-action: challenge` or `captcha` from AWS WAF, `cf-mitigated: challenge` from Cloudflare) stops with a challenge result. The core never tries to answer one.
 3. **Download.** Fetch the resolved URL with no cookies: stream to `.part`, resume with `Range` and `If-Range` (the stored ETag), and check the total length. If a signed link that worked while resolving is refused part-way (it expired), resolve again once and resume.
 
-On a plain portal such as data.gov.au, step 1 returns the file on the first hop and step 3 is an ordinary resumable download. On GSQ, step 1 hits the firewall on the portal's `/download/` hop, and once that is cleared it redirects to a signed S3 link that is valid for an hour ([GSQ portal reference](gsq.md#access)).
+On a plain portal such as data.gov.au, step 1 returns the file on the first hop and step 3 is an ordinary resumable download. On GSQ from a home connection, step 1 redirects straight to a signed S3 link with no session. From a datacentre address it hits the firewall on the portal's `/download/` hop, and once that is cleared it redirects to a signed S3 link that is valid for an hour ([GSQ portal reference](gsq.md#access)).
 
 ### When a portal asks for a person
 
@@ -177,5 +177,6 @@ Checked on 13 December 2026 against each project's own documentation.
 | Tauri `Webview::cookies_for_url` returns all cookies for a URL, including HTTP-only; deadlocks on Windows in synchronous commands; returns nothing on Android | Verified (docs.rs, Tauri 2) |
 | Tauri `on_navigation` can cancel a navigation by returning false | Verified (docs.rs, Tauri 2) |
 | GSQ `/download/` redirects to a signed S3 link (1 hour, host-only signature) that supports Range and ETag | Verified live, 13 December 2026 ([GSQ](gsq.md#access)) |
-| A webview session reused from the core's HTTP client passes GSQ's firewall | **Not verified**. Prototype: `prototypes/fetch` with `--session-stdin` |
+| GSQ download from a home connection with no session | **Verified** 13 December 2026: two reports saved in full by `prototypes/fetch` |
+| A webview session reused from the core's HTTP client passes GSQ's firewall on a challenged address | **Not verified**. Prototype: `prototypes/fetch` with `--session-stdin` |
 | OpenRouter OAuth PKCE; Ollama OpenAI-compatible endpoint with streaming and tools; Anthropic's rule against third-party Claude.ai sign-in; OpenAI's Sign in with ChatGPT and its eligibility | Verified (each provider's documentation) |

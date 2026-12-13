@@ -4,7 +4,7 @@ For whoever picks up Pelickan next, human or agent. Read this first, then [docs/
 
 ## State in one paragraph
 
-Pelickan is a design with no code. This repository (`drksci/pelickan`, public, MIT) holds the complete design: product, templates, architecture, CKAN behaviour, GSQ observations, CLI, security, development plan and roadmap. The stack is decided: a Rust core, a Tauri 2 app for Android, iOS, Windows, macOS and Linux, and one Ratatui terminal executable. The next job is Phase 0: the core and the terminal executable. GSQ file downloads have a design: files come through the portal's download link, which redirects to a signed S3 link; a person clears GSQ's firewall check once in a visible window and the core reuses that session ([File fetch](architecture.md#file-fetch)). A tested prototype of the generic fetch is in `prototypes/fetch`; whether GSQ accepts the reused session is not yet proven.
+Pelickan is a design with no code. This repository (`drksci/pelickan`, public, MIT) holds the complete design: product, templates, architecture, CKAN behaviour, GSQ observations, CLI, security, development plan and roadmap. The stack is decided: a Rust core, a Tauri 2 app for Android, iOS, Windows, macOS and Linux, and one Ratatui terminal executable. The next job is Phase 0: the core and the terminal executable. GSQ file downloads have a design: files come through the portal's download link, which redirects to a signed S3 link; a person clears GSQ's firewall check once in a visible window and the core reuses that session ([File fetch](architecture.md#file-fetch)). A tested prototype of the generic fetch is in `prototypes/fetch`. From a home connection it downloads GSQ files with no session at all (the firewall challenges datacentre addresses, not honest clients from home); whether GSQ accepts a reused session on a challenged address is not yet proven.
 
 ## Owner
 
@@ -41,7 +41,7 @@ Full list with reasons in [Decisions](decisions.md). In short:
 
 ## Next steps, in order
 
-1. **Prove session reuse on GSQ.** On a desktop that can reach GSQ: clear the check in a browser, copy the `Cookie` header for `geoscience.data.qld.gov.au`, and run `prototypes/fetch` with `--session-stdin` against a report's `download_url` (instructions in its README). Record whether it resolves and how long the session lasts in [gsq.md](gsq.md#access). If it is refused, GSQ uses link capture ([File fetch](architecture.md#file-fetch)). Do not try to get past the WAF any other way.
+1. **Prove session reuse on GSQ, from a challenged address.** From a home connection GSQ does not challenge at all, so this needs an address that is challenged (a cloud machine or a VPN) plus a person at a browser on that same address. There: clear the check in a browser, copy the `Cookie` header for `geoscience.data.qld.gov.au`, and run `prototypes/fetch` with `--session-stdin` against a report's `download_url` (instructions in its README). Record whether it resolves and how long the session lasts in [gsq.md](gsq.md#access). If it is refused, GSQ uses link capture ([File fetch](architecture.md#file-fetch)). Do not try to get past the WAF any other way.
 2. **Scaffold the workspace** per [Development](development.md#repository-layout): `crates/pelickan-core`, `crates/pelickan-cli`, CI with fmt, clippy and test.
 3. **Template engine** in the core: load, validate against `schema/template.v1.json` (write it from [template-schema.md](template-schema.md)), placeholder and filter engine with unit tests. Note: an earlier session said the engine was "done", but no code was ever committed anywhere found. Treat it as not started.
 4. **Fixtures.** Record GSQ and demo.ckan.org responses into `fixtures/`.
@@ -60,7 +60,7 @@ Full list with reasons in [Decisions](decisions.md). In short:
 
 Marked **not verified** in the docs; listed here so none is forgotten:
 
-- GSQ accepting a session reused from the core's HTTP client (above); how long a session lasts.
+- GSQ accepting a session reused from the core's HTTP client on a challenged address (above); how long a session lasts; which addresses besides datacentres are challenged, and whether many requests from home start a challenge.
 - Tauri link capture (`on_navigation` catching a redirect to a file host) on Android and iOS.
 - MapLibre GL JS and PDF.js performance in iOS and Android webviews (Phase 1).
 - Keychain access from Rust on Android and iOS; the `keyring` crate's behaviour there.
@@ -78,7 +78,7 @@ Marked **not verified** in the docs; listed here so none is forgotten:
 
 - GSQ's unversioned `/api/action/` path returns 403 to non-browser clients. Always use `/api/3/action/`.
 - GSQ's resource `url` (S3) is refused to everyone, browsers too. Use `download_url`, which redirects to a signed S3 link valid for an hour. Borehole files have no `download_url` and are portal-only.
-- The first cloud environment used on 13 December 2026 could not reach GSQ, data.gov.au or demo.ckan.org, so the first portal checks ran in a desktop browser. A new cloud environment set up later that day reaches GSQ and data.gov.au: the fetch prototype downloaded and resumed real data.gov.au files there, and was challenged on GSQ's `/download/` hop ([Fetch prototype](../prototypes/fetch/README.md#live-results-13-december-2026)).
+- The first cloud environment used on 13 December 2026 could not reach GSQ, data.gov.au or demo.ckan.org, so the first portal checks ran in a desktop browser. A new cloud environment set up later that day reaches GSQ and data.gov.au: the fetch prototype downloaded and resumed real data.gov.au files there, and was challenged on GSQ's `/download/` hop. The same prototype run from a home connection that evening was not challenged and downloaded GSQ reports in full ([Fetch prototype](../prototypes/fetch/README.md#live-results-13-december-2026)). Develop and test GSQ downloads from a home address, or expect the challenge.
 - GSQ has one organisation and one group, so collections must come from the `georesource_report_type` facet.
 - GSQ resource `size` is null; the size is a string like `6.25 MB` in `resource:size`.
 - GSQ resource ids are not UUIDs (`geo-doc1295812-cr121031`).
