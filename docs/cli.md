@@ -2,7 +2,7 @@
 
 The `pelickan` executable is one file with no dependencies. With no arguments it opens the TUI; with a command it runs that command and exits. This page specifies both; [Product](product.md#keyboard-tui-and-cli) gives the overview.
 
-**Built so far** (`crates/pelickan-cli`, 13 December 2026): the TUI (sites, collections, dataset list with filters, dataset page, downloads, search, help) and the commands `sites`, `list`, `search`, `packages`, `show`, `get`, `session`, `status`, `template lint` and `template init`, with the global options and exit codes below. Not built yet: `preview`, `watch`, `sync`, `ai`, `ask`, `update`, `template install|update|publish-check`, `--offline`, `--limit-rate` and `get --browser`. Gets resume from `.part` files; the stored queue in SQLite comes with the cache.
+**Built so far** (`crates/pelickan-cli`, 13 December 2026): the TUI (sites, collections, dataset list with filters, dataset page, downloads, search, help) and the commands `sites`, `list`, `search`, `packages`, `show`, `get`, `session`, `status`, `template lint` and `template init`, with the global options and exit codes below. Not built yet: `preview`, `watch`, `sync`, `ai`, `ask`, `update`, `template install|update|publish-check`, `--offline`, `--limit-rate` and `get --browser`, `get --search`, `text` and `find`. Gets resume from `.part` files; the stored queue in SQLite comes with the cache.
 
 ## Global options
 
@@ -55,6 +55,18 @@ Text preview: PDF text with page numbers, aligned tables, LAS headers and curves
 Target is a file (`<dataset>/<file>`), a dataset or a collection (`--collection <slug>`). Runs the preflight: count, total size where known, free space, any new hosts. `--formats pdf,las` limits by format, `--dry-run` prints the plan, `--parallel N`, `--limit-rate 2M`. Interrupted gets resume on the next run.
 
 A file whose portal asks for a person ([File fetch](architecture.md#file-fetch)) uses the desktop app's session for that site, or one set with `pelickan session set`. With neither, the get stops at that file with exit code 7. `--browser` instead opens each such file in the system browser and watches the download folder.
+
+### `pelickan get --search <query>`
+
+Planned ([Library](features.md#library-full-text-search-of-what-you-got)). Gets every dataset in a site search, a series, with the usual preflight. Combine with `--collection <c>`, `--format pdf` and `--since <date>`. `--dry-run` prints the preflight and exits.
+
+### `pelickan text [path]`
+
+Planned. Extracts text from downloaded files into the library index, running OCR on pages with no text layer. With no path it works through everything not yet indexed. `--redo` re-runs OCR, `--lang <code>` sets the OCR language.
+
+### `pelickan find <words>`
+
+Planned. Searches the text of every downloaded file. Prints file, page and a snippet per hit; `--csv` for a spreadsheet, `--json` for scripts, `--open` to open the first hit at its page.
 
 ### `pelickan session`
 

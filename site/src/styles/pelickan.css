@@ -1,0 +1,194 @@
+/* Pelickan: pelican white, yellow and black. Values from docs/design/DESIGN.md. */
+:root {
+	--pk-yellow: #ffc72c;
+	--pk-ink: #111111;
+	--pk-paper: #f7f6f2;
+	--pk-muted: #6b6862;
+	--pk-hairline: #e6e3dc;
+	--pk-green: #1e9e5a;
+	--pk-orange: #e8590c;
+	--sl-font: 'Geist Variable', system-ui, sans-serif;
+	--sl-font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+	--sl-content-width: 48rem;
+}
+
+/* Dark theme (default for the terminal crowd): ink background, yellow accent. */
+:root {
+	--sl-color-accent-low: #2b2205;
+	--sl-color-accent: #ffc72c;
+	--sl-color-accent-high: #ffe08a;
+	--sl-color-white: #f5f5f0;
+	--sl-color-gray-1: #e6e3dc;
+	--sl-color-gray-2: #c9c6bf;
+	--sl-color-gray-3: #8c8a84;
+	--sl-color-gray-4: #5a5853;
+	--sl-color-gray-5: #3a3936;
+	--sl-color-gray-6: #1c1b19;
+	--sl-color-black: #0e0e0e;
+	--sl-color-text-accent: #ffc72c;
+}
+
+/* Light theme: white paper, black ink; yellow is a fill, never text on white. */
+:root[data-theme='light'] {
+	--sl-color-accent-low: #fff4cc;
+	--sl-color-accent: #111111;
+	--sl-color-accent-high: #111111;
+	--sl-color-white: #111111;
+	--sl-color-gray-1: #26241f;
+	--sl-color-gray-2: #3d3b36;
+	--sl-color-gray-3: #6b6862;
+	--sl-color-gray-4: #a19e97;
+	--sl-color-gray-5: #e6e3dc;
+	--sl-color-gray-6: #f7f6f2;
+	--sl-color-gray-7: #fbfaf7;
+	--sl-color-black: #ffffff;
+	--sl-color-text-accent: #111111;
+}
+
+:root[data-theme='light'] .sl-markdown-content a:not(.not-content *) {
+	text-decoration-color: var(--pk-yellow);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 3px;
+}
+
+/* Header: a yellow rule under the bar, like a bill. */
+header.header {
+	border-bottom: 3px solid var(--pk-yellow);
+}
+.site-title {
+	font-weight: 700;
+	letter-spacing: -0.02em;
+}
+
+/* Sidebar current page: yellow marker with black text in both themes. */
+nav.sidebar a[aria-current='page'],
+nav.sidebar a[aria-current='page']:hover {
+	background: var(--pk-yellow);
+	color: var(--pk-ink);
+	font-weight: 600;
+}
+
+/* Headings and numbers. */
+.sl-markdown-content h2 {
+	letter-spacing: -0.01em;
+	border-bottom: 1px solid var(--sl-color-gray-5);
+	padding-bottom: 0.3rem;
+}
+.sl-markdown-content table {
+	font-size: 0.9rem;
+}
+.sl-markdown-content th {
+	font-family: var(--sl-font-mono);
+	font-size: 0.75rem;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+.sl-markdown-content img {
+	border-radius: 10px;
+	border: 1px solid var(--sl-color-gray-5);
+}
+.sl-markdown-content kbd {
+	font-family: var(--sl-font-mono);
+	font-size: 0.8em;
+	padding: 0.05rem 0.4rem;
+	border: 1px solid var(--sl-color-gray-4);
+	border-bottom-width: 2px;
+	border-radius: 5px;
+}
+.swatch {
+	display: inline-block;
+	width: 0.8rem;
+	height: 0.8rem;
+	border-radius: 3px;
+	vertical-align: -0.05rem;
+	margin-right: 0.35rem;
+}
+
+/* Landing page. */
+.hero {
+	padding-block: 3rem 2rem;
+}
+.hero h1 {
+	font-size: clamp(2.4rem, 6vw, 4rem);
+	letter-spacing: -0.035em;
+	line-height: 1.05;
+}
+.hero .tagline {
+	font-size: 1.2rem;
+	color: var(--sl-color-gray-2);
+}
+.hero mark,
+.pk-mark {
+	background: var(--pk-yellow);
+	color: var(--pk-ink);
+	padding: 0 0.2em;
+	border-radius: 4px;
+}
+.hero .sl-link-button.primary,
+.pk-button {
+	background: var(--pk-yellow);
+	color: var(--pk-ink);
+	border-color: var(--pk-yellow);
+	font-weight: 600;
+}
+.pk-shot {
+	display: block;
+	width: 100%;
+	border-radius: 12px;
+	box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.55);
+	border: 1px solid var(--sl-color-gray-5);
+}
+.pk-label {
+	display: inline-block;
+	font-family: var(--sl-font-mono);
+	font-size: 0.7rem;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	padding: 0.1rem 0.5rem;
+	border-radius: 999px;
+	border: 1px solid var(--sl-color-gray-4);
+	color: var(--sl-color-gray-2);
+}
+.pk-label.built {
+	background: var(--pk-yellow);
+	color: var(--pk-ink);
+	border-color: var(--pk-yellow);
+}
+.pk-gallery {
+	display: grid;
+	gap: 1rem;
+	grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+}
+.pk-gallery.phones {
+	grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+}
+.pk-gallery figure {
+	margin: 0;
+}
+.pk-gallery img {
+	width: 100%;
+	border-radius: 10px;
+	border: 1px solid var(--sl-color-gray-5);
+}
+.pk-gallery figcaption {
+	font-size: 0.8rem;
+	color: var(--sl-color-gray-3);
+	margin-top: 0.35rem;
+}
+.pk-terminal {
+	font-family: var(--sl-font-mono);
+	background: #0e0e0e;
+	color: #f5f5f0;
+	border-radius: 10px;
+	padding: 1rem 1.2rem;
+	font-size: 0.85rem;
+	line-height: 1.6;
+	border-top: 3px solid var(--pk-yellow);
+	overflow-x: auto;
+}
+.pk-terminal .p {
+	color: var(--pk-yellow);
+}
+.pk-terminal .d {
+	color: #8c8a84;
+}
