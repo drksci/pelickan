@@ -1,10 +1,40 @@
-//! Thin Tauri 2 shell over `pelickan-core`: pick a portal, search it.
-//! All logic lives in the core crate; this file only exposes it to the UI.
+//! Thin Tauri 2 shell over `pelickan-core`: pick a portal, search it, get
+//! everything that matches, follow it. All logic lives in the core crate;
+//! this file only exposes it to the UI and starts background work.
+
+use std::collections::HashSet;
+use std::path::PathBuf;
+use std::sync::{Arc, Mutex};
 
 use pelickan_core::crash;
+use pelickan_core::ops::{self, BulkQuery, FileJob};
+use pelickan_core::queue::{JobState, Queue};
 use pelickan_core::registry;
+use pelickan_core::runner::{self, Live};
+use pelickan_core::store::Dirs;
+use pelickan_core::watch::{self, Watch, Watches};
 use pelickan_core::{DatasetQuery, Site};
 use serde::Serialize;
+
+/// Datasets a plan walks at most.
+const PLAN_MAX: u64 = 5000;
+/// Downloads at once.
+const PARALLEL: usize = 3;
+
+/// A planned get waiting for the person to press the button.
+struct StoredPlan {
+    site_id: String,
+    text: String,
+    placeholder: PathBuf,
+    jobs: Vec<FileJob>,
+}
+
+#[derive(Default)]
+struct AppState {
+    plan: Mutex<Option<StoredPlan>>,
+    live: Live,
+    running: Arc<Mutex<HashSet<String>>>,
+}
 
 #[derive(Serialize)]
 struct Portal {
@@ -32,7 +62,11 @@ struct SearchOut {
 fn portals() -> Vec<Portal> {
     registry::built_ins()
         .into_iter()
-        .map(|t| Portal { id: t.id, name: t.name, summary: t.summary })
+        .map(|t| Portal {
+            id: t.id,
+            name: t.name,
+            summary: t.summary,
+        })
         .collect()
 }
 
@@ -57,7 +91,369 @@ async fn search(portal: String, text: String) -> Result<SearchOut, String> {
             modified: d.modified().map(str::to_string),
         })
         .collect();
-    Ok(SearchOut { count: res.count, hits })
+    Ok(SearchOut {
+        count: res.count,
+        hits,
+    })
+}
+
+#[derive(Serialize)]
+struct TypeCount {
+    ext: String,
+    count: u64,
+}
+
+#[derive(Serialize)]
+struct PlanOut {
+    datasets: u64,
+    files: u64,
+    known_bytes: u64,
+    unknown: u64,
+    types: Vec<TypeCount>,
+    dest: String,
+}
+
+/// Work out every file a search matches, so the person sees "Get all N files".
+#[tauri::command]
+async fn plan(state: tauri::State<'_, AppState>, portal: String, text: String) -> Result<PlanOut, String> {
+    let template = registry::bundled(&portal).ok_or_else(|| format!("unknown portal {portal}"))?;
+    let site = Site::new(template);
+    let placeholder = PathBuf::from("/pelickan-plan");
+    let root = placeholder.join(ops::site_dir(&site.template));
+    let q = BulkQuery {
+        text: Some(text.as_str()).filter(|t| !t.is_empty()),
+        ..Default::default()
+    };
+    let (jobs, datasets) = ops::plan_bulk(&site, &root, &q, PLAN_MAX, &|_| true, |_, _| {})
+        .await
+        .map_err(|e| e.to_string())?;
+    let out = PlanOut {
+        datasets,
+        files: jobs.len() as u64,
+        known_bytes: jobs.iter().filter_map(|j| j.size.map(|s| s.bytes())).sum(),
+        unknown: jobs.iter().filter(|j| j.size.is_none()).count() as u64,
+        types: runner::types_of(&jobs)
+            .into_iter()
+            .map(|(ext, count)| TypeCount { ext, count })
+            .collect(),
+        dest: default_dest(),
+    };
+    *state.plan.lock().expect("plan lock") = Some(StoredPlan {
+        site_id: site.template.id.clone(),
+        text,
+        placeholder,
+        jobs,
+    });
+    Ok(out)
+}
+
+#[tauri::command]
+fn default_dest() -> String {
+    Dirs::resolve(None, None).downloads.display().to_string()
+}
+
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+#[tauri::command]
+async fn pick_folder(app: tauri::AppHandle) -> Option<String> {
+    use tauri_plugin_dialog::DialogExt;
+    let (tx, rx) = std::sync::mpsc::channel();
+    app.dialog().file().pick_folder(move |p| {
+        let _ = tx.send(p.map(|p| p.to_string()));
+    });
+    tauri::async_runtime::spawn_blocking(move || rx.recv().ok().flatten())
+        .await
+        .ok()
+        .flatten()
+}
+
+#[cfg(any(target_os = "android", target_os = "ios"))]
+#[tauri::command]
+async fn pick_folder() -> Option<String> {
+    None
+}
+
+#[derive(Serialize)]
+struct StartOut {
+    queued: usize,
+}
+
+/// Queue the planned files (only the chosen types) under `dest`, start
+/// downloading, and optionally follow the search.
+#[tauri::command]
+async fn start(
+    app: tauri::AppHandle,
+    state: tauri::State<'_, AppState>,
+    exts: Vec<String>,
+    dest: String,
+    follow: bool,
+    sync: bool,
+) -> Result<StartOut, String> {
+    let p = state
+        .plan
+        .lock()
+        .expect("plan lock")
+        .take()
+        .ok_or("search again first")?;
+    let dest = PathBuf::from(dest);
+    let mut jobs = p.jobs;
+    runner::rebase(&mut jobs, &p.placeholder, &dest);
+    let jobs = runner::keep_types(jobs, &exts);
+    let data = data_dir();
+    let n = runner::enqueue(&data, &p.site_id, &jobs)?;
+    if follow {
+        let name = if p.text.is_empty() {
+            p.site_id.clone()
+        } else {
+            p.text.clone()
+        };
+        let mut w = Watch::new(
+            &p.site_id,
+            &name,
+            Some(p.text.clone()).filter(|t| !t.is_empty()),
+            dest,
+        );
+        w.exts = exts;
+        w.get_new = sync;
+        let mut all = Watches::open(&data)?;
+        let id = all.add(w);
+        all.save()?;
+        // The first scan only records what is already there.
+        let (d, a) = (data.clone(), app.clone());
+        tauri::async_runtime::spawn(async move {
+            let _ = scan_one(&d, &id).await;
+            kick_all(&a);
+        });
+    }
+    kick(&app, &p.site_id);
+    Ok(StartOut { queued: n })
+}
+
+async fn scan_one(data: &std::path::Path, id: &str) -> Result<watch::ScanResult, String> {
+    let mut all = Watches::open(data)?;
+    let mut w = all
+        .list
+        .iter()
+        .find(|w| w.id == id)
+        .cloned()
+        .ok_or("no such watch")?;
+    let (site, _) = runner::site_for(data, &w.site_id)?;
+    let r = watch::scan(data, &site, &mut w).await;
+    if let Err(e) = &r {
+        w.last_error = Some(e.clone());
+    }
+    if let Some(slot) = all.get_mut(id) {
+        *slot = w;
+    }
+    all.save()?;
+    r
+}
+
+/// Run a site's queued downloads in the background, once at a time.
+fn kick(app: &tauri::AppHandle, site_id: &str) {
+    use tauri::Manager;
+    let state = app.state::<AppState>();
+    if !state
+        .running
+        .lock()
+        .expect("running lock")
+        .insert(site_id.to_string())
+    {
+        return;
+    }
+    let (live, running, site_id) = (state.live.clone(), state.running.clone(), site_id.to_string());
+    tauri::async_runtime::spawn(async move {
+        let data = data_dir();
+        loop {
+            if let Ok((site, approved)) = runner::site_for(&data, &site_id) {
+                let _ = runner::run_queue(site, approved, data.clone(), live.clone(), PARALLEL).await;
+            }
+            // Files may have been added while this ran.
+            let more = Queue::open(&data)
+                .and_then(|q| q.list(Some(&site_id), &[JobState::Queued]))
+                .map(|v| !v.is_empty())
+                .unwrap_or(false);
+            if !more {
+                break;
+            }
+        }
+        running.lock().expect("running lock").remove(&site_id);
+    });
+}
+
+fn kick_all(app: &tauri::AppHandle) {
+    for id in runner::sites_with_queued(&data_dir()) {
+        kick(app, &id);
+    }
+}
+
+#[derive(Serialize)]
+struct JobOut {
+    id: i64,
+    label: String,
+    state: String,
+    error: Option<String>,
+    size: Option<u64>,
+    written: Option<u64>,
+    dest: String,
+}
+
+#[derive(Serialize)]
+struct WatchOut {
+    id: String,
+    name: String,
+    site: String,
+    notify: bool,
+    get_new: bool,
+    paused: bool,
+    last_scan: Option<u64>,
+    new_count: u64,
+    inbox: Vec<String>,
+    error: Option<String>,
+    dest: String,
+}
+
+#[derive(Serialize, Default)]
+struct Counts {
+    queued: u64,
+    done: u64,
+    failed: u64,
+    needs_person: u64,
+    blocked_host: u64,
+}
+
+#[derive(Serialize)]
+struct ActivityOut {
+    counts: Counts,
+    running: usize,
+    bytes_done: u64,
+    bytes_total: u64,
+    jobs: Vec<JobOut>,
+    watches: Vec<WatchOut>,
+    folder: Option<String>,
+}
+
+/// Everything the Activity view shows.
+#[tauri::command]
+fn activity(state: tauri::State<'_, AppState>) -> Result<ActivityOut, String> {
+    let data = data_dir();
+    let q = Queue::open(&data).map_err(|e| e.to_string())?;
+    let all = q.list(None, &[]).map_err(|e| e.to_string())?;
+    let live = state.live.lock().expect("live lock").clone();
+    let mut c = Counts::default();
+    let (mut done_b, mut total_b) = (0u64, 0u64);
+    for j in &all {
+        match j.state {
+            JobState::Queued => c.queued += 1,
+            JobState::Done => c.done += 1,
+            JobState::Failed => c.failed += 1,
+            JobState::NeedsPerson => c.needs_person += 1,
+            JobState::BlockedHost => c.blocked_host += 1,
+        }
+        let size = j.size.unwrap_or(0);
+        total_b += size;
+        match j.state {
+            JobState::Done => done_b += size,
+            _ => done_b += live.get(&j.id).map(|p| p.written).unwrap_or(0),
+        }
+    }
+    // Running first, then what needs attention, then queued, then the latest done.
+    let rank = |j: &pelickan_core::queue::Job| match (live.contains_key(&j.id), j.state) {
+        (true, _) => 0,
+        (_, JobState::NeedsPerson | JobState::BlockedHost | JobState::Failed) => 1,
+        (_, JobState::Queued) => 2,
+        _ => 3,
+    };
+    let mut sorted: Vec<&pelickan_core::queue::Job> = all.iter().collect();
+    sorted.sort_by_key(|j| (rank(j), if rank(j) == 3 { -j.id } else { j.id }));
+    let jobs = sorted
+        .into_iter()
+        .take(200)
+        .map(|j| JobOut {
+            id: j.id,
+            label: j.label.clone(),
+            state: if live.contains_key(&j.id) {
+                "running".into()
+            } else {
+                j.state.as_str().into()
+            },
+            error: j.error.clone(),
+            size: j.size,
+            written: live.get(&j.id).map(|p| p.written),
+            dest: j.dest.display().to_string(),
+        })
+        .collect();
+    let watches = Watches::open(&data)?
+        .list
+        .into_iter()
+        .map(|w| WatchOut {
+            id: w.id,
+            name: w.name,
+            site: w.site_id,
+            notify: w.notify,
+            get_new: w.get_new,
+            paused: w.paused,
+            last_scan: w.last_scan,
+            new_count: w.new_count,
+            inbox: w.inbox.into_iter().take(5).collect(),
+            error: w.last_error,
+            dest: w.dest.display().to_string(),
+        })
+        .collect();
+    let folder = all
+        .first()
+        .and_then(|j| j.dest.parent().map(|p| p.display().to_string()));
+    Ok(ActivityOut {
+        counts: c,
+        running: live.len(),
+        bytes_done: done_b,
+        bytes_total: total_b,
+        jobs,
+        watches,
+        folder,
+    })
+}
+
+/// Put failed files back in the queue and carry on.
+#[tauri::command]
+fn retry(app: tauri::AppHandle) -> Result<usize, String> {
+    let n = runner::requeue_failed(&data_dir(), None)?;
+    kick_all(&app);
+    Ok(n)
+}
+
+#[tauri::command]
+fn open_folder(path: String) -> Result<(), String> {
+    std::fs::create_dir_all(&path).map_err(|e| e.to_string())?;
+    pelickan_core::feedback::open_in_browser(&path)
+}
+
+/// `what`: "notify", "get_new", "paused" (toggled to `on`), "seen" (clears the
+/// new count), "remove", or "scan" (check now).
+#[tauri::command]
+async fn watch_set(app: tauri::AppHandle, id: String, what: String, on: bool) -> Result<(), String> {
+    let data = data_dir();
+    if what == "scan" {
+        scan_one(&data, &id).await?;
+        kick_all(&app);
+        return Ok(());
+    }
+    let mut all = Watches::open(&data)?;
+    if what == "remove" {
+        all.remove(&id);
+    } else {
+        let w = all.get_mut(&id).ok_or("no such follow")?;
+        match what.as_str() {
+            "notify" => w.notify = on,
+            "get_new" => w.get_new = on,
+            "paused" => w.paused = on,
+            "seen" => {
+                w.new_count = 0;
+                w.inbox.clear();
+            }
+            _ => return Err("unknown change".into()),
+        }
+    }
+    all.save()
 }
 
 #[tauri::command]
@@ -81,7 +477,10 @@ fn data_dir() -> std::path::PathBuf {
 #[tauri::command]
 fn crash_pending() -> Option<CrashPending> {
     let (_, r) = crash::unsent(&data_dir())?;
-    Some(CrashPending { environment: r.environment(), body: r.issue_body() })
+    Some(CrashPending {
+        environment: r.environment(),
+        body: r.issue_body(),
+    })
 }
 
 /// `action` is "send" (opens a prefilled GitHub issue), "dismiss" or "never".
@@ -106,8 +505,41 @@ fn crash_resolve(action: String) -> Result<(), String> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     crash::install_hook("desktop", data_dir(), || {});
-    tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![portals, search, feedback, crash_pending, crash_resolve])
+    let builder = tauri::Builder::default().manage(AppState::default());
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    let builder = builder.plugin(tauri_plugin_dialog::init());
+    builder
+        .setup(|app| {
+            // Pick up where the last run stopped, then check follows now and every ten minutes.
+            let handle = app.handle().clone();
+            kick_all(&handle);
+            tauri::async_runtime::spawn(async move {
+                loop {
+                    if let Ok((sites, _)) = watch::scan_due(&data_dir()).await {
+                        for id in sites {
+                            kick(&handle, &id);
+                        }
+                    }
+                    tokio::time::sleep(std::time::Duration::from_secs(600)).await;
+                }
+            });
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            portals,
+            search,
+            plan,
+            default_dest,
+            pick_folder,
+            start,
+            activity,
+            retry,
+            open_folder,
+            watch_set,
+            feedback,
+            crash_pending,
+            crash_resolve
+        ])
         .build(tauri::generate_context!())
         .expect("error while building Pelickan")
         .run(|_app, event| {

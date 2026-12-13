@@ -7,37 +7,75 @@
 <style>
   /* shadcn/ui zinc tokens per docs/design/DESIGN.md (no build step, plain CSS) */
   :root { --bg:#fff; --fg:#09090b; --muted:#f4f4f5; --muted-fg:#71717a; --border:#e4e4e7;
-          --primary:#18181b; --accent:#ffc72c; --radius:6px; }
+          --primary:#18181b; --primary-fg:#fafafa; --accent:#ffc72c; --warn:#c2410c; --bad:#b91c1c; --ok:#15803d; --radius:8px; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#09090b; --fg:#fafafa; --muted:#27272a; --muted-fg:#a1a1aa; --border:#27272a; --primary:#fafafa; }
-    button { color:#18181b !important; }
+    :root { --bg:#09090b; --fg:#fafafa; --muted:#18181b; --muted-fg:#a1a1aa; --border:#27272a; --primary:#fafafa; --primary-fg:#18181b;
+            --warn:#fb923c; --bad:#f87171; --ok:#4ade80; }
   }
   * { box-sizing:border-box; }
   body { margin:0; font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--fg); background:var(--bg);
          padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
-  header { border-bottom:1px solid var(--border); padding:12px 16px; display:flex; align-items:center; gap:8px; font-weight:600; }
+  header { border-bottom:1px solid var(--border); padding:10px 16px; display:flex; align-items:center; gap:16px; position:sticky; top:0; background:var(--bg); z-index:5; }
+  header .brand { font-weight:600; display:flex; align-items:center; gap:8px; }
   header .dot { width:8px; height:8px; border-radius:50%; background:var(--accent); }
-  header small { color:var(--muted-fg); font-weight:400; margin-left:auto; }
-  main { padding:16px; max-width:720px; margin:0 auto; }
-  form { display:flex; flex-direction:column; gap:8px; margin-bottom:16px; }
-  select, input, button { font:inherit; height:40px; padding:0 12px; border:1px solid var(--border); border-radius:var(--radius);
+  nav { display:flex; gap:4px; margin-left:auto; }
+  nav button { height:32px; background:transparent; color:var(--muted-fg); border-color:transparent; font-weight:500; }
+  nav button[aria-current="true"] { color:var(--fg); background:var(--muted); }
+  .badge { display:inline-block; min-width:18px; padding:0 6px; margin-left:6px; border-radius:9px; background:var(--accent); color:#09090b; font-size:11px; line-height:18px; text-align:center; }
+  main { padding:20px 16px 40px; max-width:760px; margin:0 auto; }
+  h1 { font-size:20px; margin:8px 0 4px; letter-spacing:-.01em; }
+  .lead { color:var(--muted-fg); margin:0 0 16px; }
+  form { display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap; }
+  form select { flex:1 1 100%; }
+  form input { flex:1 1 200px; }
+  select, input[type=search], input[type=text], button { font:inherit; height:40px; padding:0 12px; border:1px solid var(--border); border-radius:var(--radius);
          background:var(--bg); color:var(--fg); }
   select:focus, input:focus, button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-  button { background:var(--primary); color:#fff; border-color:var(--primary); font-weight:500; cursor:pointer; }
-  button:hover { opacity:.9; }
-  .hit { border:1px solid var(--border); border-radius:var(--radius); padding:12px; margin-bottom:8px; }
-  .hit:hover { background:var(--muted); }
-  .hit h3 { margin:0 0 2px; font-size:14px; font-weight:600; }
+  button { cursor:pointer; font-weight:500; }
+  button.primary { background:var(--primary); color:var(--primary-fg); border-color:var(--primary); }
+  button.primary:hover { opacity:.9; }
+  button.big { height:48px; width:100%; font-size:15px; }
+  button.link { height:auto; padding:0; border:0; background:none; color:var(--muted-fg); text-decoration:underline; font-weight:400; }
+  button:disabled { opacity:.5; cursor:default; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 12px; }
+  .chip { height:28px; padding:0 10px; border-radius:14px; font-size:12px; color:var(--muted-fg); }
+  .chip[aria-pressed="true"] { background:var(--muted); color:var(--fg); border-color:var(--fg); }
+  .card { border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin:12px 0; }
+  .card.accent { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .grow { flex:1; min-width:0; }
   .meta { color:var(--muted-fg); font-size:12px; }
   .meta a { color:inherit; }
+  .hit { border:1px solid var(--border); border-radius:var(--radius); padding:10px 12px; margin-bottom:6px; }
+  .hit h3 { margin:0 0 2px; font-size:14px; font-weight:600; }
+  label.check { display:flex; gap:8px; align-items:flex-start; margin:6px 0; cursor:pointer; }
+  label.check input { margin-top:4px; }
+  .bar { height:8px; border-radius:4px; background:var(--muted); overflow:hidden; margin:8px 0; }
+  .bar > i { display:block; height:100%; background:var(--accent); transition:width .4s; }
+  .job { display:flex; gap:8px; padding:6px 0; border-bottom:1px solid var(--border); align-items:center; }
+  .job .name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tag { font-size:11px; padding:0 8px; border-radius:10px; border:1px solid var(--border); color:var(--muted-fg); white-space:nowrap; }
+  .tag.running { border-color:var(--accent); color:var(--fg); }
+  .tag.done { color:var(--ok); } .tag.failed { color:var(--bad); }
+  .tag.needs_person, .tag.blocked_host { color:var(--warn); border-color:var(--warn); }
+  .banner { border:1px solid var(--warn); border-radius:var(--radius); padding:12px; margin:12px 0; }
   #crash { border:1px solid var(--accent); border-radius:var(--radius); padding:12px; margin-bottom:16px; }
   #crash pre { max-height:160px; overflow:auto; background:var(--muted); padding:8px; border-radius:var(--radius); font-size:12px; white-space:pre-wrap; }
   #crash button { margin-right:8px; }
-  #status { color:var(--muted-fg); font-size:12px; margin-bottom:8px; }
+  .spin { display:inline-block; width:12px; height:12px; border:2px solid var(--border); border-top-color:var(--fg); border-radius:50%; animation:s .8s linear infinite; vertical-align:-1px; margin-right:6px; }
+  @keyframes s { to { transform:rotate(360deg); } }
+  [hidden] { display:none !important; }
+  h2 { font-size:13px; margin:24px 0 4px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted-fg); }
 </style>
 </head>
 <body>
-<header><span class="dot"></span>Pelickan<small>test build</small></header>
+<header>
+  <span class="brand"><span class="dot"></span>Pelickan</span>
+  <nav>
+    <button data-tab="find" aria-current="true">Find</button>
+    <button data-tab="activity">Activity<span class="badge" id="badge" hidden></span></button>
+  </nav>
+</header>
 <main>
   <div id="crash" hidden>
     <strong>Pelickan closed unexpectedly. Send an anonymous report?</strong>
@@ -48,14 +86,49 @@
     <button data-crash="dismiss">Not now</button>
     <button data-crash="never">Don't ask again</button>
   </div>
-  <form id="f">
-    <select id="portal"></select>
-    <input id="q" type="search" placeholder="Search datasets">
-    <button type="submit">Search</button>
-  </form>
-  <div id="status"></div>
-  <div id="out"></div>
-  <p class="meta">Feedback:
+
+  <section id="find">
+    <h1>What do you want to collect?</h1>
+    <p class="lead">Search an open-data portal. Pelickan can download every file that matches, and keep following it for new ones.</p>
+    <form id="f">
+      <select id="portal" aria-label="Portal"></select>
+      <input id="q" type="search" placeholder="For example: annual report" autofocus>
+      <button class="primary" type="submit">Search</button>
+    </form>
+    <div class="chips" id="examples" aria-label="Examples"></div>
+    <div id="status" class="meta"></div>
+    <div id="plan" class="card accent" hidden>
+      <div class="row"><div class="grow"><strong id="plan-title"></strong><div class="meta" id="plan-sub"></div></div></div>
+      <div class="meta" style="margin-top:12px">File types</div>
+      <div class="chips" id="types"></div>
+      <div class="row" style="margin:4px 0 8px">
+        <span class="meta">Save to</span>
+        <input id="dest" type="text" class="grow" aria-label="Folder">
+        <button type="button" id="pick">Change…</button>
+      </div>
+      <label class="check"><input type="checkbox" id="follow"><span><strong>Follow this search</strong><br><span class="meta">Check now and then, and tell me when new files appear.</span></span></label>
+      <label class="check" id="sync-row" hidden><input type="checkbox" id="sync"><span><strong>Download new files automatically</strong><br><span class="meta">Same types, same folder. Checked when Pelickan opens and every few hours while it runs.</span></span></label>
+      <button class="primary big" id="go" style="margin-top:12px"></button>
+    </div>
+    <div id="out"></div>
+  </section>
+
+  <section id="activity" hidden>
+    <div id="act-empty" class="lead" hidden>Nothing yet. Search for something on Find, then choose Get all.</div>
+    <div id="act-main" hidden>
+      <h1 id="act-title"></h1>
+      <div class="bar"><i id="act-bar" style="width:0"></i></div>
+      <div class="row"><span class="meta grow" id="act-sub"></span>
+        <button id="open-folder">Open folder</button>
+        <button id="retry" hidden>Retry failed</button></div>
+      <div id="needs" class="banner" hidden></div>
+      <div id="follows-wrap" hidden><h2>Following</h2><div id="follows"></div></div>
+      <h2>Files</h2>
+      <div id="jobs"></div>
+    </div>
+  </section>
+
+  <p class="meta" style="margin-top:32px">Feedback:
     <a href="#" data-fb="bug">report a bug</a> ·
     <a href="#" data-fb="idea">suggest an idea</a> ·
     <a href="#" data-fb="portal">request a portal</a> ·
@@ -66,36 +139,143 @@
   const { invoke } = window.__TAURI__.core;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const num = (n) => Number(n).toLocaleString();
+  const bytes = (n) => { if (!n) return "0 B"; const u = ["B","KB","MB","GB","TB"]; let i = 0; while (n >= 1024 && i < 4) { n /= 1024; i++; } return (i ? n.toFixed(n < 10 ? 1 : 0) : n) + " " + u[i]; };
+  const ago = (t) => { if (!t) return "not checked yet"; const s = Math.max(0, Date.now()/1000 - t); return s < 90 ? "just now" : s < 5400 ? Math.round(s/60) + " min ago" : s < 129600 ? Math.round(s/3600) + " h ago" : Math.round(s/86400) + " days ago"; };
+  const err = (e) => { $("status").textContent = "Something went wrong: " + e; };
+  let plan = null, chosen = new Set(), tab = "find", lastRunning = null;
+
+  /* ---------- tabs ---------- */
+  function show(t) {
+    tab = t;
+    $("find").hidden = t !== "find"; $("activity").hidden = t !== "activity";
+    document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-current", String(b.dataset.tab === t)));
+    refresh();
+  }
+  document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => show(b.dataset.tab)));
+
+  /* ---------- start-up ---------- */
+  const EXAMPLES = { "au.qld.gsq-reports": ["annual report", "mining journal", "coal", "gold"] };
   (async () => {
-    for (const p of await invoke("portals")) {
-      const o = document.createElement("option");
-      o.value = p.id; o.textContent = p.name; $("portal").append(o);
-    }
+    const ps = await invoke("portals");
+    ps.sort((a, b) => (b.id.includes("gsq") ? 1 : 0) - (a.id.includes("gsq") ? 1 : 0));
+    for (const p of ps) { const o = document.createElement("option"); o.value = p.id; o.textContent = p.name; $("portal").append(o); }
+    examples();
   })();
+  function examples() {
+    const list = EXAMPLES[$("portal").value] || [];
+    $("examples").innerHTML = list.map(x => `<button type="button" class="chip" data-ex="${esc(x)}">${esc(x)}</button>`).join("");
+    $("examples").querySelectorAll("[data-ex]").forEach(b => b.addEventListener("click", () => { $("q").value = b.dataset.ex; $("f").requestSubmit(); }));
+  }
+  $("portal").addEventListener("change", examples);
   (async () => {
     const c = await invoke("crash_pending").catch(() => null);
     if (!c) return;
-    $("crash-body").textContent = c.environment + "\n" + c.body;
-    $("crash").hidden = false;
+    $("crash-body").textContent = c.environment + "\n" + c.body; $("crash").hidden = false;
   })();
   document.querySelectorAll("[data-crash]").forEach(b => b.addEventListener("click", async () => {
-    try { await invoke("crash_resolve", { action: b.dataset.crash }); $("crash").hidden = true; }
-    catch (err) { $("status").textContent = "Error: " + err; }
+    try { await invoke("crash_resolve", { action: b.dataset.crash }); $("crash").hidden = true; } catch (e) { err(e); }
   }));
-  $("f").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    $("status").textContent = "Searching…"; $("out").innerHTML = "";
-    try {
-      const r = await invoke("search", { portal: $("portal").value, text: $("q").value.trim() });
-      $("status").textContent = `${r.count} datasets` + (r.count > r.hits.length ? ` (showing ${r.hits.length})` : "");
-      $("out").innerHTML = r.hits.map(h => `<div class="hit"><h3>${esc(h.title)}</h3>
-        <div class="meta">${esc(h.organization)} · ${esc(h.formats.join(", "))} · ${esc((h.modified||"").slice(0,10))}</div></div>`).join("");
-    } catch (err) { $("status").textContent = "Error: " + err; }
-  });
   document.querySelectorAll("[data-fb]").forEach(a => a.addEventListener("click", (e) => {
     e.preventDefault();
-    invoke("feedback", { kind: a.dataset.fb, portal: $("portal").value || null }).catch(err => { $("status").textContent = "Error: " + err; });
+    invoke("feedback", { kind: a.dataset.fb, portal: $("portal").value || null }).catch(err);
   }));
+
+  /* ---------- find: search, then plan ---------- */
+  let searchId = 0;
+  $("f").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const mine = ++searchId, portal = $("portal").value, text = $("q").value.trim();
+    $("plan").hidden = true; plan = null; $("out").innerHTML = "";
+    $("status").innerHTML = `<span class="spin"></span>Searching…`;
+    try {
+      const r = await invoke("search", { portal, text });
+      if (mine !== searchId) return;
+      $("status").innerHTML = r.count ? `<span class="spin"></span>${num(r.count)} datasets match. Counting their files…` : "No datasets match. Try fewer words.";
+      $("out").innerHTML = r.hits.map(h => `<div class="hit"><h3>${esc(h.title)}</h3>
+        <div class="meta">${esc(h.organization)} · ${esc(h.formats.join(", "))} · ${esc((h.modified||"").slice(0,10))}</div></div>`).join("")
+        + (r.count > r.hits.length ? `<p class="meta">Showing ${r.hits.length} of ${num(r.count)}. Get all takes every match, not just these.</p>` : "");
+      if (!r.count) return;
+      const p = await invoke("plan", { portal, text });
+      if (mine !== searchId) return;
+      plan = p; chosen = new Set(p.types.map(t => t.ext));
+      $("status").textContent = "";
+      $("dest").value = p.dest;
+      drawPlan();
+    } catch (e2) { if (mine === searchId) err(e2); }
+  });
+  function drawPlan() {
+    const sel = plan.types.filter(t => chosen.has(t.ext)), n = sel.reduce((a, t) => a + t.count, 0);
+    $("plan").hidden = false;
+    $("plan-title").textContent = `${num(plan.files)} files in ${num(plan.datasets)} datasets`;
+    $("plan-sub").textContent = (plan.known_bytes ? `About ${bytes(plan.known_bytes)}` : "Size not listed") + (plan.unknown ? `, ${num(plan.unknown)} files of unknown size` : "");
+    $("types").innerHTML = plan.types.map(t => `<button type="button" class="chip" aria-pressed="${chosen.has(t.ext)}" data-ext="${esc(t.ext)}">${esc(t.ext)} · ${num(t.count)}</button>`).join("");
+    $("types").querySelectorAll("[data-ext]").forEach(b => b.addEventListener("click", () => { chosen.has(b.dataset.ext) ? chosen.delete(b.dataset.ext) : chosen.add(b.dataset.ext); drawPlan(); }));
+    $("go").textContent = n ? `Get all ${num(n)} files` : "Choose at least one file type";
+    $("go").disabled = !n;
+  }
+  $("follow").addEventListener("change", () => { $("sync-row").hidden = !$("follow").checked; if (!$("follow").checked) $("sync").checked = false; });
+  $("pick").addEventListener("click", async () => { const p = await invoke("pick_folder").catch(() => null); if (p) $("dest").value = p; });
+  $("go").addEventListener("click", async () => {
+    $("go").disabled = true;
+    try {
+      const all = plan.types.length === chosen.size;
+      await invoke("start", { exts: all ? [] : [...chosen], dest: $("dest").value, follow: $("follow").checked, sync: $("sync").checked });
+      $("plan").hidden = true; $("out").innerHTML = ""; $("status").textContent = ""; plan = null;
+      show("activity");
+    } catch (e) { err(e); $("go").disabled = false; }
+  });
+
+  /* ---------- activity ---------- */
+  let folder = null;
+  async function refresh() {
+    let a; try { a = await invoke("activity"); } catch { return; }
+    const c = a.counts, total = c.queued + c.done + c.failed + c.needs_person + c.blocked_host;
+    const waiting = c.queued + a.running * 0, newN = a.watches.reduce((s, w) => s + w.new_count, 0);
+    const attention = c.failed + c.needs_person + c.blocked_host;
+    const b = $("badge"); const n = c.queued + attention + newN;
+    b.hidden = !n; b.textContent = n;
+    if (tab !== "activity") return;
+    folder = a.folder;
+    $("act-empty").hidden = total > 0 || a.watches.length > 0; $("act-main").hidden = !(total > 0 || a.watches.length > 0);
+    const left = c.queued;
+    $("act-title").textContent = !total ? "Following" : left ? `Getting ${num(left)} more file${left === 1 ? "" : "s"}` : attention ? "Paused: some files need you" : "All done";
+    $("act-bar").style.width = (a.bytes_total ? Math.min(100, a.bytes_done / a.bytes_total * 100) : total ? c.done / total * 100 : 0) + "%";
+    $("act-sub").textContent = `${num(c.done)} of ${num(total)} files · ${bytes(a.bytes_done)}${a.bytes_total ? " of about " + bytes(a.bytes_total) : ""}`;
+    $("open-folder").hidden = !folder; $("retry").hidden = !(c.failed + c.needs_person);
+    const nb = $("needs");
+    if (c.needs_person) { nb.hidden = false; nb.innerHTML = `<strong>${num(c.needs_person)} file${c.needs_person === 1 ? "" : "s"} waiting on a check from the portal.</strong><div class="meta">Some portals ask you to confirm you are a person before they hand out files. Open the portal in your browser, pass the check once, then press Retry failed. Pelickan never sees what you type there.</div>`; }
+    else if (c.blocked_host) { nb.hidden = false; nb.innerHTML = `<strong>${num(c.blocked_host)} file${c.blocked_host === 1 ? "" : "s"} are on a site this portal does not list.</strong><div class="meta">Pelickan skipped them to be safe.</div>`; }
+    else nb.hidden = true;
+    $("follows-wrap").hidden = !a.watches.length;
+    $("follows").innerHTML = a.watches.map(w => `<div class="card"><div class="row"><div class="grow"><strong>${esc(w.name)}</strong>
+        <div class="meta">${w.paused ? "Paused" : "Checked " + ago(w.last_scan)}${w.new_count ? ` · <strong>${num(w.new_count)} new</strong>` : ""}${w.error ? ` · ${esc(w.error)}` : ""}</div>
+        ${w.inbox.length ? `<div class="meta">${w.inbox.map(esc).join(", ")}${w.new_count > w.inbox.length ? "…" : ""}</div>` : ""}</div>
+        ${w.new_count ? `<button data-w="${esc(w.id)}" data-what="seen" data-on="true">Mark seen</button>` : ""}
+        <button data-w="${esc(w.id)}" data-what="scan" data-on="true">Check now</button></div>
+      <label class="check"><input type="checkbox" data-w="${esc(w.id)}" data-what="notify" ${w.notify ? "checked" : ""}><span>Tell me about new files</span></label>
+      <label class="check"><input type="checkbox" data-w="${esc(w.id)}" data-what="get_new" ${w.get_new ? "checked" : ""}><span>Download new files automatically to <span class="meta">${esc(w.dest)}</span></span></label>
+      <div class="row"><button class="link" data-w="${esc(w.id)}" data-what="paused" data-on="${!w.paused}">${w.paused ? "Resume" : "Pause"}</button>
+        <button class="link" data-w="${esc(w.id)}" data-what="remove" data-on="true">Stop following</button></div></div>`).join("");
+    $("jobs").innerHTML = a.jobs.map(j => {
+      const pct = j.state === "running" && j.size && j.written ? ` ${Math.min(99, Math.round(j.written / j.size * 100))}%` : "";
+      return `<div class="job"><span class="name" title="${esc(j.dest)}">${esc(j.label)}</span>
+        <span class="meta">${j.size ? bytes(j.size) : ""}</span><span class="tag ${esc(j.state)}" title="${esc(j.error || "")}">${esc(label(j.state))}${pct}</span></div>`;
+    }).join("") + (total > a.jobs.length ? `<p class="meta">Showing ${a.jobs.length} of ${num(total)} files.</p>` : "");
+  }
+  const label = (s) => ({ queued: "Waiting", running: "Downloading", done: "Done", failed: "Failed", needs_person: "Needs you", blocked_host: "Skipped" }[s] || s);
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-w]"); if (!b || b.tagName === "INPUT") return;
+    try { await invoke("watch_set", { id: b.dataset.w, what: b.dataset.what, on: b.dataset.on === "true" }); } catch (x) { alert(x); }
+    refresh();
+  });
+  document.addEventListener("change", async (e) => {
+    const i = e.target; if (!i.dataset || !i.dataset.w || i.type !== "checkbox") return;
+    try { await invoke("watch_set", { id: i.dataset.w, what: i.dataset.what, on: i.checked }); } catch (x) { alert(x); }
+  });
+  $("open-folder").addEventListener("click", () => folder && invoke("open_folder", { path: folder }).catch(err));
+  $("retry").addEventListener("click", async () => { await invoke("retry").catch(err); refresh(); });
+  setInterval(refresh, 1000); refresh();
 </script>
 </body>
 </html>
