@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/drksci/pelickan/schema/template.v1.json",
+  "title": "Pelickan site template, schema 1",
+  "description": "A Pelickan site template: data only, no code. Field reference: docs/template-schema.md.",
+  "type": "object",
+  "required": ["schema", "id", "version", "name", "site", "hosts"],
+  "additionalProperties": false,
+  "patternProperties": { "^x-": true },
+  "properties": {
+    "schema": { "const": 1 },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(\\.[a-z0-9][a-z0-9-]*)+$",
+      "maxLength": 100
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?(\\+[0-9A-Za-z.-]+)?$"
+    },
+    "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "summary": { "type": "string", "maxLength": 200 },
+    "publisher": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": { "^x-": true },
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "official": { "type": "boolean" }
+      }
+    },
+    "notice": { "type": "string", "maxLength": 300 },
+    "site": {
+      "type": "object",
+      "required": ["url"],
+      "additionalProperties": false,
+      "patternProperties": { "^x-": true },
+      "properties": {
+        "url": { "type": "string", "pattern": "^https://[^/?#\\s]+(/[^?#\\s]*[^/?#\\s])?$" },
+        "apiPath": { "type": "string", "pattern": "^/([^?#\\s]*/)?$" }
+      }
+    },
+    "hosts": {
+      "type": "object",
+      "required": ["api"],
+      "additionalProperties": false,
+      "patternProperties": { "^x-": true },
+      "properties": {
+        "api": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/hostname" }
+        },
+        "files": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/hostRule" }
+        }
+      }
+    },
+    "http": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": { "^x-": true },
+      "properties": {
+        "pageSize": { "type": "integer", "minimum": 1, "maximum": 1000 },
+        "maxConcurrent": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "minIntervalMs": { "type": "integer", "minimum": 0, "maximum": 60000 }
+      }
+    },
+    "auth": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": { "^x-": true },
+      "properties": {
+        "header": { "type": "string", "pattern": "^[A-Za-z0-9-]+$" }
+      }
+    },
+    "nouns": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": { "^x-": true },
+      "properties": {
+        "collection": { "$ref": "#/$defs/noun" },
+        "dataset": { "$ref": "#/$defs/noun" },
+        "resource": { "$ref": "#/$defs/noun" }
+      }
+    },
+    "collections": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": { "^x-": true },
+      "properties": {
+        "source": { "enum": ["facet", "organizations", "groups", "tags", "all"] },
+        "field": { "type": "string", "minLength": 1 },
+        "q": { "type": "string" },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 1000 },
+        "label": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "slug": { "type": "string" },
+        "filter": { "type": "string" },
+        "fallback": { "enum": ["organizations", "groups", "tags", "all"] }
+      },
+      "if": { "properties": { "source": { "const": "facet" } }, "required": ["source"] },
+      "then": { "required": ["field"] }
+    },
+    "datasets": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": { "^x-": true },
+      "properties": {
+        "sort": { "type": "string" },
+        "columns": { "type": "array", "items": { "type": "string" } },
+        "searchFields": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "facets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["field"],
+        "additionalProperties": false,
+        "patternProperties": { "^x-": true },
+        "properties": {
+          "field": { "type": "string", "minLength": 1 },
+          "label": { "type": "string" },
+          "kind": { "enum": ["terms", "dateRange"] },
+          "format": { "enum": ["uriTail"] }
+        }
+      }
+    },
+    "fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["field"],
+        "additionalProperties": false,
+        "patternProperties": { "^x-": true },
+        "properties": {
+          "field": { "type": "string", "minLength": 1 },
+          "label": { "type": "string" },
+          "format": { "enum": ["text", "uriTail", "date", "list", "email", "url"] }
+        }
+      }
+    },
+    "files": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": { "^x-": true },
+      "properties": {
+        "link": { "enum": ["url", "download_url"] },
+        "session": { "enum": ["none", "browser"] },
+        "unavailable": { "type": "string", "maxLength": 300 },
+        "downloadUrl": { "type": "string" },
+        "downloadUrlMode": { "enum": ["prefer", "fallback", "off"] },
+        "sizeField": { "type": "string" },
+        "formats": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "layout": { "type": "string", "minLength": 1 }
+      }
+    },
+    "datastore": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": { "^x-": true },
+      "properties": { "preview": { "type": "boolean" } }
+    },
+    "spatial": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": { "^x-": true },
+      "properties": {
+        "geometryField": { "type": "string" },
+        "search": { "enum": ["ext_bbox", "none"] }
+      }
+    },
+    "citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": { "^x-": true },
+      "properties": {
+        "type": { "enum": ["misc", "techreport", "dataset"] },
+        "institution": { "type": "string" },
+        "url": { "type": "string" }
+      }
+    },
+    "refresh": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": { "^x-": true },
+      "properties": { "suggestedMinutes": { "type": "integer", "minimum": 5 } }
+    },
+    "branding": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": { "^x-": true },
+      "properties": {
+        "accent": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "tagline": { "type": "string", "maxLength": 80 },
+        "host": { "type": "string", "maxLength": 60 },
+        "motd": {
+          "type": "array",
+          "maxItems": 20,
+          "items": { "type": "string", "maxLength": 120 }
+        },
+        "logo": { "type": "string" }
+      }
+    },
+    "ai": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": { "^x-": true },
+      "properties": { "policy": { "enum": ["any", "local-only", "off"] } }
+    }
+  },
+  "$defs": {
+    "hostname": {
+      "type": "string",
+      "pattern": "^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]([a-z0-9-]{0,61}[a-z0-9])?$"
+    },
+    "hostRule": {
+      "type": "string",
+      "pattern": "^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]([a-z0-9-]{0,61}[a-z0-9])?(:[0-9]{1,5})?(/[^\\s?#]*/)?$"
+    },
+    "noun": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": { "type": "string", "minLength": 1, "maxLength": 40 }
+    }
+  }
+}

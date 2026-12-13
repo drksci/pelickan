@@ -1,5 +1,7 @@
 # Fetch prototype
 
+> Promoted on 13 December 2026: this code now lives in `crates/pelickan-core/src/fetch.rs`, with its tests in `crates/pelickan-core/tests/fetch.rs`. The prototype is kept as the record of the live runs below.
+
 Throwaway prototype of Pelickan's generic file fetch, described in [Architecture: File fetch](../../docs/architecture.md#file-fetch). Not part of the workspace; the download worker in `pelickan-core` should start from it and then this folder can go.
 
 What it does, for any CKAN portal:

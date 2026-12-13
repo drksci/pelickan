@@ -1,0 +1,1008 @@
+//! The CLI commands. Human output by default, `--json` for scripts.
+
+use std::io::{IsTerminal, Read, Write};
+use std::sync::Arc;
+
+use anyhow::{bail, Context as _, Result};
+use pelickan_core::fetch::{self, Progress, SitePolicy};
+use pelickan_core::store::{Dirs, Sessions, Store, StoreError};
+use pelickan_core::template::{self, SessionMode};
+use pelickan_core::{probe, registry, CkanError, Collection, Dataset, DatasetQuery, Site, Template};
+use serde_json::json;
+use tokio::sync::Semaphore;
+use url::Url;
+
+use crate::ops::{self, FileJob, Outcome};
+use crate::style::{self, accent, bad, bold, dim, good, pad, warn};
+use crate::{fmt, Command, Global, ListOpts, SessionAction, SitesAction, TemplateAction};
+
+/// An error that carries a specific exit code (`docs/cli.md#exit-codes`).
+#[derive(Debug)]
+pub struct Exit(pub u8, pub String);
+
+impl std::fmt::Display for Exit {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.1)
+    }
+}
+impl std::error::Error for Exit {}
+
+pub fn exit_code(e: &anyhow::Error) -> u8 {
+    if let Some(Exit(code, _)) = e.downcast_ref::<Exit>() {
+        return *code;
+    }
+    if let Some(c) = e.downcast_ref::<CkanError>() {
+        return match c {
+            CkanError::NotFound(_) => 4,
+            CkanError::Challenge { .. } => 7,
+            _ => 3,
+        };
+    }
+    if let Some(s) = e.downcast_ref::<StoreError>() {
+        return match s {
+            StoreError::UnknownSite(_) | StoreError::NoSites => 4,
+            _ => 1,
+        };
+    }
+    if e.downcast_ref::<probe::ProbeError>().is_some() {
+        return 3;
+    }
+    1
+}
+
+pub struct Ctx {
+    pub g: Global,
+    pub dirs: Dirs,
+}
+
+impl Ctx {
+    fn store(&self) -> Result<Store> {
+        Ok(Store::open(&self.dirs.data)?)
+    }
+    fn site(&self, store: &Store) -> Result<(Site, Vec<String>)> {
+        let s = store.pick(self.g.site.as_deref())?;
+        Ok((Site::new(s.template.clone()), s.approved_file_hosts.clone()))
+    }
+    fn out_json(&self, v: serde_json::Value) {
+        println!("{}", serde_json::to_string_pretty(&v).expect("json"));
+    }
+    fn say(&self, s: impl AsRef<str>) {
+        if !self.g.quiet && !self.g.json {
+            println!("{}", s.as_ref());
+        }
+    }
+    fn note(&self, s: impl AsRef<str>) {
+        if !self.g.quiet {
+            eprintln!("{}", s.as_ref());
+        }
+    }
+}
+
+pub async fn run(g: Global, cmd: Command) -> Result<u8> {
+    let dirs = Dirs::resolve(g.data_dir.clone(), g.download_dir.clone());
+    let ctx = Ctx { g, dirs };
+    match cmd {
+        Command::Sites { action } => sites(&ctx, action.unwrap_or(SitesAction::List)).await,
+        Command::List { sort, limit } => list(&ctx, &sort, limit).await,
+        Command::Search { query, opts } => {
+            let q = query.join(" ");
+            datasets(&ctx, None, (!q.trim().is_empty()).then_some(q.as_str()), &opts).await
+        }
+        Command::Packages {
+            collection,
+            search,
+            opts,
+        } => datasets(&ctx, Some(&collection), search.as_deref(), &opts).await,
+        Command::Show { dataset, fields } => show(&ctx, &dataset, fields.as_deref() == Some("all")).await,
+        Command::Get {
+            target,
+            collection,
+            formats,
+            dry_run,
+            parallel,
+            limit,
+        } => {
+            get(
+                &ctx,
+                target.as_deref(),
+                collection.as_deref(),
+                &formats,
+                dry_run,
+                parallel,
+                limit,
+            )
+            .await
+        }
+        Command::Session { action } => session(&ctx, action),
+        Command::Status => status(&ctx),
+        Command::Template { action } => template_cmd(&ctx, action).await,
+    }
+}
+
+// ── sites ────────────────────────────────────────────────────────────────
+
+async fn sites(ctx: &Ctx, action: SitesAction) -> Result<u8> {
+    let mut store = ctx.store()?;
+    match action {
+        SitesAction::List => {
+            let default = store.pick(None).ok().map(|s| s.id().to_string());
+            if ctx.g.json {
+                ctx.out_json(json!(store
+                    .sites()
+                    .iter()
+                    .map(|s| json!({
+                        "id": s.id(), "name": s.template.name, "url": s.template.site_url(),
+                        "version": s.template.version, "origin": s.origin,
+                        "default": Some(s.id()) == default.as_deref(),
+                    }))
+                    .collect::<Vec<_>>()));
+                return Ok(0);
+            }
+            for s in store.sites() {
+                let mark = if Some(s.id()) == default.as_deref() {
+                    accent("●")
+                } else {
+                    dim("○")
+                };
+                ctx.say(format!(
+                    "{mark} {}  {}\n    {}  {}",
+                    bold(&s.template.name),
+                    dim(&format!("v{} · {}", s.template.version, s.origin)),
+                    accent(s.id()),
+                    dim(s.template.site_url())
+                ));
+            }
+            Ok(0)
+        }
+        SitesAction::Add { source, file } => {
+            let (t, origin) = if let Some(path) = file {
+                let src =
+                    std::fs::read_to_string(&path).with_context(|| format!("reading {}", path.display()))?;
+                let t = Template::from_json(&src)?;
+                consent(ctx, &t)?;
+                (t, "file")
+            } else {
+                let src =
+                    source.ok_or_else(|| Exit(2, "give a portal URL, a template id, or --file".into()))?;
+                if let Some(t) = registry::bundled(&src) {
+                    (t, "registry")
+                } else {
+                    ctx.note(format!("{} probing {src}…", dim("·")));
+                    let t = probe::probe(&src).await?;
+                    (t, "probe")
+                }
+            };
+            let id = t.id.clone();
+            let name = t.name.clone();
+            let replaced = store.install(t, origin);
+            store.save()?;
+            if ctx.g.json {
+                ctx.out_json(json!({"added": id, "replaced": replaced}));
+            } else {
+                ctx.say(format!(
+                    "{} {} {}",
+                    good("✓"),
+                    bold(&name),
+                    dim(&format!("({id})"))
+                ));
+            }
+            Ok(0)
+        }
+        SitesAction::Remove { id } => {
+            let id = store.find(&id)?.id().to_string();
+            store.remove(&id);
+            store.save()?;
+            ctx.say(format!("{} removed {id}; downloaded files are kept", good("✓")));
+            Ok(0)
+        }
+        SitesAction::Use { id } => {
+            store.set_default(&id)?;
+            store.save()?;
+            ctx.say(format!(
+                "{} default site is now {}",
+                good("✓"),
+                store.pick(None)?.id()
+            ));
+            Ok(0)
+        }
+    }
+}
+
+/// The consent screen, in text, for a template from a file.
+fn consent(ctx: &Ctx, t: &Template) -> Result<()> {
+    eprintln!("{}", bold(&format!("Add \"{}\"?", t.name)));
+    eprintln!(
+        "{}",
+        dim(&format!(
+            "Unlisted template · v{} · from a file · not reviewed",
+            t.version
+        ))
+    );
+    eprintln!("This template lets Pelickan contact:");
+    for h in &t.hosts.api {
+        eprintln!("  {}  {}", pad(h, 40), dim("(catalogue)"));
+    }
+    for h in &t.hosts.files {
+        eprintln!("  {}  {}", pad(h, 40), dim("(file downloads)"));
+    }
+    eprintln!(
+        "{}",
+        dim("It cannot run code, read your files, or see tokens for other sites.")
+    );
+    // A new host is never accepted by --yes.
+    if !confirm("Add template?", false)? {
+        return Err(Exit(5, "not added".into()).into());
+    }
+    let _ = ctx;
+    Ok(())
+}
+
+fn confirm(question: &str, default_yes: bool) -> Result<bool> {
+    if !std::io::stdin().is_terminal() {
+        return Ok(false);
+    }
+    eprint!("{question} {} ", dim(if default_yes { "[Y/n]" } else { "[y/N]" }));
+    std::io::stderr().flush().ok();
+    let mut line = String::new();
+    std::io::stdin().read_line(&mut line)?;
+    let a = line.trim().to_ascii_lowercase();
+    Ok(if a.is_empty() {
+        default_yes
+    } else {
+        a == "y" || a == "yes"
+    })
+}
+
+// ── list / search / packages / show ──────────────────────────────────────
+
+async fn list(ctx: &Ctx, sort: &str, limit: Option<usize>) -> Result<u8> {
+    let store = ctx.store()?;
+    let (site, _) = ctx.site(&store)?;
+    let mut cols = site.collections().await?;
+    if sort == "name" {
+        cols.sort_by_key(|c| c.label.to_lowercase());
+    }
+    let all = cols.len();
+    if let Some(n) = limit {
+        cols.truncate(n);
+    }
+    if ctx.g.json {
+        ctx.out_json(json!(cols));
+        return Ok(0);
+    }
+    let noun = site.template.collection_noun();
+    ctx.say(format!(
+        "{}  {}",
+        bold(&site.template.name),
+        dim(&format!(
+            "{} {}",
+            fmt::count(all as u64),
+            noun[if all == 1 { 0 } else { 1 }]
+        ))
+    ));
+    let label_w = cols
+        .iter()
+        .map(|c| c.label.chars().count())
+        .max()
+        .unwrap_or(10)
+        .min(48);
+    for c in &cols {
+        ctx.say(format!(
+            "  {}  {:>9}  {}",
+            pad(&fmt::truncate(&c.label, 48), label_w),
+            c.count.map(fmt::count).unwrap_or_default(),
+            dim(&c.slug)
+        ));
+    }
+    Ok(0)
+}
+
+fn parse_filters(f: &[String]) -> Result<Vec<(String, String)>> {
+    f.iter()
+        .map(|s| {
+            s.split_once('=')
+                .map(|(k, v)| (k.trim().to_string(), v.trim().to_string()))
+                .ok_or_else(|| Exit(2, format!("--filter wants field=value, got `{s}`")).into())
+        })
+        .collect()
+}
+
+async fn find_collection(site: &Site, key: &str) -> Result<Collection> {
+    let cols = site.collections().await?;
+    let k = key.to_lowercase();
+    cols.iter()
+        .find(|c| c.slug == k || c.value == key)
+        .or_else(|| cols.iter().find(|c| c.label.to_lowercase() == k))
+        .or_else(|| {
+            let m: Vec<&Collection> = cols
+                .iter()
+                .filter(|c| c.label.to_lowercase().contains(&k))
+                .collect();
+            (m.len() == 1).then(|| m[0])
+        })
+        .cloned()
+        .ok_or_else(|| {
+            Exit(
+                4,
+                format!(
+                    "no {} matches `{key}` (see `pelickan list`)",
+                    site.template.collection_noun()[0]
+                ),
+            )
+            .into()
+        })
+}
+
+async fn datasets(ctx: &Ctx, collection: Option<&str>, text: Option<&str>, o: &ListOpts) -> Result<u8> {
+    let store = ctx.store()?;
+    let (site, _) = ctx.site(&store)?;
+    let col = match collection {
+        Some(k) => Some(find_collection(&site, k).await?),
+        None => None,
+    };
+    let page = site
+        .datasets(&DatasetQuery {
+            collection: col.as_ref(),
+            text,
+            filters: parse_filters(&o.filters)?,
+            since: o.since.as_deref(),
+            sort: o.sort.as_deref(),
+            bbox: o.bbox.as_deref(),
+            page: o.page.saturating_sub(1),
+            rows: Some(o.limit.clamp(1, 1000)),
+        })
+        .await?;
+    if ctx.g.json {
+        ctx.out_json(json!({
+            "count": page.count,
+            "page": o.page,
+            "results": page.results.iter().map(|d| json!({
+                "id": d.id(), "name": d.name(), "title": d.title(),
+                "formats": d.formats(), "files": d.resources().len(), "modified": d.modified(),
+            })).collect::<Vec<_>>(),
+            "facets": page.facets.iter().map(|(f, items)| json!({"field": f, "items": items})).collect::<Vec<_>>(),
+        }));
+        return Ok(0);
+    }
+    let noun = site.template.dataset_noun();
+    let from = (o.page.saturating_sub(1)) * o.limit as u64;
+    let scope = col
+        .as_ref()
+        .map(|c| format!(" in {}", c.label))
+        .unwrap_or_default();
+    ctx.say(format!(
+        "{}{}  {}",
+        bold(&format!(
+            "{} {}",
+            fmt::count(page.count),
+            noun[if page.count == 1 { 0 } else { 1 }]
+        )),
+        scope,
+        dim(&if page.results.is_empty() {
+            String::new()
+        } else {
+            format!("showing {}–{}", from + 1, from + page.results.len() as u64)
+        })
+    ));
+    for d in &page.results {
+        let files = d.resources().len();
+        ctx.say(format!(
+            "  {}\n  {}  {}",
+            fmt::truncate(d.title(), 90),
+            accent(d.name()),
+            dim(&format!(
+                "{} · {} file{} · {}",
+                if d.formats().is_empty() {
+                    "—".into()
+                } else {
+                    d.formats().join(" ")
+                },
+                files,
+                if files == 1 { "" } else { "s" },
+                fmt::ago(d.modified())
+            ))
+        ));
+    }
+    if page.count > from + page.results.len() as u64 {
+        ctx.say(dim(&format!("  next page: --page {}", o.page + 1)));
+    }
+    Ok(0)
+}
+
+async fn show(ctx: &Ctx, key: &str, all: bool) -> Result<u8> {
+    let store = ctx.store()?;
+    let (site, approved) = ctx.site(&store)?;
+    let d = site.dataset(key).await?;
+    let policy = SitePolicy::from_template(&site.template, &approved);
+    if ctx.g.json {
+        ctx.out_json(json!({
+            "id": d.id(), "name": d.name(), "title": d.title(), "notes": d.notes(),
+            "modified": d.modified(), "licence": d.licence(), "page": site.dataset_page(&d),
+            "fields": site.fields(&d, all).into_iter().map(|(k, v)| json!({"label": k, "value": v})).collect::<Vec<_>>(),
+            "files": d.resources().iter().enumerate().map(|(i, r)| json!({
+                "n": i + 1, "id": r.id(), "name": r.label(), "format": r.format(),
+                "size": r.size(site.template.size_field()).map(|s| s.bytes()),
+                "link": site.file_link(r).map(|u| u.to_string()),
+            })).collect::<Vec<_>>(),
+        }));
+        return Ok(0);
+    }
+    ctx.say(bold(d.title()));
+    ctx.say(dim(&format!(
+        "{} · updated {} · {}",
+        d.name(),
+        d.modified()
+            .map(|m| m.chars().take(10).collect::<String>())
+            .unwrap_or_else(|| "—".into()),
+        d.licence().unwrap_or("no licence given")
+    )));
+    ctx.say(dim(&site.dataset_page(&d)));
+    let fields = site.fields(&d, all);
+    if !fields.is_empty() {
+        ctx.say("");
+        let w = fields
+            .iter()
+            .map(|(k, _)| k.chars().count())
+            .max()
+            .unwrap_or(0)
+            .min(28);
+        for (k, v) in fields {
+            ctx.say(format!(
+                "  {}  {}",
+                dim(&pad(&fmt::truncate(&k, 28), w)),
+                fmt::truncate(&fmt::one_line(&v), 100)
+            ));
+        }
+    }
+    if let Some(n) = d.notes() {
+        ctx.say("");
+        for line in wrap(&fmt::one_line(n), 92).iter().take(8) {
+            ctx.say(format!("  {line}"));
+        }
+    }
+    let res = d.resources();
+    ctx.say("");
+    ctx.say(bold(&format!(
+        "{} {}",
+        res.len(),
+        site.template.resource_noun()[if res.len() == 1 { 0 } else { 1 }]
+    )));
+    for (i, r) in res.iter().enumerate() {
+        let host = site
+            .file_link(r)
+            .map(|u| {
+                let h = u.host_str().unwrap_or("?").to_string();
+                if policy.allows(&u) {
+                    dim(&h)
+                } else {
+                    warn(&format!("{h} (new host)"))
+                }
+            })
+            .unwrap_or_else(|| bad("no link"));
+        ctx.say(format!(
+            "  {:>2}  {}  {}  {}  {}",
+            i + 1,
+            pad(&fmt::truncate(&r.label(), 52), 52),
+            pad(&r.format().unwrap_or("—").to_ascii_uppercase(), 6),
+            pad(&fmt::size(r.size(site.template.size_field())), 10),
+            host
+        ));
+    }
+    if site.template.session_mode() == SessionMode::Browser {
+        ctx.say(dim(
+            "  This portal may ask for a person on file links: see `pelickan session`.",
+        ));
+    }
+    Ok(0)
+}
+
+fn wrap(s: &str, width: usize) -> Vec<String> {
+    let mut lines = vec![String::new()];
+    for w in s.split_whitespace() {
+        let cur = lines.last_mut().expect("one line");
+        if !cur.is_empty() && cur.chars().count() + 1 + w.chars().count() > width {
+            lines.push(w.to_string());
+        } else {
+            if !cur.is_empty() {
+                cur.push(' ');
+            }
+            cur.push_str(w);
+        }
+    }
+    lines
+}
+
+// ── get ──────────────────────────────────────────────────────────────────
+
+async fn get(
+    ctx: &Ctx,
+    target: Option<&str>,
+    collection: Option<&str>,
+    formats: &[String],
+    dry_run: bool,
+    parallel: usize,
+    limit: Option<u64>,
+) -> Result<u8> {
+    let mut store = ctx.store()?;
+    let (site, approved) = ctx.site(&store)?;
+    let formats: Vec<String> = formats
+        .iter()
+        .map(|f| f.trim().to_ascii_uppercase())
+        .filter(|f| !f.is_empty())
+        .collect();
+    let fmt_ok = |r: &pelickan_core::Resource| {
+        formats.is_empty()
+            || r.format()
+                .is_some_and(|f| formats.contains(&f.to_ascii_uppercase()))
+    };
+    let root = ctx.dirs.downloads.join(ops::site_dir(&site.template));
+
+    let mut jobs: Vec<FileJob> = Vec::new();
+    match (target, collection) {
+        (_, Some(ck)) => {
+            let col = find_collection(&site, ck).await?;
+            let max = limit.unwrap_or(u64::MAX);
+            let rows = site.template.page_size();
+            let mut page = 0;
+            let mut seen = 0u64;
+            loop {
+                let r = site
+                    .datasets(&DatasetQuery {
+                        collection: Some(&col),
+                        page,
+                        rows: Some(rows),
+                        ..Default::default()
+                    })
+                    .await?;
+                ctx.note(format!(
+                    "{} checking {} · page {} of {}",
+                    dim("·"),
+                    col.label,
+                    page + 1,
+                    r.count.div_ceil(rows as u64).max(1)
+                ));
+                for d in &r.results {
+                    if seen >= max {
+                        break;
+                    }
+                    jobs.extend(ops::plan_dataset(&site, &root, Some(&col.slug), d, |_, r| {
+                        fmt_ok(r)
+                    }));
+                    seen += 1;
+                }
+                page += 1;
+                if r.results.is_empty() || seen >= max || page * rows as u64 >= r.count {
+                    break;
+                }
+            }
+        }
+        (Some(t), None) => {
+            let (dkey, fkey) = match t.split_once('/') {
+                Some((d, f)) if !f.is_empty() => (d, Some(f)),
+                _ => (t.trim_end_matches('/'), None),
+            };
+            let d: Dataset = site.dataset(dkey).await?;
+            let res = d.resources();
+            let pick: Option<usize> = match fkey {
+                None => None,
+                Some(f) => Some(
+                    f.parse::<usize>()
+                        .ok()
+                        .filter(|n| *n >= 1 && *n <= res.len())
+                        .map(|n| n - 1)
+                        .or_else(|| res.iter().position(|r| r.id() == f))
+                        .or_else(|| {
+                            res.iter()
+                                .position(|r| r.label() == f || pelickan_core::paths::file_name(r) == f)
+                        })
+                        .ok_or_else(|| {
+                            Exit(
+                                4,
+                                format!("no file `{f}` in {} (see `pelickan show {}`)", d.name(), d.name()),
+                            )
+                        })?,
+                ),
+            };
+            jobs = ops::plan_dataset(&site, &root, None, &d, |i, r| {
+                pick.is_none_or(|p| p == i) && fmt_ok(r)
+            });
+        }
+        (None, None) => {
+            return Err(Exit(2, "give a dataset, <dataset>/<file>, or --collection".into()).into())
+        }
+    }
+
+    // Preflight.
+    let known: u64 = jobs.iter().filter_map(|j| j.size.map(|s| s.bytes())).sum();
+    let unknown = jobs.iter().filter(|j| j.size.is_none()).count();
+    let policy = SitePolicy::from_template(&site.template, &approved);
+    let hosts = ops::new_hosts(&policy, &jobs);
+    if !ctx.g.json {
+        ctx.note(format!(
+            "{} {} file{} · {}{} → {}",
+            bold("Get"),
+            fmt::count(jobs.len() as u64),
+            if jobs.len() == 1 { "" } else { "s" },
+            fmt::bytes(known),
+            if unknown > 0 {
+                format!(" + {unknown} of unknown size")
+            } else {
+                String::new()
+            },
+            dim(&root.display().to_string())
+        ));
+    }
+    if dry_run {
+        if ctx.g.json {
+            for j in &jobs {
+                println!(
+                    "{}",
+                    json!({"plan": j.label, "dataset": j.dataset_name, "dest": j.dest, "size": j.size.map(|s| s.bytes()), "link": j.link.as_ref().map(Url::as_str)})
+                );
+            }
+        } else {
+            for j in &jobs {
+                ctx.say(format!(
+                    "  {}  {}  {}",
+                    pad(&fmt::size(j.size), 10),
+                    j.label,
+                    dim(&j.dest.display().to_string())
+                ));
+            }
+            for h in &hosts {
+                ctx.say(warn(&format!("  new host: {h} (would ask before downloading)")));
+            }
+        }
+        return Ok(0);
+    }
+    if jobs.is_empty() {
+        ctx.note("nothing to get");
+        return Ok(0);
+    }
+    // New hosts: always asked, never accepted by --yes.
+    let mut approved_now = approved.clone();
+    for h in &hosts {
+        if confirm(
+            &format!(
+                "Files are on {} which {} does not list. Allow it for this site?",
+                bold(h),
+                site.template.name
+            ),
+            false,
+        )? {
+            store.approve_file_host(&site.template.id, h);
+            approved_now.push(h.clone());
+        }
+    }
+    if approved_now.len() != approved.len() {
+        store.save()?;
+    }
+    let big = jobs.len() >= 100 || known >= 1 << 30;
+    if big
+        && !ctx.g.yes
+        && !confirm(
+            &format!("Get {} files ({})?", jobs.len(), fmt::bytes(known)),
+            true,
+        )?
+    {
+        return Err(Exit(5, "preflight declined".into()).into());
+    }
+    let policy = Arc::new(SitePolicy::from_template(&site.template, &approved_now));
+
+    // Run.
+    let sessions = Sessions::new(&ctx.dirs.data);
+    let session = ops::session_for(&site, &sessions);
+    let client = fetch::client();
+    let sem = Arc::new(Semaphore::new(
+        parallel.clamp(1, site.template.max_concurrent() as usize),
+    ));
+    let tty = std::io::stderr().is_terminal() && !ctx.g.json && !ctx.g.quiet;
+    let mut handles = Vec::new();
+    for job in jobs {
+        let (client, policy, session, sem) = (client.clone(), policy.clone(), session.clone(), sem.clone());
+        handles.push(tokio::spawn(async move {
+            let _p = sem.acquire().await.expect("open");
+            let mut last = std::time::Instant::now();
+            let label = job.label.clone();
+            let mut cb = |p: Progress| {
+                if tty && last.elapsed().as_millis() > 120 {
+                    last = std::time::Instant::now();
+                    eprint!("\r\x1b[2K  {} {}", bar(p), dim(&fmt::truncate(&label, 50)));
+                }
+            };
+            let outcome = ops::run_job(&client, &policy, session.as_ref(), &job, &mut cb).await;
+            (job, outcome)
+        }));
+    }
+    let mut failed = 0;
+    let mut person: Option<Url> = None;
+    for h in handles {
+        let (job, outcome) = h.await?;
+        if tty {
+            eprint!("\r\x1b[2K");
+        }
+        if ctx.g.json {
+            println!(
+                "{}",
+                serde_json::to_string(&outcome_json(&job, &outcome)).expect("json")
+            );
+        } else {
+            ctx.say(outcome_line(&job, &outcome));
+        }
+        match outcome {
+            Outcome::Done { .. } | Outcome::AlreadyThere => {}
+            Outcome::NeedsPerson { at } => {
+                failed += 1;
+                person.get_or_insert(at);
+            }
+            _ => failed += 1,
+        }
+    }
+    if let Some(at) = person {
+        let id = site.template.id.clone();
+        let msg = if site.template.session_mode() == SessionMode::Browser {
+            format!(
+                "{} wants a person to confirm. Open {at} in your browser, clear the check, copy the Cookie header for {}, then run `pelickan session set {id}` and get again.",
+                site.template.name,
+                at.host_str().unwrap_or("the portal")
+            )
+        } else {
+            format!(
+                "{} is blocking app downloads. Open {at} in your browser instead.",
+                site.template.name
+            )
+        };
+        ctx.note(warn(&msg));
+        return Ok(7);
+    }
+    Ok(if failed > 0 { 6 } else { 0 })
+}
+
+fn bar(p: Progress) -> String {
+    const W: usize = 24;
+    match p.total {
+        Some(t) if t > 0 => {
+            let frac = (p.written as f64 / t as f64).clamp(0.0, 1.0);
+            let filled = (frac * W as f64).round() as usize;
+            format!(
+                "{}{} {:>3}% {}",
+                accent(&"━".repeat(filled)),
+                dim(&"─".repeat(W - filled)),
+                (frac * 100.0) as u32,
+                dim(&format!("{}/{}", fmt::bytes(p.written), fmt::bytes(t)))
+            )
+        }
+        _ => format!("{} {}", accent("…"), fmt::bytes(p.written)),
+    }
+}
+
+fn outcome_line(job: &FileJob, o: &Outcome) -> String {
+    let name = fmt::truncate(&job.label, 60);
+    match o {
+        Outcome::Done { bytes, resumed_from } => format!(
+            "{} {}  {}{}",
+            good("✓"),
+            name,
+            dim(&fmt::bytes(*bytes)),
+            if *resumed_from > 0 {
+                dim(&format!(" (resumed at {})", fmt::bytes(*resumed_from)))
+            } else {
+                String::new()
+            }
+        ),
+        Outcome::AlreadyThere => format!("{} {}  {}", dim("="), name, dim("already on disk")),
+        Outcome::NeedsPerson { .. } => {
+            format!("{} {}  {}", warn("!"), name, warn("needs a person to confirm"))
+        }
+        Outcome::NewHost { rule } => format!(
+            "{} {}  {}",
+            warn("!"),
+            name,
+            warn(&format!("on a host this site does not list: {rule}"))
+        ),
+        Outcome::Unavailable { status } => {
+            format!(
+                "{} {}  {}",
+                bad("✗"),
+                name,
+                bad(&format!(
+                    "not available through the API (HTTP {status}); view it on the portal"
+                ))
+            )
+        }
+        Outcome::NoLink => format!("{} {}  {}", bad("✗"), name, bad("no link")),
+        Outcome::Failed(e) => format!("{} {}  {}", bad("✗"), name, bad(e)),
+    }
+}
+
+fn outcome_json(job: &FileJob, o: &Outcome) -> serde_json::Value {
+    let (status, detail) = match o {
+        Outcome::Done { bytes, resumed_from } => {
+            ("done", json!({"bytes": bytes, "resumedFrom": resumed_from}))
+        }
+        Outcome::AlreadyThere => ("exists", json!(null)),
+        Outcome::NeedsPerson { at } => ("needs-person", json!({"at": at.as_str()})),
+        Outcome::NewHost { rule } => ("new-host", json!({"host": rule})),
+        Outcome::Unavailable { status } => ("unavailable", json!({"status": status})),
+        Outcome::NoLink => ("no-link", json!(null)),
+        Outcome::Failed(e) => ("failed", json!({"error": e})),
+    };
+    json!({"file": job.label, "dataset": job.dataset_name, "dest": job.dest, "status": status, "detail": detail})
+}
+
+// ── session / status / template ──────────────────────────────────────────
+
+fn session_host(t: &Template) -> String {
+    Url::parse(t.site_url())
+        .ok()
+        .and_then(|u| u.host_str().map(str::to_string))
+        .unwrap_or_default()
+}
+
+fn session(ctx: &Ctx, action: SessionAction) -> Result<u8> {
+    let store = ctx.store()?;
+    let sessions = Sessions::new(&ctx.dirs.data);
+    let pick = |s: &Option<String>| store.pick(s.as_deref().or(ctx.g.site.as_deref()));
+    match action {
+        SessionAction::Status { site } => {
+            let s = pick(&site)?;
+            let host = session_host(&s.template);
+            let held = sessions.get(&host);
+            if ctx.g.json {
+                ctx.out_json(json!({"site": s.id(), "host": host, "held": held.is_some(), "setAt": held.as_ref().map(|h| h.set_at), "mode": s.template.session_mode()}));
+            } else {
+                match held {
+                    Some(h) => ctx.say(format!(
+                        "{} session held for {host}, set {} ago",
+                        good("●"),
+                        fmt::ago(Some(&iso(h.set_at)))
+                    )),
+                    None => ctx.say(format!("{} no session for {host}", dim("○"))),
+                }
+                if s.template.session_mode() != SessionMode::Browser {
+                    ctx.say(dim(
+                        "  This site's template does not use portal sessions, so none is sent.",
+                    ));
+                }
+            }
+            Ok(0)
+        }
+        SessionAction::Set { site } => {
+            let s = pick(&site)?;
+            let host = session_host(&s.template);
+            if std::io::stdin().is_terminal() {
+                eprintln!(
+                    "Clear {}'s check in your browser, copy the request's Cookie header for {host}, paste it here, then press Ctrl-D.",
+                    s.template.name
+                );
+            }
+            let mut buf = String::new();
+            std::io::stdin().read_to_string(&mut buf)?;
+            if buf.trim().is_empty() {
+                bail!(Exit(2, "no Cookie header on stdin".into()));
+            }
+            sessions.set(&host, &buf)?;
+            ctx.say(format!(
+                "{} session stored for {host}; it is sent only to {host}, never to file hosts",
+                good("✓")
+            ));
+            Ok(0)
+        }
+        SessionAction::Clear { site } => {
+            let s = pick(&site)?;
+            let host = session_host(&s.template);
+            let had = sessions.clear(&host)?;
+            ctx.say(if had {
+                format!("{} forgot the session for {host}", good("✓"))
+            } else {
+                format!("no session for {host}")
+            });
+            Ok(0)
+        }
+    }
+}
+
+fn iso(unix: u64) -> String {
+    // Enough for `fmt::ago`: render as an ISO date-time.
+    let days = (unix / 86_400) as i64;
+    let secs = unix % 86_400;
+    let (y, m, d) = civil_from_days(days);
+    format!(
+        "{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}",
+        secs / 3600,
+        (secs / 60) % 60,
+        secs % 60
+    )
+}
+
+fn civil_from_days(z: i64) -> (i64, i64, i64) {
+    let z = z + 719_468;
+    let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let y = yoe + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    (if m <= 2 { y + 1 } else { y }, m, d)
+}
+
+fn status(ctx: &Ctx) -> Result<u8> {
+    let store = ctx.store()?;
+    let sessions = Sessions::new(&ctx.dirs.data);
+    let default = store.pick(None).ok().map(|s| s.id().to_string());
+    if ctx.g.json {
+        ctx.out_json(json!({
+            "version": env!("CARGO_PKG_VERSION"),
+            "dataDir": ctx.dirs.data, "downloadDir": ctx.dirs.downloads,
+            "default": default,
+            "sites": store.sites().iter().map(|s| json!({"id": s.id(), "session": sessions.get(&session_host(&s.template)).is_some()})).collect::<Vec<_>>(),
+        }));
+        return Ok(0);
+    }
+    ctx.say(format!(
+        "{} {}",
+        style::bold("pelickan"),
+        dim(env!("CARGO_PKG_VERSION"))
+    ));
+    ctx.say(format!("  data       {}", ctx.dirs.data.display()));
+    ctx.say(format!("  downloads  {}", ctx.dirs.downloads.display()));
+    ctx.say(format!("  sites      {}", store.sites().len()));
+    for s in store.sites() {
+        let sess = if sessions.get(&session_host(&s.template)).is_some() {
+            good(" · session held")
+        } else {
+            String::new()
+        };
+        let mark = if Some(s.id()) == default.as_deref() {
+            accent("●")
+        } else {
+            dim("○")
+        };
+        ctx.say(format!("    {mark} {}{sess}", s.id()));
+    }
+    ctx.say(dim("  The local cache and stored download queue are not built yet; interrupted gets resume from .part files."));
+    Ok(0)
+}
+
+async fn template_cmd(ctx: &Ctx, action: TemplateAction) -> Result<u8> {
+    match action {
+        TemplateAction::Lint { file } => {
+            let src =
+                std::fs::read_to_string(&file).with_context(|| format!("reading {}", file.display()))?;
+            let lint = template::lint_str(&src);
+            if ctx.g.json {
+                ctx.out_json(json!(lint));
+            } else {
+                for e in &lint.errors {
+                    ctx.say(format!("{} {e}", bad("error")));
+                }
+                for w in &lint.warnings {
+                    ctx.say(format!("{} {w}", warn("warning")));
+                }
+                if lint.ok() {
+                    ctx.say(format!(
+                        "{} {} is valid{}",
+                        good("✓"),
+                        file.display(),
+                        dim(" (offline checks; live checks are not built yet)")
+                    ));
+                }
+            }
+            Ok(if lint.ok() { 0 } else { 1 })
+        }
+        TemplateAction::Init { url, output } => {
+            let t = probe::probe(&url).await?;
+            let body = t.to_json_pretty() + "\n";
+            match output {
+                Some(p) => {
+                    std::fs::write(&p, body).with_context(|| format!("writing {}", p.display()))?;
+                    ctx.note(format!("{} wrote {}", good("✓"), p.display()));
+                }
+                None => print!("{body}"),
+            }
+            Ok(0)
+        }
+    }
+}

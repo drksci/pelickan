@@ -1,6 +1,8 @@
 # Terminal: TUI and CLI reference
 
-The `pelickan` executable is one file with no dependencies. With no arguments it opens the TUI; with a command it runs that command and exits. This page specifies both. Nothing here is built yet; [Product](product.md#keyboard-tui-and-cli) gives the overview.
+The `pelickan` executable is one file with no dependencies. With no arguments it opens the TUI; with a command it runs that command and exits. This page specifies both; [Product](product.md#keyboard-tui-and-cli) gives the overview.
+
+**Built so far** (`crates/pelickan-cli`, 13 December 2026): the TUI (sites, collections, dataset list with filters, dataset page, downloads, search, help) and the commands `sites`, `list`, `search`, `packages`, `show`, `get`, `session`, `status`, `template lint` and `template init`, with the global options and exit codes below. Not built yet: `preview`, `watch`, `sync`, `ai`, `ask`, `update`, `template install|update|publish-check`, `--offline`, `--limit-rate` and `get --browser`. Gets resume from `.part` files; the stored queue in SQLite comes with the cache.
 
 ## Global options
 
@@ -129,7 +131,11 @@ Replaces the executable with the latest release when it was installed from the r
 
 ## TUI
 
+![Dataset page in the TUI](images/tui-dataset.png)
+
 The TUI has the same screens as the desktop app: site picker, collections, dataset list with a filter pane, dataset page, previews, downloads, Ask, help. Keys match the desktop app ([Product](product.md#keyboard-tui-and-cli)); `↵` opens and `g` gets on every screen. Mouse works where the terminal reports it. It runs over SSH and in Windows Terminal, and needs a terminal of at least 80×24.
+
+As built: a Bubble Tea style look in Ratatui (rounded panels, a soft palette led by the site's `branding.accent`, a selection bar, format badges, braille spinners, progress bars, toasts). `/` searches the whole site from the home screen or within the current list; `tab` moves to the filter pane, where `␣` toggles a facet value; `g` gets the selected file, the ticked files or the selected dataset, `G` every file of the dataset; `t` opens downloads; a file on a host the site does not list asks before downloading. A file the portal wants a person to confirm shows "needs a person" with the `pelickan session set` command. `NO_COLOR` is honoured.
 
 ## Shared state
 

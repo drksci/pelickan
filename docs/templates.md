@@ -4,7 +4,7 @@
 
 One JSON file, validated against a published JSON Schema. It contains data only: strings, numbers, lists, and URL patterns with a fixed set of placeholders. There are no scripts, no expressions with conditionals or loops, and no HTML.
 
-Placeholders are `{value}`, `{site.url}`, `{collection.slug}`, `{dataset.id}`, `{dataset.name}`, `{resource.id}`, `{resource.url}`, `{file.name}`, with a closed set of filters: `basename`, `urlencode`, `uriTail`, `slug`, `solrQuote`, `year`. Anything else fails validation.
+Placeholders are `{value}`, `{field}` (collections only), `{site.url}`, `{collection.slug}`, `{dataset.id}`, `{dataset.name}`, `{resource.id}`, `{resource.url}`, `{file.name}`, with a closed set of filters: `basename`, `urlencode`, `uriTail`, `slug`, `solrQuote`, `year`. Anything else fails validation.
 
 ## Worked example for GSQ
 
@@ -83,7 +83,7 @@ GSQ is a real portal with an unusual shape: its collections come from a custom f
     { "field": "georesource_report_type", "label": "Report type", "format": "uriTail" },
     { "field": "resource_authority_permit", "label": "Permit" },
     { "field": "owner", "label": "Report owner" },
-    { "field": "commodity", "label": "Commodity", "format": "list" },
+    { "field": "commodity", "label": "Commodity", "format": "uriTail" },
     { "field": "dataset_start_date", "label": "Period start", "format": "date" },
     { "field": "dataset_completion_date", "label": "Period end", "format": "date" },
     { "field": "open_file_date", "label": "Open file date", "format": "date" }
@@ -99,7 +99,7 @@ GSQ is a real portal with an unusual shape: its collections come from a custom f
     "unavailable": "Some GSQ files (boreholes) are only offered through the portal's download cart.",
     "sizeField": "resource:size",             // "6.25 MB": read as an estimate
     "formats": { "las": "well-log" },
-    "layout": "{collection.slug}/{dataset.id}/{file.name}",
+    "layout": "{collection.slug}/{dataset.name}/{file.name}",
     "primary": [
       { "name": "(^|[-_])(report|body|main)", "formats": ["pdf"], "pick": "largest" },
       { "formats": ["pdf"], "pick": "largest" }

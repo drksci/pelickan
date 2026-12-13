@@ -1,6 +1,6 @@
 # Template schema reference
 
-Field-by-field reference for schema version 1 of a site template. [Site templates](templates.md) explains what templates are, shows worked examples and covers publishing and trust; this page is the lookup table. The JSON Schema file itself will live at `schema/template.v1.json` in this repository once Phase 0 starts, and is the source of truth from then on. Until then this page is.
+Field-by-field reference for schema version 1 of a site template. [Site templates](templates.md) explains what templates are, shows worked examples and covers publishing and trust; this page is the lookup table. The JSON Schema file is `schema/template.v1.json` in this repository and is the source of truth; this page explains it. The core (`crates/pelickan-core/src/template.rs`) runs the schema first, then the checks a schema cannot express: placeholders and filters in the closed lists and available where they are used, `site.url`'s host in `hosts.api`, and a relative `files.layout`.
 
 Schema 1 is a draft. It is frozen in Phase 3 ([Roadmap](roadmap.md)); fields may change before then.
 
@@ -16,13 +16,14 @@ Schema 1 is a draft. It is frozen in Phase 3 ([Roadmap](roadmap.md)); fields may
 | Placeholder | Value |
 |---|---|
 | `{value}` | The current value in context: a facet value, a field value |
+| `{field}` | In `collections` patterns only: the facet field (`collections.field`) |
 | `{site.url}` | `site.url` |
 | `{collection.slug}` | The collection's slug, from `collections.slug` |
 | `{dataset.id}` | Dataset UUID |
 | `{dataset.name}` | Dataset `name` (URL slug) |
 | `{resource.id}` | Resource id |
 | `{resource.url}` | Resource `url` as returned by the API |
-| `{file.name}` | Saved file name: resource `name`, else the last segment of `url`, sanitised |
+| `{file.name}` | Saved file name: resource `name`, else the last segment of `url`, sanitised. A name with no extension gets one from the URL, else from the resource format (GSQ names have none) |
 | `{id}` | **New.** The text matched by an `identifiers` pattern (the whole match, or capture group 1 if the pattern has one) |
 | `{q}` | **New.** The text the person typed |
 
@@ -85,7 +86,7 @@ Every host the app may contact for this site. Shown at install; a change needs a
 | `api` | array of hostnames | Hosts for API calls. Must include the host of `site.url`. Portal tokens go only here |
 | `files` | array of host rules | Where files may be downloaded from without asking, including redirect targets such as signed storage links. A rule is `host`, `host:port` or `host/path/prefix/`; with a prefix only URLs under it match (`s3.ap-southeast-2.amazonaws.com/gsq-prod-ckan-horizon-public/`). A resource elsewhere asks the user once per host |
 
-Exact hostnames only. No wildcards, IP addresses or ports.
+Exact hostnames only: no wildcards or IP addresses. Ports are allowed in `files` rules only.
 
 ## http
 

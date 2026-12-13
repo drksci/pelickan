@@ -1,6 +1,6 @@
 # Pelickan documentation
 
-Design documents for Pelickan, a CKAN explorer for Android, iOS, Windows, macOS, Linux and the terminal, with publishable site templates. They describe the planned app; nothing here is implemented yet. New to the project? Start with the [Handover](HANDOVER.md).
+Design documents for Pelickan, a CKAN explorer for Android, iOS, Windows, macOS, Linux and the terminal, with publishable site templates. They describe the planned app. The Rust core (`crates/pelickan-core`) is the first code; the [Handover](HANDOVER.md) says what exists. New to the project? Start with the [Handover](HANDOVER.md).
 
 **Product and design**
 
