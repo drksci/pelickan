@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/drksci/pelickan/releases/latest"><strong>Download</strong></a> ·
   <a href="https://drksci.github.io/pelickan/">Website</a> ·
   <a href="https://drksci.github.io/pelickan/guide/getting-started/">Getting started</a> ·
   <a href="https://drksci.github.io/pelickan/guide/user-guide/">User guide</a> ·
@@ -18,10 +19,33 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/drksci/pelickan/releases/latest"><img src="https://img.shields.io/github/v/release/drksci/pelickan?include_prereleases&label=download&color=FFC72C&labelColor=111111&style=for-the-badge" alt="Download the latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-FFC72C?labelColor=111111&style=for-the-badge" alt="MIT licence"></a>
+</p>
+
+<p align="center">
   <img src="docs/images/pelickan-tour.gif" alt="The Pelickan terminal app browsing the Geological Survey of Queensland portal: report types, the Queensland Government Mining Journal series, a dataset and a site-wide search" width="900">
 </p>
 
 > **Status.** The Rust core and the terminal app (TUI and CLI) are built and work against live portals. The desktop and phone apps are designed, not built. Everything below is marked **Built**, **Designed** or **Planned**.
+
+## Install
+
+**macOS and Linux**
+
+```sh
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/drksci/pelickan/releases/latest/download/pelickan-installer.sh | sh
+```
+
+**Windows (PowerShell)**
+
+```powershell
+powershell -ExecutionPolicy Bypass -c "irm https://github.com/drksci/pelickan/releases/latest/download/pelickan-installer.ps1 | iex"
+```
+
+Then run `pelickan`. Prefer a plain download? Every build is on the [releases page](https://github.com/drksci/pelickan/releases/latest): one self-contained file per system, nothing else to install.
+
+> The first release has not been cut yet, so those links go live with it. Until then: `cargo install --git https://github.com/drksci/pelickan pelickan-cli` (Rust 1.88+).
 
 ## What it does
 
@@ -56,7 +80,6 @@ With Pelickan they search the portal once, press **Get all**, and leave it. The 
 These are captures of the current build against the live portals (GSQ above; data.gov.au for downloads, where two of seven files in that dataset really were refused by the publisher's host). Rounded panels, a selection bar, format badges and progress follow the look of Charm's Bubble Tea, drawn with [Ratatui](https://ratatui.rs).
 
 ```sh
-cargo install --path crates/pelickan-cli     # Rust 1.88 or newer
 pelickan                                     # the TUI
 pelickan --site gsq search "mining journal"  # or a command
 pelickan --site data.gov.au get <dataset> -y

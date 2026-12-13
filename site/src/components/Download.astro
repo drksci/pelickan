@@ -1,0 +1,169 @@
+---
+// "Download for <your OS>" with the one-line installer underneath.
+// The buttons start at the releases page and upgrade themselves in the browser: it asks GitHub for
+// the latest release, picks the asset that matches the visitor's OS and CPU by file name, and
+// shows the version. Before the first release exists it says so and offers the build-from-source line.
+const repo = 'drksci/pelickan';
+const releases = `https://github.com/${repo}/releases`;
+---
+
+<section class="pk-download" id="install" data-repo={repo}>
+	<div class="pk-dl-main">
+		<a class="pk-dl-button" id="pk-dl-button" href={`${releases}/latest`}>
+			<span class="pk-dl-os" id="pk-dl-os">Download Pelickan</span>
+			<span class="pk-dl-sub" id="pk-dl-sub">Free and open source · MIT</span>
+		</a>
+		<p class="pk-dl-other">
+			<span>Other systems:</span>
+			<a data-os="macos" href={`${releases}/latest`}>macOS</a> 
+			<a data-os="windows" href={`${releases}/latest`}>Windows</a> 
+			<a data-os="linux" href={`${releases}/latest`}>Linux</a>
+			<a href={releases}>all downloads</a>
+		</p>
+	</div>
+
+	<div class="pk-dl-install" role="group" aria-label="Install from a terminal">
+		<div class="pk-dl-tabs" role="tablist">
+			<button role="tab" data-tab="unix" aria-selected="true">macOS and Linux</button>
+			<button role="tab" data-tab="windows" aria-selected="false">Windows</button>
+			<button role="tab" data-tab="source" aria-selected="false">From source</button>
+		</div>
+		<div class="pk-dl-cmd" data-panel="unix">
+			<code>curl --proto '=https' --tlsv1.2 -LsSf https://github.com/{repo}/releases/latest/download/pelickan-installer.sh | sh</code>
+			<button class="pk-copy" type="button">Copy</button>
+		</div>
+		<div class="pk-dl-cmd" data-panel="windows" hidden>
+			<code>powershell -ExecutionPolicy Bypass -c "irm https://github.com/{repo}/releases/latest/download/pelickan-installer.ps1 | iex"</code>
+			<button class="pk-copy" type="button">Copy</button>
+		</div>
+		<div class="pk-dl-cmd" data-panel="source" hidden>
+			<code>cargo install --git https://github.com/{repo} pelickan-cli</code>
+			<button class="pk-copy" type="button">Copy</button>
+		</div>
+		<p class="pk-dl-note" id="pk-dl-note">Then run <code>pelickan</code>. Nothing else to install.</p>
+	</div>
+</section>
+
+<script>
+	const root = document.querySelector<HTMLElement>('.pk-download');
+	if (root) {
+		const repo = root.dataset.repo!;
+		const ua = navigator.userAgent;
+		const plat = (navigator as any).userAgentData?.platform || navigator.platform || '';
+		const os = /android/i.test(ua) ? 'android' : /iphone|ipad|ios/i.test(ua) ? 'ios'
+			: /win/i.test(plat + ua) ? 'windows' : /mac/i.test(plat + ua) ? 'macos'
+			: /linux|x11|cros/i.test(plat + ua) ? 'linux' : 'other';
+		const label: Record<string, string> = { macos: 'macOS', windows: 'Windows', linux: 'Linux' };
+		const arm = /arm|aarch64/i.test(plat + ua);
+
+		// Install-command tabs.
+		const tabs = root.querySelectorAll<HTMLButtonElement>('[role=tab]');
+		const show = (name: string) => {
+			tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
+			root.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => (p.hidden = p.dataset.panel !== name));
+		};
+		tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.tab!)));
+		show(os === 'windows' ? 'windows' : 'unix');
+		root.querySelectorAll<HTMLButtonElement>('.pk-copy').forEach((b) =>
+			b.addEventListener('click', async () => {
+				const text = b.parentElement!.querySelector('code')!.textContent!;
+				try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; }
+				catch { b.textContent = 'Press Ctrl+C'; }
+				setTimeout(() => (b.textContent = 'Copy'), 1600);
+			}),
+		);
+
+		const btn = document.getElementById('pk-dl-button') as HTMLAnchorElement;
+		const osEl = document.getElementById('pk-dl-os')!;
+		const sub = document.getElementById('pk-dl-sub')!;
+		const note = document.getElementById('pk-dl-note')!;
+		if (label[os]) osEl.textContent = `Download for ${label[os]}`;
+		else if (os === 'android' || os === 'ios') { osEl.textContent = 'Phone apps are coming'; sub.textContent = 'The terminal app runs on a computer today'; }
+
+		const pick = (assets: { name: string; browser_download_url: string }[], which: string) => {
+			const a = (re: RegExp) => assets.find((x) => re.test(x.name) && !/\.(sha256|sig|json)$/.test(x.name));
+			if (which === 'windows') return a(/windows.*\.(msi|zip)$/i);
+			if (which === 'macos') return a(new RegExp(`${arm ? 'aarch64' : 'x86_64'}-apple-darwin\\.(tar\\.[gx]z|zip)$`, 'i')) ?? a(/apple-darwin\.(tar\.[gx]z|zip)$/i);
+			if (which === 'linux') return a(new RegExp(`${arm ? 'aarch64' : 'x86_64'}-unknown-linux-\\w+\\.tar\\.[gx]z$`, 'i')) ?? a(/linux.*\.tar\.[gx]z$/i);
+		};
+
+		fetch(`https://api.github.com/repos/${repo}/releases/latest`, { headers: { Accept: 'application/vnd.github+json' } })
+			.then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+			.then((rel) => {
+				const assets = rel.assets ?? [];
+				sub.textContent = `${rel.tag_name} · Free and open source · MIT`;
+				const main = pick(assets, os);
+				if (main) btn.href = main.browser_download_url;
+				root.querySelectorAll<HTMLAnchorElement>('[data-os]').forEach((a) => {
+					const f = pick(assets, a.dataset.os!);
+					if (f) a.href = f.browser_download_url;
+				});
+			})
+			.catch(() => {
+				// No release yet: be honest, and make the working path the obvious one.
+				sub.textContent = 'First release coming soon · build it from source today';
+				btn.href = `https://github.com/${repo}#install`;
+				show('source');
+				note.innerHTML = 'Needs <a href="https://rustup.rs">Rust</a> 1.88 or newer. Then run <code>pelickan</code>.';
+			});
+	}
+</script>
+
+<style>
+	.pk-download {
+		display: grid;
+		gap: 1.5rem;
+		grid-template-columns: minmax(0, 1fr);
+		margin: 2rem 0;
+		padding: 1.5rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-top: 4px solid var(--pk-yellow);
+		border-radius: 14px;
+		background: var(--sl-color-gray-6);
+	}
+	@media (min-width: 52rem) {
+		.pk-download { grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); align-items: center; }
+	}
+	.pk-dl-button {
+		display: flex;
+		flex-direction: column;
+		gap: 0.15rem;
+		padding: 1rem 1.4rem;
+		border-radius: 12px;
+		background: var(--pk-yellow);
+		color: var(--pk-ink) !important;
+		text-decoration: none !important;
+		box-shadow: 0 6px 0 #c99a12;
+		transition: transform 0.08s, box-shadow 0.08s;
+	}
+	.pk-dl-button:hover { transform: translateY(2px); box-shadow: 0 4px 0 #c99a12; }
+	.pk-dl-button:active { transform: translateY(6px); box-shadow: 0 0 0 #c99a12; }
+	.pk-dl-os { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
+	.pk-dl-sub { font-size: 0.8rem; opacity: 0.75; }
+	.pk-dl-other { margin: 1rem 0 0; font-size: 0.85rem; color: var(--sl-color-gray-3); display: flex; flex-wrap: wrap; gap: 0.2rem 0.8rem; }
+	.pk-dl-tabs { display: flex; gap: 0.25rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
+	.pk-dl-tabs button {
+		line-height: 1.4;
+		font: inherit; font-size: 0.8rem; cursor: pointer;
+		padding: 0.25rem 0.7rem; border-radius: 999px;
+		border: 1px solid var(--sl-color-gray-5); background: transparent; color: var(--sl-color-gray-2);
+	}
+	.pk-dl-tabs button[aria-selected='true'] { background: var(--pk-ink); border-color: var(--pk-ink); color: #fff; }
+	:global(:root:not([data-theme='light'])) .pk-dl-tabs button[aria-selected='true'] { background: var(--pk-yellow); border-color: var(--pk-yellow); color: var(--pk-ink); }
+	.pk-dl-cmd {
+		display: flex; gap: 0.5rem; align-items: stretch;
+		background: #0e0e0e; border-radius: 10px; overflow: hidden;
+	}
+	.pk-dl-cmd[hidden] { display: none; }
+	.pk-dl-cmd code {
+		flex: 1; padding: 0.8rem 1rem; color: #f5f5f0; background: none; border: 0;
+		font-family: var(--sl-font-mono); font-size: 0.78rem; overflow-x: auto; white-space: nowrap;
+	}
+	.pk-dl-cmd code::before { content: '$ '; color: var(--pk-yellow); }
+	.pk-copy {
+		font: inherit; font-size: 0.75rem; cursor: pointer; border: 0; padding: 0 1rem;
+		background: #1c1b19; color: #f5f5f0;
+	}
+	.pk-copy:hover { background: var(--pk-yellow); color: var(--pk-ink); }
+	.pk-dl-note { margin: 0.6rem 0 0; font-size: 0.85rem; color: var(--sl-color-gray-3); }
+</style>

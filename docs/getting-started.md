@@ -1,19 +1,33 @@
 # Getting started
 
-Pelickan today is the terminal app: one `pelickan` executable with a full-screen TUI and a CLI. The desktop and phone apps are designed ([Screens](design/journeys.md)) and not built yet.
+Pelickan today is the terminal app: one `pelickan` executable with a full-screen TUI and a CLI. Install it, type `pelickan`, and you are browsing a portal in under a minute.
 
 ## Install
 
-There are no release downloads yet; they will come from cargo-dist as one self-contained file per platform ([Development](development.md)). Until then, build from source with Rust 1.88 or newer:
+The quickest way is one line in a terminal. It downloads the right build for your machine from the [latest release](https://github.com/drksci/pelickan/releases/latest) and puts `pelickan` on your path.
+
+macOS and Linux:
 
 ```sh
-git clone https://github.com/drksci/pelickan
-cd pelickan
-cargo install --path crates/pelickan-cli
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/drksci/pelickan/releases/latest/download/pelickan-installer.sh | sh
+```
+
+Windows (PowerShell):
+
+```powershell
+powershell -ExecutionPolicy Bypass -c "irm https://github.com/drksci/pelickan/releases/latest/download/pelickan-installer.ps1 | iex"
+```
+
+Or download the archive for your system from the [releases page](https://github.com/drksci/pelickan/releases), unpack it and run the `pelickan` file inside. It is one self-contained file: no Python, no browser engine, no database server.
+
+**The first release has not been cut yet**, so these links start working when it is. Until then, build from source with [Rust](https://rustup.rs) 1.88 or newer:
+
+```sh
+cargo install --git https://github.com/drksci/pelickan pelickan-cli
 pelickan --version
 ```
 
-That puts `pelickan` in `~/.cargo/bin`. Nothing else is needed at run time: no Python, no browser engine, no database server.
+Phone and desktop apps are designed ([Screens](design/journeys.md)) and not built yet; their downloads will join the same releases page.
 
 ## First run
 
