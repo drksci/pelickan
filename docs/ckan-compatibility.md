@@ -22,3 +22,20 @@ What varies between portals, how Pelickan finds out, and what it does. "Docs" me
 | CORS | Off by default; enabled by `ckan.cors.origin_allow_all` (default false) or a whitelist. demo.ckan.org sends `Access-Control-Allow-Origin: *` | Irrelevant on every platform because the core makes the requests, not the webview. A browser-only build would need a proxy for most portals | Docs; demo header observed 13 Dec 2026. GSQ sent no CORS headers to a cross-origin request on 13 Dec 2026 |
 | Bot challenges | A WAF in front of the portal may answer with a challenge page (often 202 or 403 with HTML) that only a browser can pass | Detected by status and headers (`x-amzn-waf-action`, HTML where JSON or a file was expected). Reported as "this portal is blocking app downloads" with a button to open the file in the browser. Pelickan never tries to solve a challenge | Observed on GSQ file URLs 13 Dec 2026 |
 | Version drift | Portals run anything from old 2.x to 2.11 | Stick to long-stable read actions; treat every optional field as optional; contract tests against recorded fixtures from several portals | Behaviour of pre-2.9 portals: **not verified** |
+
+
+## Portals checked on 13 December 2026
+
+From a cloud address, with Pelickan's honest user agent, using `status_show` and `package_search`. CKAN versions are from `status_show`.
+
+| Portal | API base | CKAN | Notes |
+|---|---|---|---|
+| data.humdata.org | `/api/3/action/` | 2.11.4 | Files redirect to an S3 bucket. Some datasets link to other hosts |
+| open.africa | `/api/3/action/` | 2.11.4 | Cloudflare person check on file downloads (`cf-mitigated: challenge`). `africaopendata.org` redirects here |
+| admin.opendata.dk | `/api/3/action/` | 2.11.6 | `www.opendata.dk` is a separate front end; the API is on `admin`. Titles and notes often Danish; `title_translated` present |
+| open.canada.ca | `/data/api/3/action/` | 2.10.8 | Bilingual records; the `/data/en/` path also works. Files on an Azure storage account |
+| data.gov.ie, opendata.swiss, demo.ckan.org | `/api/3/action/` | | Worked with no template |
+| hri.fi | `/data/api/3/action/` | | 403 to the Pelickan user agent, 200 to a generic one. Not worked around |
+| catalog.data.gov | | | `package_search` returns 404; no CKAN Action API there now |
+| data.gov.sg, energidataservice.dk | | | Not CKAN APIs |
+| data.gov.uk | `/api/3/action/` | | 403 to the Pelickan user agent |

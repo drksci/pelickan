@@ -1,0 +1,62 @@
+---
+title: "Any CKAN portal, no template needed"
+description: "Paste the address of any CKAN portal, or of one of its dataset pages, and Pelickan works out the API and gets going. Templates only add polish."
+tableOfContents: false
+---
+
+import Shot from '../../../components/Shot.astro';
+import Step from '../../../components/Step.astro';
+
+**The idea.** Pelickan works with any CKAN portal out of the box. Paste an address and it finds the portal's API itself. A [template](/pelickan/templates/portals/) is optional: it adds the portal's own words, filters and file handling, and Pelickan picks it up automatically when one exists.
+
+**The scenario.** Ciara teaches a secondary-school statistics class in Dublin and wants real air-quality readings for her students. She has a link to a dataset page on [data.gov.ie](https://data.gov.ie). Nobody has written a Pelickan template for that portal.
+
+<div class="pk-steps">
+
+<Step n="1" title="Paste the link">
+<Shot src="portal-any-paste.webp" title="Add a portal" alt="The add-portal box with a dataset page address pasted in" />
+<Fragment slot="text">Press <kbd>a</kbd> on the portal picker and paste whatever you have: the portal's home page, a dataset page, even a link to its API. Pelickan works back from the path to find where the CKAN API lives.</Fragment>
+</Step>
+
+<Step n="2" title="It just opens">
+<Shot src="portal-any-home.webp" title="data.gov.ie · publishers" alt="Publishers on data.gov.ie with dataset counts, shown with no template" />
+<Fragment slot="text">127 publishers, biggest first. Without a template the words are the generic ones (collections, datasets, files), but everything works.</Fragment>
+</Step>
+
+<Step n="3" title="Search">
+<Shot src="portal-any-search.webp" title="data.gov.ie · search" alt="105 datasets matching air quality monitoring, with file type, tag and licence filters" />
+<Fragment slot="text">105 datasets match. Filters for file type, tags and licence come from what the portal itself reports.</Fragment>
+</Step>
+
+<Step n="4" title="Pelickan asks before leaving the portal">
+<Shot src="portal-any-host.webp" title="data.gov.ie · a new host" alt="A box saying the files are on data.smartdublin.ie, which data.gov.ie does not list" />
+<Fragment slot="text">The readings are hosted by Dublin City Council's own data site. Pelickan names the host and asks once; a template can list hosts ahead of time so there is no question. Say yes and the files arrive.</Fragment>
+</Step>
+
+</div>
+
+## On the command line
+
+`--site` takes an address as well as a name. The first time, Pelickan probes it and adds it:
+
+```sh
+pelickan --site "https://data.gov.ie/dataset/air-quality-monitoring-data-dublin-city" search "air quality" --limit 3
+pelickan --site data.gov.ie show air-quality-monitoring-data-dublin-city
+pelickan --site data.gov.ie get air-quality-monitoring-data-dublin-city --name "*CO 2012*"
+```
+
+The last command asked about `data.smartdublin.ie`, then saved `Dublin City Council CO 2012.csv` (366 KiB) under `ie.gov.data/dublin-city-council/air-quality-monitoring-data-dublin-city/`.
+
+## What Pelickan works out from an address
+
+| You paste | What it does |
+|---|---|
+| `demo.ckan.org` | Adds `https://`, tries `/api/3/action/` |
+| `https://data.gov.au/data/dataset/some-dataset` | Cuts the dataset page off, finds the API under `/data` |
+| `https://open.canada.ca/data/en/dataset/…` | Tries `/data/en`, then `/data`, then the root |
+| `https://example.org/api/3/action/package_search?q=x` | Cuts at `/api/` and probes from there |
+| A portal that already has a template | Uses the template, with its words and filters |
+
+If a portal is not CKAN, or refuses programs, Pelickan says so in one line and does not try to get around it.
+
+Tried live on 13 December 2026 with no template: `opendata.swiss`, `data.gov.ie` and `demo.ckan.org` searched correctly. `data.gov.uk` answered 403 to the Pelickan user agent, and `data.public.lu` is not served by a CKAN Action API.

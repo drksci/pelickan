@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "id": "org.humdata.hdx",
+  "version": "1.0.0",
+  "name": "Humanitarian Data Exchange",
+  "summary": "Humanitarian datasets from UN agencies, NGOs and response teams.",
+  "publisher": {
+    "name": "Pelickan contributors",
+    "official": false
+  },
+  "notice": "Not affiliated with HDX or OCHA. Each dataset carries its contributor's licence; check it before reuse.",
+  "site": {
+    "url": "https://data.humdata.org",
+    "apiPath": "/api/3/action/"
+  },
+  "hosts": {
+    "api": [
+      "data.humdata.org"
+    ],
+    "files": [
+      "data.humdata.org",
+      "s3.us-east-1.amazonaws.com/hdx-production-filestore/"
+    ]
+  },
+  "http": {
+    "pageSize": 50,
+    "maxConcurrent": 4,
+    "minIntervalMs": 150
+  },
+  "nouns": {
+    "collection": [
+      "organisation",
+      "organisations"
+    ],
+    "dataset": [
+      "dataset",
+      "datasets"
+    ],
+    "resource": [
+      "file",
+      "files"
+    ]
+  },
+  "collections": {
+    "source": "organizations",
+    "fallback": "all"
+  },
+  "datasets": {
+    "sort": "metadata_modified desc"
+  },
+  "facets": [
+    {
+      "field": "res_format",
+      "label": "File type"
+    },
+    {
+      "field": "tags",
+      "label": "Topic"
+    },
+    {
+      "field": "license_id",
+      "label": "Licence"
+    }
+  ],
+  "fields": [
+    {
+      "field": "organization",
+      "label": "Contributor"
+    },
+    {
+      "field": "license_title",
+      "label": "Licence"
+    },
+    {
+      "field": "dataset_date",
+      "label": "Data covers"
+    },
+    {
+      "field": "methodology",
+      "label": "Method"
+    }
+  ],
+  "files": {
+    "link": "url",
+    "session": "none"
+  },
+  "datastore": {
+    "preview": true
+  },
+  "citation": {
+    "type": "dataset",
+    "institution": "Humanitarian Data Exchange",
+    "url": "{site.url}/dataset/{dataset.name}"
+  },
+  "branding": {
+    "accent": "#007ce1",
+    "tagline": "Humanitarian data, shared by the people who respond.",
+    "host": "data.humdata.org"
+  }
+}

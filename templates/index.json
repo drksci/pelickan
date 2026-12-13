@@ -20,6 +20,46 @@
       "path": "au.gov.data/1.0.0.pelickan.json",
       "builtIn": true,
       "tier": "community"
+    },
+    {
+      "id": "org.humdata.hdx",
+      "version": "1.0.0",
+      "name": "Humanitarian Data Exchange",
+      "summary": "Humanitarian datasets from UN agencies, NGOs and response teams.",
+      "site": "https://data.humdata.org",
+      "path": "org.humdata.hdx/1.0.0.pelickan.json",
+      "builtIn": true,
+      "tier": "community"
+    },
+    {
+      "id": "africa.open",
+      "version": "1.0.0",
+      "name": "openAFRICA",
+      "summary": "Open data about Africa, volunteer-run by Code for Africa and partners.",
+      "site": "https://open.africa",
+      "path": "africa.open/1.0.0.pelickan.json",
+      "builtIn": true,
+      "tier": "community"
+    },
+    {
+      "id": "dk.opendata",
+      "version": "1.0.0",
+      "name": "Open Data DK",
+      "summary": "Open data from Danish municipalities and regions, on one shared portal.",
+      "site": "https://admin.opendata.dk",
+      "path": "dk.opendata/1.0.0.pelickan.json",
+      "builtIn": true,
+      "tier": "community"
+    },
+    {
+      "id": "ca.gc.open",
+      "version": "1.0.0",
+      "name": "Open Government Canada",
+      "summary": "Federal, provincial and municipal open data from across Canada.",
+      "site": "https://open.canada.ca",
+      "path": "ca.gc.open/1.0.0.pelickan.json",
+      "builtIn": true,
+      "tier": "community"
     }
   ]
 }

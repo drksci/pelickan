@@ -1,0 +1,44 @@
+---
+title: "openAFRICA: finding clinic lists for a health-access map"
+description: "Search openAFRICA with Pelickan. Where the portal checks for a person, Pelickan asks you rather than working around it."
+tableOfContents: false
+---
+
+import Shot from '../../../components/Shot.astro';
+import Step from '../../../components/Step.astro';
+
+**The scenario.** Amara works on health access for a research group and needs lists of hospitals, pharmacies and community health units in Kenya to map who lives far from care.
+
+**The dataset, found live on 13 December 2026:** *Kenya Master Health Facility List, 2020* from the Kenya Ministry of Health on [openAFRICA](https://open.africa): four CSV files (hospital beds, pharmacies, hospitals and beds, community health units). The portal holds 6,983 datasets from volunteers, ministries and statistics offices across the continent.
+
+<div class="pk-steps">
+
+<Step n="1" title="Search across the continent">
+<Shot src="portal-openafrica-search.webp" title="openAFRICA · search" alt="Search results for Kenya master health facility list with file type, topic and licence filters" />
+<Fragment slot="text">Five datasets match. The filters show file type, topic and licence with counts, so Amara can keep only CSV.</Fragment>
+</Step>
+
+<Step n="2" title="Open the list">
+<Shot src="portal-openafrica-dataset.webp" title="openAFRICA · dataset" alt="The Kenya Master Health Facility List with its four CSV files" />
+<Fragment slot="text">Four files, named in plain words. Nothing to decode.</Fragment>
+</Step>
+
+<Step n="3" title="Pelickan asks, plainly">
+<Shot src="portal-openafrica-get.webp" title="openAFRICA · needs you" alt="Activity panel saying openAFRICA wants to confirm you are a person" />
+<Fragment slot="text">openAFRICA is behind a Cloudflare check that asks for a person. From the cloud machine used for this capture it refused programs outright. Pelickan says so in one line and holds the file as <em>needs you</em>. It does not try to slip past the check.</Fragment>
+</Step>
+
+</div>
+
+## What works and what needs you
+
+Searching, filters, organisations and dataset pages all work from the command line:
+
+```sh
+pelickan --site africa.open search "kenya master health facility list"
+pelickan --site africa.open get kenya-master-health-facility-list-2020 --dry-run
+```
+
+`--dry-run` prints where every file would land. Actual downloads need the browser check cleared once, the way [GSQ downloads](/pelickan/templates/gsq/) do: the template sets `files.session` to `browser`. The check can differ by network, and a home connection may not trigger it; this was tested only from a cloud address.
+
+Template: [`africa.open`](https://github.com/drksci/pelickan/blob/main/templates/africa.open/1.0.0.pelickan.json). Not affiliated with openAFRICA or Code for Africa.

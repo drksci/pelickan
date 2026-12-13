@@ -35,7 +35,7 @@ Phone and desktop apps are designed ([Screens](design/journeys.md)) and not buil
 pelickan
 ```
 
-opens the TUI on the site picker. Two portals come built in, the **Geological Survey of Queensland** and **data.gov.au**. Pick one with `↵`, or press `a` and paste the address of any other CKAN portal; Pelickan probes it and works without a template.
+opens the TUI on the site picker. Six portals come built in: the **Geological Survey of Queensland**, **data.gov.au**, the **Humanitarian Data Exchange**, **openAFRICA**, **Open Data DK** and **Open Government Canada**. Pick one with `↵`, or press `a` and paste the address of any other CKAN portal, or a link to any dataset on it. Pelickan finds the API itself and works without a template; if the portal has one built in, it uses that.
 
 From there, `↵` opens, `esc` goes back, `/` searches, `g` gets, `t` shows downloads and `?` lists every key. The [User guide](user-guide.md) walks through a whole session.
 
@@ -49,6 +49,7 @@ pelickan --site gsq list                        # collections, with counts
 pelickan --site gsq search "mining journal"     # search the whole portal
 pelickan --site gsq show cr049092               # one dataset and its files
 pelickan --site data.gov.au get <dataset> -y    # download every file of a dataset
+pelickan --site https://demo.ckan.org search test   # any CKAN address, added on first use
 ```
 
 Add `--json` to any command for machine-readable output. Exit codes, options and every command are in the [CLI reference](cli.md).

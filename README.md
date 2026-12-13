@@ -122,9 +122,24 @@ More in the [screens gallery](https://drksci.github.io/pelickan/design/screens/)
 
 ## Portals
 
-Built in: the [Geological Survey of Queensland](templates/au.qld.gsq-reports/1.0.0.pelickan.json) and [data.gov.au](templates/au.gov.data/1.0.0.pelickan.json). Any other CKAN portal works from its address, and a template, one JSON file written with `pelickan template init`, makes it friendly. The index of supported portals is generated from [`templates/`](templates/) on the [website](https://drksci.github.io/pelickan/templates/portals/); to add yours, see [Site templates](docs/templates.md) and [CONTRIBUTING](CONTRIBUTING.md).
+**Works with any CKAN portal, out of the box.** Paste the address of a portal, or of any dataset page on it, and Pelickan finds the API itself (`pelickan --site https://example.org/dataset/anything list`, or `a` in the TUI). A template, one JSON file, adds the portal's own words, filters and file handling on top, and is picked up automatically when there is one. Write one with `pelickan template init`; see [Site templates](docs/templates.md) and [CONTRIBUTING](CONTRIBUTING.md).
+
+Built-in templates, each tried live on 13 December 2026, with a walk-through of a real dataset ([portals in action](https://drksci.github.io/pelickan/portals/)):
+
+| Portal | Try |
+|---|---|
+| [Geological Survey of Queensland](templates/au.qld.gsq-reports/1.0.0.pelickan.json) | `pelickan --site gsq search "mining journal"` |
+| [data.gov.au](templates/au.gov.data/1.0.0.pelickan.json) | `pelickan --site data.gov.au search "water"` |
+| [Humanitarian Data Exchange](https://drksci.github.io/pelickan/portals/hdx/) (HDX) | `pelickan --site org.humdata.hdx get cod-ab-pak --formats shp` |
+| [openAFRICA](https://drksci.github.io/pelickan/portals/openafrica/) | `pelickan --site africa.open search "health facility"` |
+| [Open Data DK](https://drksci.github.io/pelickan/portals/opendata-dk/) | `pelickan --site dk.opendata get trafiktal --formats csv` |
+| [Open Government Canada](https://drksci.github.io/pelickan/portals/open-canada/) | `pelickan --site ca.gc.open search "fire cycle"` |
+
+Of the eleven portals on the [CKAN showcase](https://ckan.org/showcase), five have templates and the rest were skipped for stated reasons (no CKAN API any more, refuses the honest user agent, unreachable, or not public). The table is on the [portals page](https://drksci.github.io/pelickan/portals/). The generated index of templates is at [Supported portals](https://drksci.github.io/pelickan/templates/portals/).
 
 Some portals, GSQ among them, put a browser check in front of their files. Pelickan asks a person to clear it once and then reuses the session; it does not try to get around it ([File fetch](docs/architecture.md#file-fetch)).
+
+**Keywords:** CKAN client, CKAN explorer, open data downloader, bulk dataset download, data.gov.au, Humanitarian Data Exchange, open.canada.ca, TUI, CLI, Rust, Tauri.
 
 ## Documentation
 
