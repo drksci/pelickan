@@ -1,0 +1,63 @@
+---
+title: Download every annual report
+description: Install Pelickan, then get the whole Queensland Department of Mines annual report series into one folder with one command.
+tableOfContents: false
+---
+
+import Preview from '../../../components/Preview.astro';
+import Step from '../../../components/Step.astro';
+
+**The job.** You want every Queensland Department of Mines annual report, 1877 to 2008, saved as PDFs on your computer so you can search them. That is 138 files from 119 reports, about 2.2 GB. On a home connection it took about ten minutes. Three steps.
+
+<div class="pk-steps">
+
+<Step n="1" title="Install">
+<Fragment slot="text">Open Terminal (Mac or Linux) and paste this line. On Windows, use the PowerShell line on the [download page](/pelickan/guide/getting-started/).</Fragment>
+
+```sh
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/drksci/pelickan/releases/latest/download/pelickan-installer.sh | sh
+```
+
+It ends with "everything's installed!". Then either close and reopen Terminal, or run `source $HOME/.cargo/env`. Check it worked with `pelickan --version`, which should say 0.2.0 or newer.
+</Step>
+
+<Step n="2" title="Check what you will get">
+<Preview title="Every match of a search" terminal="tui-series-results.webp" alt="Search results for the whole series" />
+<Fragment slot="text">This only looks. Nothing downloads. It should say 138 files from 119 datasets.</Fragment>
+
+```sh
+mkdir -p ~/annual-reports
+pelickan --site gsq get --query '"annual report queensland department of mines"' --ext pdf --download-dir ~/annual-reports --dry-run
+```
+</Step>
+
+<Step n="3" title="Get everything">
+<Preview title="Preflight, then the queue" terminal="tui-series-confirm.webp" alt="Confirming a whole-series get" />
+<Fragment slot="text">The same command without `--dry-run`. Leave it running. Files appear as they finish.</Fragment>
+
+```sh
+pelickan --site gsq get --query '"annual report queensland department of mines"' --ext pdf --download-dir ~/annual-reports -y
+```
+
+If a few files fail (it happens on a flaky connection), run this and it carries on where it left off:
+
+```sh
+pelickan queue run
+```
+</Step>
+
+</div>
+
+## What you end up with
+
+One folder per report, each holding the PDF. Open `~/annual-reports` and look inside `au.qld.gsq-reports`.
+
+A few extra maps from two reports cannot be fetched through the portal's download service (it answers "403"). If `pelickan queue` lists them as failed, open that report on the portal in your browser and save them by hand. Everything else comes down fine.
+
+## Other series
+
+The same recipe works for the Queensland Government Mining Journal. It is much bigger: about 1,270 issues and 15 GB, so try one issue first (`pelickan --site gsq get cr047885`).
+
+## Tell us how it went
+
+Run `pelickan feedback`, or [open an issue](https://github.com/drksci/pelickan/issues). What confused you is as useful as what broke.
