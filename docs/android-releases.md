@@ -2,7 +2,7 @@
 
 Every push to `main` that touches the app, core, templates or the workflow builds an arm64 debug APK
 (`.github/workflows/android.yml`) and sends it to testers via **Firebase App Distribution**. Tags `v*` also attach
-the APK to a GitHub pre-release. The APK is always available as a workflow artifact too (14 days).
+the APK to the tag's GitHub release once the release workflow has created it. The APK is always available as a workflow artifact too (14 days).
 
 ## Why Firebase App Distribution
 
