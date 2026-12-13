@@ -1,0 +1,24 @@
+[package]
+name = "pelickan-core"
+description = "Pelickan core: site templates, CKAN client and file fetch. No UI."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+reqwest.workspace = true
+tokio.workspace = true
+futures-util.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+url.workspace = true
+thiserror.workspace = true
+jsonschema.workspace = true
+percent-encoding.workspace = true
+directories.workspace = true
+
+[dev-dependencies]
+wiremock.workspace = true
+tempfile.workspace = true

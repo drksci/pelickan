@@ -1,6 +1,6 @@
 # Development
 
-How the code will be laid out, built, tested and released. No code exists yet, so this is the plan the first commits should follow. Change it in the same pull request as any code that departs from it.
+How the code is laid out, built, tested and released. The workspace and `crates/pelickan-core` exist (13 December 2026); the rest is the plan. Change it in the same pull request as any code that departs from it.
 
 ## Repository layout
 
@@ -36,15 +36,14 @@ pelickan/
 | Android SDK and NDK | Android builds |
 | cargo-dist | Terminal executable releases and installers |
 
-Proposed crates, none yet evaluated against the final needs: `reqwest` with `rustls` (HTTP, no OpenSSL), `rusqlite` with `bundled` (SQLite with FTS5), `serde`/`serde_json`, `jsonschema` (template validation), `tokio`, `clap`, `ratatui` with `crossterm`, `keyring`. Preview parsers are open ([Architecture](architecture.md#previews)).
+In use in the core: `reqwest` 0.12 with `rustls` (no OpenSSL; gzip for API calls, never for file downloads, so Range and length checks see the real bytes), `tokio`, `serde`/`serde_json`, `jsonschema` 0.66 without default features (no network or file `$ref` resolution), `url`, `percent-encoding`, `thiserror`, `directories`; `wiremock` and `tempfile` for tests. Originally proposed: `reqwest` with `rustls` (HTTP, no OpenSSL), `rusqlite` with `bundled` (SQLite with FTS5), `serde`/`serde_json`, `jsonschema` (template validation), `tokio`, `clap`, `ratatui` with `crossterm`, `keyring`. Preview parsers are open ([Architecture](architecture.md#previews)).
 
 ## Building
 
-Planned commands, once the workspace exists:
-
 ```
+cargo test --workspace               # unit and contract tests (no network)
+cargo test -p pelickan-core --test live -- --ignored   # gentle live checks: data.gov.au, GSQ
 cargo build -p pelickan-cli          # terminal executable
-cargo test --workspace               # unit and contract tests
 cargo tauri dev                      # desktop app, from app/
 cargo tauri android dev              # Android emulator or device
 cargo tauri ios dev                  # iOS simulator (macOS only)

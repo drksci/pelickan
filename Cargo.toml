@@ -1,0 +1,25 @@
+[workspace]
+resolver = "2"
+members = ["crates/pelickan-core"]
+exclude = ["prototypes/fetch"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/drksci/pelickan"
+rust-version = "1.80"
+
+[workspace.dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream", "gzip", "json"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "fs", "io-util", "time", "sync"] }
+futures-util = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+url = "2"
+thiserror = "2"
+jsonschema = { version = "0.66", default-features = false }
+percent-encoding = "2"
+directories = "6"
+wiremock = "0.6"
+tempfile = "3"
