@@ -70,6 +70,10 @@ Target is a file (`<dataset>/<file>`), a dataset, a collection (`--collection <s
 
 Every get writes its plan to a stored queue (`queue.db` in the data folder, SQLite) before it starts, and records how each file ends. If a long get is stopped, `pelickan queue run` picks up what is left without planning it again.
 
+#### The `datapackage.json` beside your files
+
+Every folder that receives a file gets a `datapackage.json` (a [Data Package](https://datapackage.org/)). Each file has an entry with its dataset title, portal page, licence, size, `sha256` and the day it was fetched, so the folder explains itself years later. Entries are added as files land, whatever the layout, and the file is plain JSON you own. Links are saved without query strings (no tokens). It is written best effort and never fails a download.
+
 ### `pelickan queue [list | run | clear]`
 
 `queue` (or `queue list`) shows counts by state and the files that are not done: `queued`, `failed`, `needs you` (the portal wants a person) and `new host` (a host you have not allowed; run `pelickan get` on it to be asked). `queue run` gets everything still waiting, site by site, with `--parallel N`. `queue clear` forgets finished files, `queue clear --all` everything. `--site` limits any of them to one site.

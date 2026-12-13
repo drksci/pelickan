@@ -136,12 +136,13 @@ pub async fn run_queue(
         parallel.clamp(1, site.template.max_concurrent() as usize),
     ));
     let stop = Arc::new(AtomicBool::new(false));
+    let site = Arc::new(site);
     let portal_host: Option<String> = url::Url::parse(site.template.site_url())
         .ok()
         .and_then(|u| u.host_str().map(str::to_ascii_lowercase));
     let mut tasks = Vec::new();
     for (id, job) in items {
-        let (client, policy, session, sem, live, queue, stop, portal_host) = (
+        let (client, policy, session, sem, live, queue, stop, portal_host, site) = (
             client.clone(),
             policy.clone(),
             session.clone(),
@@ -150,6 +151,7 @@ pub async fn run_queue(
             queue.clone(),
             stop.clone(),
             portal_host.clone(),
+            site.clone(),
         );
         tasks.push(tokio::spawn(async move {
             let _p = sem.acquire().await.expect("open");
@@ -162,6 +164,9 @@ pub async fn run_queue(
             };
             let outcome = ops::run_job(&client, &policy, session.as_ref(), &job, &mut cb).await;
             live.lock().expect("live lock").remove(&id);
+            if let ops::Outcome::Done { bytes, .. } = &outcome {
+                let _ = crate::provenance::record(&site, &job, *bytes).await;
+            }
             let (state, err) = ops::state_of(&outcome);
             // A check on the portal itself pauses the whole run. A check on some
             // other site that hosts one file only holds back that file.

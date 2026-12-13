@@ -861,6 +861,9 @@ async fn run_jobs(
         };
         let (state, err) = ops::state_of(&outcome);
         queue.set_state(id, state, err.as_deref())?;
+        if let ops::Outcome::Done { bytes, .. } = &outcome {
+            let _ = pelickan_core::provenance::record(site, &job, *bytes).await;
+        }
         if tty {
             eprint!("\r\x1b[2K");
         }

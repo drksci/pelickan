@@ -12,6 +12,7 @@ pub mod ops;
 pub mod paths;
 pub mod pattern;
 pub mod probe;
+pub mod provenance;
 pub mod queue;
 pub mod registry;
 pub mod runner;

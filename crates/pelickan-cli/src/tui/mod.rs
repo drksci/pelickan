@@ -922,6 +922,14 @@ impl App {
                         .unwrap_or_default(),
                     _ => String::new(),
                 };
+                if let (Outcome::Done { bytes, .. }, Some(d)) = (&o, self.downloads.get(i)) {
+                    if let Some(site) = self.site_by_id(&d.site_id) {
+                        let (job, bytes) = (d.job.clone(), *bytes);
+                        tokio::spawn(async move {
+                            let _ = pelickan_core::provenance::record(&site, &job, bytes).await;
+                        });
+                    }
+                }
                 let Some(d) = self.downloads.get_mut(i) else {
                     return;
                 };
