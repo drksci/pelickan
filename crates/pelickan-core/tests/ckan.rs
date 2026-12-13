@@ -236,3 +236,39 @@ async fn every_request_sends_pelickan_user_agent() {
         );
     }
 }
+
+#[tokio::test]
+async fn a_watch_records_first_then_reports_new_files() {
+    use pelickan_core::watch::{scan, Watch};
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/api/3/action/package_search"))
+        .and(wiremock::matchers::query_param_is_missing("start"))
+        .respond_with(json(fixture("gsq/package_search_page.json")))
+        .mount(&server)
+        .await;
+    // Later pages are empty, so a scan ends after one page.
+    Mock::given(method("GET"))
+        .and(path("/api/3/action/package_search"))
+        .respond_with(json(
+            r#"{"success":true,"result":{"count":2,"results":[],"facets":{},"search_facets":{}}}"#.into(),
+        ))
+        .mount(&server)
+        .await;
+    let s = site("au.qld.gsq-reports", &server).await;
+    let data = tempfile::tempdir().unwrap();
+    let mut w = Watch::new("au.qld.gsq-reports", "all", None, data.path().join("dl"));
+    w.get_new = true;
+    let first = scan(data.path(), &s, &mut w).await.unwrap();
+    assert!(first.first_scan && first.matches > 0 && first.new_files == 0);
+    // Forget one file: the next scan sees it as new and queues it.
+    let p = data.path().join("watch-seen-all.json");
+    let mut v: Vec<String> = serde_json::from_str(&std::fs::read_to_string(&p).unwrap()).unwrap();
+    v.pop();
+    std::fs::write(&p, serde_json::to_string(&v).unwrap()).unwrap();
+    let second = scan(data.path(), &s, &mut w).await.unwrap();
+    assert_eq!((second.new_files, second.queued), (1, 1));
+    assert_eq!(w.new_count, 1);
+    let q = pelickan_core::queue::Queue::open(data.path()).unwrap();
+    assert_eq!(q.list(None, &[]).unwrap().len(), 1);
+}

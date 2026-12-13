@@ -8,14 +8,17 @@ pub mod crash;
 pub mod feedback;
 pub mod fetch;
 pub mod filter;
+pub mod ops;
 pub mod paths;
 pub mod pattern;
 pub mod probe;
 pub mod queue;
 pub mod registry;
+pub mod runner;
 pub mod site;
 pub mod store;
 pub mod template;
+pub mod watch;
 
 /// Pelickan's own user agent, sent on every request. No impersonation.
 pub const USER_AGENT: &str = concat!(

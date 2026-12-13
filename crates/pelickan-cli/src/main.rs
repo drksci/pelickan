@@ -4,7 +4,7 @@
 mod cli;
 mod crash_ui;
 mod fmt;
-mod ops;
+pub use pelickan_core::ops;
 mod style;
 mod tui;
 
