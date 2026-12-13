@@ -1,4 +1,4 @@
-# The downloads panel, getting a small dataset from data.gov.au (files there need no person check).
+# A small get on data.gov.au (files there need no person check), then the downloads panel.
 Output docs/images/tui-downloads.gif
 Source docs/tapes/settings.tape
 
@@ -17,12 +17,12 @@ Enter
 Sleep 5s
 Enter
 Sleep 5s
-Type "b"
-Sleep 1.5s
+Type "g"
+Sleep 1500ms
 Type "y"
-Sleep 2s
+Sleep 6s
 Type "t"
-Sleep 5s
+Sleep 4s
 Screenshot docs/images/tui-downloads.png
 Sleep 1s
 Escape

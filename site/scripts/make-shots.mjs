@@ -14,7 +14,7 @@ mkdirSync(out, { recursive: true });
 const webp = { quality: 88 };
 
 // TUI captures are 1280x760 with a 36px bar on top and padding below.
-for (const n of ['sites', 'collections', 'datasets', 'dataset', 'downloads', 'search']) {
+for (const n of ['sites', 'collections', 'datasets', 'dataset', 'downloads', 'search', 'palette', 'series-results', 'series-confirm']) {
   await sharp(join(docs, `images/tui-${n}.png`)).extract({ left: 0, top: 36, width: 1280, height: 724 }).webp(webp).toFile(join(out, `tui-${n}.webp`));
 }
 // The tour GIF, trimmed the same way.
@@ -32,6 +32,15 @@ const designs = {
   'design-phone-home': d('mobile', '02-site-home.png'),
   'design-phone-dataset': d('mobile', '05-dataset-page.png'),
   'design-phone-get': d('mobile', '06-get-sheet.png'),
+  'design-desktop-picker': d('desktop', '01-site-picker.png'),
+  'design-desktop-list': d('desktop', '03-dataset-list.png'),
+  'design-desktop-smartbox': d('desktop', '12-smart-box.png'),
+  'design-desktop-preflight': d('desktop', '08-preflight.png'),
+  'design-desktop-basket': d('desktop', '14-saved-search-basket.png'),
+  'design-phone-picker': d('mobile', '01-site-picker.png'),
+  'design-phone-list': d('mobile', '03-dataset-list.png'),
+  'design-phone-downloads': d('mobile', '07-downloads.png'),
+  'design-phone-smartbox': d('mobile', '10-smart-box.png'),
 };
 for (const [name, file] of Object.entries(designs)) {
   const m = await sharp(file).metadata();
