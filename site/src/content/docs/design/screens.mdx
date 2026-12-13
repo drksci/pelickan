@@ -1,0 +1,72 @@
+---
+title: Screens
+description: The terminal app as built, and the designs for the desktop and phone apps.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+export const desktop = [
+  ['01-site-picker', 'Pick a portal, or paste any address'],
+  ['02-site-home', 'Collections with counts, new and watching'],
+  ['03-dataset-list', 'Datasets with filters'],
+  ['04-dataset-page', 'A dataset and its files'],
+  ['05-preview', 'Preview before getting'],
+  ['06-downloads', 'Downloads'],
+  ['07-confirm-person', 'When a portal asks for a person'],
+  ['08-preflight', 'Preflight before a large get'],
+  ['09-ask-connect', 'Connect an AI provider (optional)'],
+  ['10-ask-answer', 'A cited answer from Ask'],
+];
+export const mobile = [
+  ['01-site-picker', 'Pick a portal'],
+  ['02-site-home', 'Site home'],
+  ['03-dataset-list', 'Datasets'],
+  ['04-filter-sheet', 'Filter sheet'],
+  ['05-dataset-page', 'Dataset page'],
+  ['06-get-sheet', 'Get sheet'],
+  ['07-downloads', 'Downloads'],
+  ['08-ask', 'Ask'],
+];
+export const tui = [
+  ['01-sites', 'Sites'],
+  ['02-collections', 'Collections'],
+  ['03-datasets', 'Datasets'],
+  ['04-dataset', 'Dataset'],
+  ['05-downloads', 'Downloads'],
+  ['06-ask', 'Ask'],
+];
+
+<span class="pk-label built">Built</span> The terminal app is real: these are captures of the current build browsing the live GSQ portal. <span class="pk-label">Design</span> The desktop and phone apps are designs made in Google Stitch, not yet built. The full rationale is in the [design system](../design-system/) and [journeys](../journeys/).
+
+<Tabs>
+<TabItem label="Terminal (built)">
+
+<img class="pk-shot" src={`${base}/media/images/pelickan-tour.gif`} alt="A tour of the Pelickan TUI: site picker, report types, a journal series, a dataset and a site search" />
+
+<div class="pk-gallery" style="margin-top:1.5rem">
+  <figure><img src={`${base}/media/images/tui-sites.png`} alt="Site picker" /><figcaption>Site picker</figcaption></figure>
+  <figure><img src={`${base}/media/images/tui-collections.png`} alt="Report types on GSQ" /><figcaption>Report types on GSQ</figcaption></figure>
+  <figure><img src={`${base}/media/images/tui-datasets.png`} alt="A journal series" /><figcaption>A journal series, 1,266 issues</figcaption></figure>
+  <figure><img src={`${base}/media/images/tui-search.png`} alt="Search the whole portal" /><figcaption>Search the whole portal</figcaption></figure>
+  <figure><img src={`${base}/media/images/tui-dataset.png`} alt="A dataset and its files" /><figcaption>A dataset and its files</figcaption></figure>
+  <figure><img src={`${base}/media/images/tui-downloads.png`} alt="Downloads" /><figcaption>Downloads</figcaption></figure>
+</div>
+
+</TabItem>
+<TabItem label="Desktop (design)">
+<div class="pk-gallery">
+  {desktop.map(([f, c]) => (<figure><a href={`${base}/media/design/screens/desktop/${f}.png`}><img src={`${base}/media/design/screens/desktop/${f}.png`} alt={c} loading="lazy" /></a><figcaption>{c}</figcaption></figure>))}
+</div>
+</TabItem>
+<TabItem label="Phone (design)">
+<div class="pk-gallery phones">
+  {mobile.map(([f, c]) => (<figure><a href={`${base}/media/design/screens/mobile/${f}.png`}><img src={`${base}/media/design/screens/mobile/${f}.png`} alt={c} loading="lazy" /></a><figcaption>{c}</figcaption></figure>))}
+</div>
+</TabItem>
+<TabItem label="Terminal (design)">
+<div class="pk-gallery">
+  {tui.map(([f, c]) => (<figure><a href={`${base}/media/design/screens/tui/${f}.png`}><img src={`${base}/media/design/screens/tui/${f}.png`} alt={c} loading="lazy" /></a><figcaption>{c}</figcaption></figure>))}
+</div>
+</TabItem>
+</Tabs>

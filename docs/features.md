@@ -99,6 +99,7 @@ Every feature Pelickan is specified to have, and where it lives. "App" means the
 | Feature | Where |
 |---|---|
 | Get one file, ticked files (`Space` ticks, `g` gets), a whole dataset, or a whole collection | App, TUI; `pelickan get` |
+| Get a series: every dataset in a search or collection in one go, with a dry-run plan, a stored queue that resumes, and `--formats` to take only PDFs | Dataset list and search results; `pelickan get --query <text> --formats pdf`, `pelickan queue run` |
 | **Get** on a dataset fetches its primary files (`files.primary`), pre-ticked; **Get all** fetches everything; named presets from `files.presets` | Dataset page |
 | Noise files collapsed under "Other files" (`files.hide`) | Dataset page |
 | Small gets start at once with an Undo toast; large ones go through the preflight | All |
@@ -120,6 +121,19 @@ Every feature Pelickan is specified to have, and where it lives. "App" means the
 | Portal person check: clear it once in a visible window, then gets continue in the background until the session expires (`files.session`) | App; terminal reuses the app's session or `pelickan session set` |
 | Per-host concurrency and scan interval settings, capped by app-wide ceilings | Settings |
 | Wi-Fi only, and continuation when the app leaves the screen | Mobile ([Background work on mobile](product.md#background-work-on-mobile)) |
+
+## Library: full-text search of what you got
+
+Everything downloaded becomes a searchable library, so a series of scanned reports can be searched like a newspaper archive ([Use cases](use-cases.md#compile-a-historic-record-from-a-report-series)).
+
+| Feature | Where |
+|---|---|
+| Text extracted from every downloaded PDF, DOCX, TXT and table into the local library index (SQLite FTS5), in the background | Core |
+| OCR on the device for scans with no usable text layer (PDF and TIFF), page by page, resumable, with per-page confidence; nothing is uploaded | Core; `pelickan text` |
+| Search every page of every file at once, with snippets, filters by collection, dataset, year and file type, and a click through to that page | Library view; `pelickan find <words>` |
+| Re-OCR a file or a whole series with another language or engine setting | Library view; `pelickan text --redo` |
+| Export hits or the whole library index as CSV | Library view; `pelickan find --csv` |
+| Ask across the library: answers with a page citation for every figure, tables of values pulled from many documents | Ask, when a provider is connected ([Ask](#ask-optional)) |
 
 ## Watch and mirror
 
@@ -158,6 +172,7 @@ Detail in [Site templates](templates.md).
 | Summaries and comparisons of files and tables with page and row citations that open the preview | Ask |
 | Field explanations | Ask |
 | One question followed across several datasets, answered as a table | Ask |
+| Questions over downloaded files in the [library](#library-full-text-search-of-what-you-got), with page citations | Ask; `pelickan ask --library` |
 | Proposed download set, handed to the normal preflight for confirmation | Ask |
 | "What gets sent", per-site setting, token and cost display, spending limit | Ask; Settings |
 

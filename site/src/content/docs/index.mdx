@@ -1,0 +1,90 @@
+---
+title: Pelickan
+description: Find, preview and download open data from CKAN portals, on desktop, phone and in the terminal.
+template: splash
+hero:
+  title: Open data, <mark>scooped up</mark>.
+  image:
+    light: ../../assets/pelickan.svg
+    dark: ../../assets/pelickan-dark.svg
+    alt: A black and yellow pelican
+  tagline: Pelickan finds, previews and downloads files from open-data portals, for people who have never heard the word "CKAN" and for people who rarely leave a terminal.
+  actions:
+    - text: Download
+      link: '#install'
+      icon: down-caret
+      variant: primary
+    - text: Get started
+      link: /pelickan/guide/getting-started/
+      variant: secondary
+    - text: See the screens
+      link: /pelickan/design/screens/
+      variant: minimal
+    - text: GitHub
+      link: https://github.com/drksci/pelickan
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import Download from '../../components/Download.astro';
+
+export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+<Download />
+
+<img class="pk-shot" src={`${base}/media/images/pelickan-tour.gif`} alt="The Pelickan terminal app browsing the Geological Survey of Queensland portal: report types, the Queensland Government Mining Journal series, a dataset, and a site-wide search" />
+
+<p style="text-align:center"><span class="pk-label built">Built</span> The terminal app, browsing the live Geological Survey of Queensland portal.</p>
+
+## What it does
+
+<CardGrid>
+	<Card title="Browse any CKAN portal" icon="magnifier">
+		Collections, datasets and files with counts, filters and search, in the portal's own words. Paste any CKAN address and it works; a template adds polish.
+	</Card>
+	<Card title="Get one file or a whole series" icon="download">
+		A file, a dataset, a collection, or every result of a search. Preflight shows size and free space first; downloads resume and survive a closed laptop.
+	</Card>
+	<Card title="Search every page you got" icon="document">
+		Downloaded PDFs and scans go into a local full-text library, with OCR for old scans, so a few hundred reports search like a newspaper archive. <span class="pk-label">Planned</span>
+	</Card>
+	<Card title="Ask, if you want to" icon="comment-alt">
+		Connect OpenRouter, an API key or a local model to ask in plain language and get cited answers. Nothing goes to an AI provider unless you connect one. <span class="pk-label">Planned</span>
+	</Card>
+	<Card title="Everywhere you work" icon="laptop">
+		Windows, macOS, Linux, Android and iOS, plus a single-file terminal app that runs over SSH. One core, one cache, the same keys. <span class="pk-label">Terminal built</span>
+	</Card>
+	<Card title="Templates, not code" icon="puzzle">
+		Each portal's names, filters and quirks live in one small JSON file anyone can write and share. <a href={`${base}/templates/portals/`}>Supported portals</a>.
+	</Card>
+</CardGrid>
+
+## A report series, made searchable
+
+A local researcher is piecing together a century of production figures for the old mines in one district. The numbers are in two series on a state geological survey's portal: every issue of the government mining journal and every annual report of the old mines department, a couple of hundred scanned documents.
+
+With Pelickan they search the portal once, press **Get all**, and leave it. Every file lands in one tidy folder, the scans are OCR'd on their own computer, and a search for a mine's name lists every page in every document that mentions it, with a link to the page. [Read the full story](/pelickan/guide/use-cases/).
+
+## In the terminal, today
+
+<div class="pk-terminal">
+<span class="p">$</span> pelickan --site gsq list --limit 3<br/>
+Geological Survey of Queensland  57 report types<br/>
+&nbsp;&nbsp;Coal or Mineral Permit Report - Activity Report…   37,165<br/>
+&nbsp;&nbsp;Well or Bore Completion Report                     16,770<br/>
+&nbsp;&nbsp;Coal or Mineral Permit Report - Final (End of T…   11,031<br/>
+<span class="p">$</span> pelickan --site gsq search "mine production"<br/>
+<span class="d">35,475 reports  showing 1–20</span><br/>
+&nbsp;&nbsp;GSQ RECORD 1992/12: COMPILATION OF MINE PRODUCTION DATA FOR THE STANTHORPE MINING DISTRIC…<br/>
+&nbsp;&nbsp;<span class="d">cr040942  TIF DOCX JSON · 3 files</span>
+</div>
+
+<CardGrid>
+	<LinkCard title="Getting started" description="Build it, run it, first commands." href="/pelickan/guide/getting-started/" />
+	<LinkCard title="User guide" description="A tour of the terminal app, key by key." href="/pelickan/guide/user-guide/" />
+	<LinkCard title="Supported portals" description="Templates in the registry, and how to add yours." href="/pelickan/templates/portals/" />
+	<LinkCard title="CLI reference" description="Every command, option and exit code." href="/pelickan/reference/cli/" />
+</CardGrid>
+
+<p style="text-align:center;font-size:0.85rem;color:var(--sl-color-gray-3)">MIT licensed. Not affiliated with any portal operator. Data reached through Pelickan stays under each portal's own terms.</p>
