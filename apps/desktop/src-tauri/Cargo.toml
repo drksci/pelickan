@@ -1,0 +1,21 @@
+[package]
+name = "pelickan-app"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/drksci/pelickan"
+rust-version = "1.88"
+description = "Pelickan: CKAN data explorer (Tauri 2 shell)"
+
+[lib]
+name = "pelickan_app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+pelickan-core = { path = "../../../crates/pelickan-core" }
