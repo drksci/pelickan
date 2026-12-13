@@ -574,7 +574,7 @@ async fn get(
     };
     let root = ctx.dirs.downloads.join(ops::site_dir(&site.template));
 
-    let jobs: Vec<FileJob>;
+    let mut jobs: Vec<FileJob>;
     let mut datasets_seen = 0u64;
     match (target, scope.is_bulk()) {
         (_, true) => {
