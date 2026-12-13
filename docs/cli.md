@@ -38,6 +38,16 @@ Collections for the site, with counts. `--sort count|name`, `--limit N`.
 
 What is on this portal: dataset count, top organisations, top formats, and the oldest and newest change. A few tiny read-only requests (no datasets are downloaded), saved for a day in the data folder. `--refresh` asks again; `--json` prints it for scripts. The same lines appear when you first connect with `--site <address>`, and in the desktop app under the portal picker.
 
+### `pelickan log`
+
+Every request Pelickan makes to a portal is written, in plain text, to `requests.log` in the data folder, so you can see exactly what was asked. `pelickan log` shows the newest lines (`-n 100`), `--path` prints the file's location, `--clear` empties it. The level comes from `PELICKAN_REQUEST_LOG`: `minimal` (default: time, portal, API action, result, duration), `full` (adds the address without its query string, so search words and tokens are never written) or `off`. The file is trimmed to its newest half past 1 MB.
+
+### Limits and safety
+
+- A page of results asks for at most 1000 datasets, whatever `--limit` says; use paging for more.
+- Text handed to an AI model is cut at a set size and flagged as truncated (`ckan::cap_text`), so a small local model copes.
+- A pasted portal address that is on a private or local network (`localhost`, `192.168.x.x`, `10.x.x.x`, `*.local`, or a name that resolves to one) is refused, so a link can't make Pelickan probe your router or a cloud metadata service. Pass `--allow-private-network` if you really run a portal there.
+
 ### `pelickan search <query>`
 
 Server search with `package_search`. Filters as `--filter field=value` (repeatable), `--bbox minx,miny,maxx,maxy`, `--since YYYY-MM-DD`, `--sort`, `--limit`, `--page`. `--local` searches the offline index instead and prints how much of the site it covers.

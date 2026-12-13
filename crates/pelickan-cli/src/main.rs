@@ -55,6 +55,10 @@ pub struct Global {
     /// site. Used automatically after two crashes in a row.
     #[arg(long, global = true)]
     pub safe: bool,
+    /// Let `--site <address>` reach a portal on a private or local network
+    /// (refused by default so a pasted link can't probe your own network).
+    #[arg(long, global = true)]
+    pub allow_private_network: bool,
     /// Accept preflight prompts. Never accepts a new host.
     #[arg(short, long, global = true)]
     pub yes: bool,
@@ -74,6 +78,18 @@ pub enum Command {
         sort: String,
         #[arg(long)]
         limit: Option<usize>,
+    },
+    /// Show the request log: every request Pelickan made to a portal.
+    Log {
+        /// How many of the newest lines to show.
+        #[arg(long, short = 'n', default_value_t = 40)]
+        lines: usize,
+        /// Print where the log file is and stop.
+        #[arg(long)]
+        path: bool,
+        /// Empty the log.
+        #[arg(long)]
+        clear: bool,
     },
     /// What is on this portal: dataset count, top organisations and formats.
     Stats {
@@ -283,6 +299,8 @@ fn main() -> ExitCode {
     {
         let dirs = pelickan_core::store::Dirs::resolve(cli.global.data_dir.clone(), None);
         let surface = if cli.command.is_none() { "tui" } else { "cli" };
+        pelickan_core::reqlog::init(&dirs.data);
+        pelickan_core::probe::allow_private_network(cli.global.allow_private_network);
         pelickan_core::crash::install_hook(surface, dirs.data, tui::restore_terminal);
         pelickan_core::crash::note(&format!("start {surface}"));
     }

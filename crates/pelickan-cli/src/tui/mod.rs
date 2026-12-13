@@ -1724,6 +1724,7 @@ mod tests {
             download_dir: Some(dir.path().join("dl")),
             no_color: true,
             safe: false,
+            allow_private_network: false,
             yes: false,
         };
         let (tx, _rx) = mpsc::unbounded_channel();
@@ -1814,6 +1815,7 @@ mod tests {
             download_dir: Some(dir.join("dl")),
             no_color: true,
             safe: false,
+            allow_private_network: false,
             yes: false,
         }
     }
