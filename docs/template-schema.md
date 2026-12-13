@@ -24,6 +24,8 @@ Schema 1 is a draft. It is frozen in Phase 3 ([Roadmap](roadmap.md)); fields may
 | `{resource.id}` | Resource id |
 | `{resource.url}` | Resource `url` as returned by the API |
 | `{file.name}` | Saved file name: resource `name`, else the last segment of `url`, sanitised. A name with no extension gets one from the URL, else from the resource format (GSQ names have none) |
+| `{id}` | **New.** The text matched by an `identifiers` pattern (the whole match, or capture group 1 if the pattern has one) |
+| `{q}` | **New.** The text the person typed |
 
 Filters are applied with `|`, left to right: `{resource.url|basename|urlencode}`.
 
@@ -60,6 +62,10 @@ Filters are applied with `|`, left to right: `{resource.url|basename|urlencode}`
 | `datastore` | object | | See [datastore](#datastore) |
 | `spatial` | object | | See [spatial](#spatial) |
 | `citation` | object | | See [citation](#citation) |
+| `identifiers` | array | | **New.** See [identifiers](#identifiers) |
+| `starters` | array | | **New.** See [starters](#starters) |
+| `search` | object | | **New.** See [search](#search) |
+| `links` | array | | **New.** See [links](#links) |
 | `refresh` | object | | `suggestedMinutes` (integer ≥ 5): how often the app suggests refreshing |
 | `branding` | object | | See [branding](#branding) |
 | `ai` | object | | `policy`: `"any"` (default), `"local-only"` or `"off"`. A ceiling only ([AI policy](templates.md#ai-policy)) |
@@ -130,6 +136,8 @@ What the site calls each level, as `[singular, plural]`.
 | `sort` | string | `metadata_modified desc` | Solr sort for lists |
 | `columns` | array | `["title", "formats", "modified"]` | From `name`, `title`, `formats`, `fileCount`, `modified`, `created`, `status`, `size`, or any field key |
 | `searchFields` | array | `["title", "name", "notes"]` | Fields indexed for offline search, in addition to tags |
+| `groupBy` | string | | **New.** A field (or `year` of `modified`, `created` or a date field) to group long lists under headings, e.g. `"year:extra:issue_date"`. Groups are collapsible; the app never groups fewer than 30 rows |
+| `columns` also accepts | | | **New.** `license` and `thumbnail`. `thumbnail` shows a first-page or footprint thumbnail where the preview cache has one |
 
 ## facets
 
@@ -164,6 +172,38 @@ Array of dataset fields to show with friendly labels, in this order, before "All
 | `sizeField` | string | `size` | Field holding a size. Strings like `6.25 MB` are read as estimates |
 | `formats` | object | | Map of file extension to previewer: `{"las": "well-log"}` |
 | `layout` | pattern | `{collection.slug}/{dataset.name}/{file.name}` | Path under the download folder. Sanitised per segment; must stay under the root |
+| `primary` | object | largest document | **New.** Which files count as "the main file" and are pre-ticked on a dataset page. See [files.primary](#filesprimary-hide-and-presets) |
+| `hide` | array | `[]` | **New.** Rules for files collapsed under "Other files". Same rule shape as `primary` |
+| `presets` | array | `[]` | **New.** Named bundles for the **Get** menu |
+
+## files.primary, hide and presets
+
+**New.** A *rule* selects files in one dataset. Every key that is present must match (AND); several rules in an array are tried in order and the first that selects at least one file wins.
+
+| Key | Type | Meaning |
+|---|---|---|
+| `formats` | array | File extensions or MIME types |
+| `name` | string | Regular expression on the file name (case-insensitive, RE2 syntax, 200 chars) |
+| `pick` | string | `"all"` (default), `"largest"`, `"smallest"`, `"newest"` |
+| `maxSize` | string | e.g. `"200 MiB"`; larger files do not match |
+
+`files.primary` is a rule or an array of rules; matching files are pre-ticked and **Get** on a dataset fetches them. `files.hide` is an array of rules; matching files are collapsed, never deleted or blocked.
+
+`files.presets` is an array of `{ "label": "Report PDFs", "rule": { … } }`. Each shows in the dataset **Get** menu and as a preflight filter for a collection get. At most 6 presets, labels 24 characters.
+
+```json
+"files": {
+  "primary": [
+    { "name": "(^|[-_])(report|body|main)", "formats": ["pdf"], "pick": "largest" },
+    { "formats": ["pdf"], "pick": "largest" }
+  ],
+  "hide": [ { "formats": ["prj", "dbf", "xml"] }, { "name": "thumb" } ],
+  "presets": [
+    { "label": "Report PDFs", "rule": { "formats": ["pdf"] } },
+    { "label": "Logs (LAS)",  "rule": { "formats": ["las"] } }
+  ]
+}
+```
 
 ## datastore
 
@@ -185,6 +225,56 @@ Array of dataset fields to show with friendly labels, in this order, before "All
 | `type` | string | BibTeX entry type: `misc`, `techreport`, `dataset` |
 | `institution` | string | Publisher for the citation |
 | `url` | pattern | Landing page for a dataset |
+| `formats` | array | **New.** Offered in **Cite**: any of `bibtex` (default), `ris`, `csl-json`, `text`. `text` is a plain source line: title, publisher, date, licence, URL |
+
+## identifiers
+
+**New.** Patterns for things a person types or pastes that name one dataset. The smart box tries them before a text search ([Personas](design/personas.md#the-smart-box)).
+
+| Key | Type | Meaning |
+|---|---|---|
+| `label` | string | What the pattern is, shown in the interpretation chip: "Report ID" |
+| `match` | string | Regular expression, anchored, case-insensitive, RE2 syntax, 200 chars. Capture group 1, if present, is `{id}` |
+| `query` | pattern | The search that finds it, e.g. `extra_identifier:"{id}"` or `name:{id\|slug}` |
+| `example` | string | Shown as the search box hint |
+
+```json
+"identifiers": [
+  { "label": "Report ID", "match": "^(CR\\d{3,6})$", "query": "extra_identifier:\"{id}\"", "example": "CR122290" }
+]
+```
+
+If the query finds exactly one dataset the app opens it; otherwise it shows the matches under the chip.
+
+## starters
+
+**New.** Featured searches shown as **Start here** on the site home, in order, at most 8. A starter is a saved view the author thinks is worth opening.
+
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `label` | string | required | 40 characters |
+| `hint` | string | | One line, 80 characters |
+| `collection` | string | | Collection value to open it in; none means site-wide |
+| `q` | string | | Search text |
+| `fq` | string | | Extra Solr filter |
+| `facets` | object | | Pre-set facet values, `{ "res_format": ["LAS"] }` |
+| `sort` | string | `datasets.sort` | Solr sort |
+| `series` | boolean | `false` | Treat results as a series: sort oldest first, group by `datasets.groupBy`, and offer **Get series** and **Keep in sync** at the top |
+| `icon` | string | | One of the built-in icon names (`well`, `map`, `book`, `flask`, `chart`, `calendar`, `new`) |
+
+## search
+
+**New.**
+
+| Key | Type | Default | Meaning |
+|---|---|---|---|
+| `suggest` | string | probed | Type-ahead source: `"autocomplete"` (`package_autocomplete`), `"tags"` (`tag_autocomplete`), `"facet"` (values of `collections.field`), `"none"` |
+| `sortWhenQuery` | string | `score desc, metadata_modified desc` | Sort used while a query is typed; the list's own sort returns when it is cleared |
+| `defaultFacets` | object | | Facets applied to every site-wide search, shown as removable chips |
+
+## links
+
+**New.** URL patterns on the portal that Pelickan should open in the app when pasted, or when the system hands a link to it. Each item is `{ "match": pattern, "open": "dataset" | "resource" | "collection" | "search" }`; `match` is a regular expression over the full URL with named groups `id`, `name`, `rid`. Without this key the app recognises the standard CKAN shapes (`/dataset/<name>`, `/dataset/<name>/resource/<id>`, `/organization/<name>`, `/group/<name>`).
 
 ## branding
 

@@ -3,10 +3,10 @@
 <html class="light" lang="en"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Pelickan — GSQ › Well completion report</title>
+<title>Pelickan — GSQ Well completion report</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
@@ -16,59 +16,59 @@
       theme: {
         extend: {
           "colors": {
-            "tertiary-fixed-dim": "#00522a",
+            "inverse-primary": "#c8c5ca",
+            "on-primary": "#e4e1e6",
             "on-error": "#ffffff",
-            "on-tertiary-container": "#ffffff",
-            "tertiary-container": "#008649",
-            "primary-fixed-dim": "#474646",
-            "secondary-fixed-dim": "#d6a400",
-            "tertiary": "#004523",
-            "on-surface-variant": "#474747",
-            "inverse-surface": "#32302b",
-            "background": "#fef9f1",
-            "surface-container-low": "#f8f3eb",
-            "primary-fixed": "#5f5e5e",
-            "on-primary": "#e5e2e1",
-            "surface-container-highest": "#e7e2da",
-            "on-secondary-fixed-variant": "#4c3800",
-            "inverse-on-surface": "#f5f0e8",
-            "on-tertiary-fixed": "#ffffff",
-            "surface-variant": "#e7e2da",
-            "on-primary-fixed": "#ffffff",
-            "surface-dim": "#ded9d2",
-            "inverse-primary": "#c8c6c5",
-            "on-secondary-container": "#251a00",
-            "on-secondary-fixed": "#251a00",
-            "on-secondary": "#ffffff",
-            "surface-container-lowest": "#ffffff",
-            "primary-container": "#3c3b3b",
             "error": "#ba1a1a",
-            "outline": "#777777",
+            "on-tertiary": "#7ffc97",
+            "surface": "#fbf8ff",
+            "background": "#fbf8ff",
+            "primary-fixed-dim": "#47464a",
+            "on-tertiary-container": "#ffffff",
+            "on-tertiary-fixed-variant": "#7ffc97",
+            "on-primary-fixed-variant": "#e4e1e6",
+            "primary": "#000000",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-fixed": "#ffffff",
+            "on-background": "#1a1b22",
+            "on-surface-variant": "#474747",
             "on-error-container": "#410002",
-            "surface-tint": "#5f5e5e",
-            "on-background": "#1d1b17",
-            "surface-container": "#f3ede5",
-            "surface": "#fef9f1",
-            "on-tertiary": "#85faac",
-            "on-tertiary-fixed-variant": "#85faac",
-            "secondary-fixed": "#f6bf22",
-            "error-container": "#ffdad6",
-            "on-primary-container": "#ffffff",
-            "outline-variant": "#c6c6c6",
-            "on-primary-fixed-variant": "#e5e2e1",
+            "surface-container": "#eeedf7",
             "secondary": "#775a00",
-            "tertiary-fixed": "#006d3a",
+            "primary-fixed": "#5f5e61",
+            "on-primary-container": "#ffffff",
+            "on-secondary-fixed-variant": "#4c3800",
+            "surface-container-highest": "#e3e1ec",
+            "surface-variant": "#e3e1ec",
+            "tertiary-fixed-dim": "#005320",
+            "secondary-fixed": "#f6bf22",
+            "surface-container-high": "#e8e7f1",
+            "on-surface": "#1a1b22",
+            "surface-dim": "#dad9e3",
+            "on-secondary-fixed": "#251a00",
+            "tertiary": "#00461a",
+            "outline": "#777777",
+            "outline-variant": "#c6c6c6",
+            "on-secondary": "#ffffff",
+            "on-secondary-container": "#251a00",
+            "inverse-on-surface": "#f1effa",
             "secondary-container": "#ffce54",
-            "on-surface": "#1d1b17",
-            "surface-container-high": "#ede7e0",
-            "surface-bright": "#fef9f1",
-            "primary": "#000000"
+            "inverse-surface": "#2f3038",
+            "surface-tint": "#5f5e61",
+            "surface-container-low": "#f4f2fd",
+            "primary-container": "#3b3b3e",
+            "surface-bright": "#fbf8ff",
+            "secondary-fixed-dim": "#d6a400",
+            "on-primary-fixed": "#ffffff",
+            "tertiary-fixed": "#006e2d",
+            "error-container": "#ffdad6",
+            "tertiary-container": "#00873a"
           },
           "borderRadius": {
-            "DEFAULT": "0.25rem",
-            "lg": "0.5rem",
-            "xl": "0.75rem",
-            "full": "9999px"
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
           },
           "spacing": {},
           "fontFamily": {
@@ -91,348 +91,365 @@
     }
   </script>
 <style>
+    body {
+      font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
     .material-symbols-outlined {
-      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
-      vertical-align: middle;
+      font-size: 16px;
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
     }
   </style>
 </head>
-<body class="bg-surface-container-lowest text-on-surface font-body antialiased min-h-screen flex flex-col">
+<body class="bg-surface-container-lowest text-on-surface min-h-screen flex flex-col">
 <!-- TopNavBar -->
-<header class="bg-surface dark:bg-inverse-surface border-b border-outline-variant dark:border-outline flex justify-between items-center w-full px-6 py-3 sticky top-0 z-40">
-<!-- Left: Brand + Breadcrumb + Search -->
-<div class="flex items-center gap-5 flex-1 min-w-0">
-<a class="flex items-center gap-2.5 shrink-0 group" href="#">
-<span class="w-5 h-5 rounded-sm bg-secondary-fixed flex items-center justify-center border border-primary/10">
-<span class="w-2.5 h-1.5 bg-primary rounded-full"></span>
-</span>
-<span class="text-lg font-headline font-bold text-on-surface dark:text-inverse-on-surface tracking-tight">Pelickan</span>
+<header class="bg-surface-container-lowest border-b border-outline-variant sticky top-0 z-30">
+<div class="max-w-[1440px] mx-auto flex items-center justify-between w-full h-12 px-6 md:px-8">
+<!-- Left: Wordmark + Breadcrumb -->
+<div class="flex items-center gap-3 shrink-0">
+<a class="flex items-center gap-2 font-headline text-sm font-semibold text-on-surface tracking-tight" href="#">
+<span class="w-2.5 h-2.5 rounded-DEFAULT bg-secondary-container inline-block shrink-0"></span>
+<span>Pelickan</span>
 </a>
-<div class="h-4 w-px bg-outline-variant shrink-0"></div>
-<nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-sm text-on-surface-variant shrink-0">
-<a class="hover:text-on-surface transition-colors" href="#">GSQ</a>
-<span class="text-outline">›</span>
-<span class="font-medium text-on-surface">Well completion report</span>
+<span class="h-4 w-px bg-outline-variant"></span>
+<nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-[13px] text-on-surface-variant">
+<a class="hover:text-on-surface transition-colors duration-150" href="#">GSQ</a>
+<span class="text-outline-variant">›</span>
+<span class="text-on-surface font-medium">Well completion report</span>
 </nav>
-<!-- Search Input + Search everywhere instead -->
-<div class="flex items-center gap-3 ml-2 flex-1 max-w-xl">
-<div class="relative flex-1">
-<span class="material-symbols-outlined text-on-surface-variant text-[18px] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" data-icon="search">search</span>
-<input aria-label="Search within Well completion report" class="w-full pl-9 pr-16 py-1.5 text-sm bg-surface-container-lowest text-on-surface border border-outline-variant rounded-lg focus:outline-none focus:ring-2 focus:ring-secondary-fixed focus:border-primary transition-colors duration-150" id="search-input" type="text" value="cameron"/>
-<div class="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
-<button class="text-on-surface-variant hover:text-on-surface w-5 h-5 flex items-center justify-center rounded hover:bg-surface-container-low transition-colors" id="clear-search" title="Clear search" type="button">
-<span class="text-sm leading-none">×</span>
+</div>
+<!-- Center/Left-adjacent: Search Input + Link -->
+<div class="flex items-center gap-3 flex-1 max-w-md mx-6">
+<div class="relative flex items-center w-full">
+<span class="material-symbols-outlined text-on-surface-variant absolute left-2.5 pointer-events-none" data-icon="search">search</span>
+<input aria-label="Search reports" class="w-full h-8 pl-8 pr-14 text-[13px] bg-surface-container-lowest text-on-surface border border-outline-variant rounded-lg focus:outline-none focus:ring-1 focus:ring-secondary-container focus:border-secondary transition-colors duration-150" id="search-input" type="text" value="cameron"/>
+<div class="absolute right-2 flex items-center gap-1.5">
+<button aria-label="Clear search" class="text-on-surface-variant hover:text-on-surface p-0.5 rounded-DEFAULT transition-colors duration-150" id="clear-search" type="button">
+<span class="material-symbols-outlined text-[14px]" data-icon="close">close</span>
 </button>
-<kbd class="font-label text-[11px] px-1.5 py-0.5 bg-surface-container-low border border-outline-variant rounded text-on-surface-variant">/</kbd>
+<kbd class="font-label text-[11px] text-on-surface-variant border border-outline-variant rounded-DEFAULT px-1 py-0 leading-4">/</kbd>
 </div>
 </div>
-<a class="text-xs text-on-surface-variant hover:text-on-surface underline underline-offset-2 whitespace-nowrap transition-colors" href="#">
-          Search everywhere instead
-        </a>
+<a class="text-[12px] text-on-surface-variant hover:text-on-surface whitespace-nowrap transition-colors duration-150" href="#">Search everywhere instead</a>
 </div>
-</div>
-<!-- Right: Navigation Links + Help/Settings -->
-<div class="flex items-center gap-6 shrink-0 ml-6">
-<nav class="hidden md:flex items-center gap-6 text-sm">
-<a class="border-b-2 border-primary dark:border-inverse-primary text-primary dark:text-inverse-primary font-semibold pb-1 transition-colors duration-150" href="#">Collections</a>
-<a class="text-on-surface-variant dark:text-surface-variant pb-1 hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">Datasets</a>
-<a class="text-on-surface-variant dark:text-surface-variant pb-1 hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">Downloads</a>
+<!-- Right: Navigation Links -->
+<nav class="flex items-center gap-6 shrink-0">
+<a class="font-body text-sm text-on-surface-variant font-normal hover:text-on-surface transition-colors duration-150" href="#">Collections</a>
+<a class="font-body text-sm text-on-surface font-medium border-b-2 border-secondary pb-0.5 transition-colors duration-150" href="#">Datasets</a>
+<a class="font-body text-sm text-on-surface-variant font-normal hover:text-on-surface transition-colors duration-150" href="#">Downloads</a>
 </nav>
-<div class="flex items-center gap-1 border-l border-outline-variant pl-4">
-<button class="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors duration-150 focus:ring-2 focus:ring-secondary-fixed" title="Help" type="button">
-<span class="material-symbols-outlined text-[20px]" data-icon="help">help</span>
-</button>
-<button class="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors duration-150 focus:ring-2 focus:ring-secondary-fixed" title="Settings" type="button">
-<span class="material-symbols-outlined text-[20px]" data-icon="settings">settings</span>
-</button>
-</div>
 </div>
 </header>
-<!-- Main Workspace -->
-<div class="flex-1 flex max-w-[1440px] w-full mx-auto pb-24">
+<!-- Main Two-Column Layout -->
+<div class="max-w-[1440px] w-full mx-auto flex-1 flex">
 <!-- Left Filter Rail -->
-<aside class="w-64 shrink-0 border-r border-outline-variant bg-surface-container-low/50 px-5 py-6 flex flex-col gap-6">
+<aside class="w-[240px] shrink-0 border-r border-outline-variant px-6 py-6 flex flex-col gap-5">
+<!-- Header -->
 <div class="flex items-center justify-between">
-<h2 class="font-label text-xs font-semibold tracking-wider text-on-surface-variant">FILTERS</h2>
-<button class="text-xs text-on-surface-variant hover:text-on-surface underline underline-offset-2 transition-colors" id="reset-filters" type="button">Reset</button>
+<span class="font-label text-[11px] font-medium uppercase tracking-wider text-on-surface-variant">FILTERS</span>
+<button class="text-[12px] text-on-surface-variant hover:text-on-surface transition-colors duration-150" id="reset-filters" type="button">Reset</button>
 </div>
-<!-- File Type Checkboxes -->
-<section class="flex flex-col gap-2.5">
-<h3 class="text-xs font-semibold text-on-surface">File type</h3>
-<label class="flex items-center justify-between text-sm cursor-pointer group">
-<span class="flex items-center gap-2.5">
-<input checked="" class="rounded border-outline-variant text-primary focus:ring-secondary-fixed w-4 h-4" type="checkbox"/>
-<span class="text-on-surface group-hover:text-primary">PDF</span>
+<!-- File type -->
+<div class="flex flex-col gap-2.5">
+<h3 class="text-[13px] font-medium text-on-surface">File type</h3>
+<div class="flex flex-col gap-2">
+<label class="flex items-center justify-between cursor-pointer group">
+<span class="flex items-center gap-2">
+<input checked="" class="w-3.5 h-3.5 rounded-DEFAULT border-outline-variant text-primary focus:ring-secondary-container focus:ring-1" type="checkbox"/>
+<span class="text-[13px] text-on-surface group-hover:text-primary">PDF</span>
 </span>
-<span class="font-label text-xs text-on-surface-variant">198</span>
+<span class="font-label text-[12px] text-on-surface-variant">198</span>
 </label>
-<label class="flex items-center justify-between text-sm cursor-pointer group">
-<span class="flex items-center gap-2.5">
-<input class="rounded border-outline-variant text-primary focus:ring-secondary-fixed w-4 h-4" type="checkbox"/>
-<span class="text-on-surface group-hover:text-primary">LAS</span>
+<label class="flex items-center justify-between cursor-pointer group">
+<span class="flex items-center gap-2">
+<input class="w-3.5 h-3.5 rounded-DEFAULT border-outline-variant text-primary focus:ring-secondary-container focus:ring-1" type="checkbox"/>
+<span class="text-[13px] text-on-surface group-hover:text-primary">LAS</span>
 </span>
-<span class="font-label text-xs text-on-surface-variant">41</span>
+<span class="font-label text-[12px] text-on-surface-variant">41</span>
 </label>
-<label class="flex items-center justify-between text-sm cursor-pointer group">
-<span class="flex items-center gap-2.5">
-<input class="rounded border-outline-variant text-primary focus:ring-secondary-fixed w-4 h-4" type="checkbox"/>
-<span class="text-on-surface group-hover:text-primary">XLSX</span>
+<label class="flex items-center justify-between cursor-pointer group">
+<span class="flex items-center gap-2">
+<input class="w-3.5 h-3.5 rounded-DEFAULT border-outline-variant text-primary focus:ring-secondary-container focus:ring-1" type="checkbox"/>
+<span class="text-[13px] text-on-surface group-hover:text-primary">XLSX</span>
 </span>
-<span class="font-label text-xs text-on-surface-variant">37</span>
+<span class="font-label text-[12px] text-on-surface-variant">37</span>
 </label>
-<label class="flex items-center justify-between text-sm cursor-pointer group">
-<span class="flex items-center gap-2.5">
-<input class="rounded border-outline-variant text-primary focus:ring-secondary-fixed w-4 h-4" type="checkbox"/>
-<span class="text-on-surface group-hover:text-primary">ZIP</span>
+<label class="flex items-center justify-between cursor-pointer group">
+<span class="flex items-center gap-2">
+<input class="w-3.5 h-3.5 rounded-DEFAULT border-outline-variant text-primary focus:ring-secondary-container focus:ring-1" type="checkbox"/>
+<span class="text-[13px] text-on-surface group-hover:text-primary">ZIP</span>
 </span>
-<span class="font-label text-xs text-on-surface-variant">22</span>
+<span class="font-label text-[12px] text-on-surface-variant">22</span>
 </label>
-</section>
-<div class="h-px bg-outline-variant"></div>
-<!-- Updated Radio Group -->
-<section class="flex flex-col gap-2.5">
-<h3 class="text-xs font-semibold text-on-surface">Updated</h3>
-<label class="flex items-center gap-2.5 text-sm cursor-pointer">
-<input class="border-outline-variant text-primary focus:ring-secondary-fixed w-4 h-4" name="updated" type="radio" value="any"/>
-<span class="text-on-surface">Any</span>
-</label>
-<label class="flex items-center gap-2.5 text-sm cursor-pointer">
-<input checked="" class="border-outline-variant text-primary focus:ring-secondary-fixed w-4 h-4" name="updated" type="radio" value="this-year"/>
-<span class="text-on-surface font-medium">This year</span>
-</label>
-<label class="flex items-center gap-2.5 text-sm cursor-pointer">
-<input class="border-outline-variant text-primary focus:ring-secondary-fixed w-4 h-4" name="updated" type="radio" value="custom"/>
-<span class="text-on-surface">Custom</span>
-</label>
-</section>
-<div class="h-px bg-outline-variant"></div>
-<!-- Area Section -->
-<section class="flex flex-col gap-3">
-<h3 class="text-xs font-semibold text-on-surface">Area</h3>
-<div class="rounded-lg border border-outline-variant overflow-hidden bg-surface-container-lowest">
-<img class="w-full h-28 object-cover" data-alt="A clean, minimalist scientific cartographic map of Queensland and the Surat Basin in Australia. The map uses a crisp light-mode palette with paper white land, warm off-white terrain contours, thin hairline borders, and subtle pelican-yellow highlighted survey boundaries. High-contrast ink-black labels mark key geological basins in an editorial, trustworthy style." data-location="Queensland, Australia" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAi-PdCa-lewUSK7qK9ZNPGxkmoMpL8zQixnzzIKT32gR57Wy8gU1UJsLYAkOuQHy-gtiTXUWCpx-wnXOxk8OWN8qFgSe8s4j2k5E65GJoSen0cbUpKtz1GQyvoxaH_OtBUX3h4RZGUhD6oyWCPgAJpJc9feCIx9T9lfNPWg3B3JUBC7jinBjbR7OmZEFFFAGyqH1Bh7Zr2a17pYJOZqSRXRgq4LYLPBPtfxBw65JyrhIrE46EH_YrhCOGlcLSW46w"/>
 </div>
-<button class="w-full py-1.5 px-3 text-xs font-medium text-on-surface bg-surface-container-lowest border border-outline-variant rounded-lg hover:bg-surface-container-low transition-colors flex items-center justify-center gap-1.5 focus:ring-2 focus:ring-secondary-fixed" type="button">
-<span class="material-symbols-outlined text-[16px]" data-icon="draw">draw</span>
-<span>Draw on map</span>
-</button>
-</section>
-<div class="pt-1">
-<a class="text-xs font-medium text-on-surface-variant hover:text-on-surface transition-colors" href="#">+ More filters</a>
 </div>
+<hr class="border-outline-variant"/>
+<!-- Updated -->
+<div class="flex flex-col gap-2.5">
+<h3 class="text-[13px] font-medium text-on-surface">Updated</h3>
+<div class="flex flex-col gap-2">
+<label class="flex items-center gap-2 cursor-pointer">
+<input class="w-3.5 h-3.5 border-outline-variant text-primary focus:ring-secondary-container focus:ring-1" name="updated" type="radio" value="any"/>
+<span class="text-[13px] text-on-surface">Any</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer">
+<input checked="" class="w-3.5 h-3.5 border-outline-variant text-primary focus:ring-secondary-container focus:ring-1" name="updated" type="radio" value="this_year"/>
+<span class="text-[13px] text-on-surface">This year</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer">
+<input class="w-3.5 h-3.5 border-outline-variant text-primary focus:ring-secondary-container focus:ring-1" name="updated" type="radio" value="custom"/>
+<span class="text-[13px] text-on-surface">Custom</span>
+</label>
+</div>
+</div>
+<hr class="border-outline-variant"/>
+<!-- Area -->
+<div class="flex flex-col gap-2.5">
+<h3 class="text-[13px] font-medium text-on-surface">Area</h3>
+<div class="border border-outline-variant rounded-lg overflow-hidden bg-surface-container-lowest">
+<img class="w-full h-28 object-cover" data-alt="A minimal, quiet, light-mode cartographic map thumbnail of the Surat Basin and Roma area in Queensland, Australia. The map features clean off-white land masses, subtle light grey hairline road and basin boundary lines, and muted typography, designed in a flat shadcn/ui aesthetic with no bright colors or heavy shadows." data-location="Roma, Queensland" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDu-YoWXhlTF5RDOttT5F0Zc4ek4uLPsGEWRE8rQJ04Al89O3TBu1985c3XPSSrEW6kEiM6u09VPh_6FB7LqFgAKK7HeYHtU5AxqsLGI1DdoxriA6Ht95M0vT9mqyaWdWwsKQddVHuB-d0xnR_EFEzUCRXSIJfKufFYOh0VrNPpwTUtgJ2BHwYwBtlDjpDQA20hNiAgm-2m-dz2t5-SnQOBqJldv4lZ9KML2OdpZkZmm16_h_QAGsEZU5EcbNxBq3U"/>
+</div>
+<button class="w-full h-8 text-[13px] font-medium text-on-surface bg-surface-container-lowest border border-outline-variant rounded-lg hover:bg-surface-container-low transition-colors duration-150" type="button">
+          Draw on map
+        </button>
+</div>
+<button class="text-left text-[13px] text-on-surface-variant hover:text-on-surface transition-colors duration-150" type="button">
+        + More filters
+      </button>
 </aside>
-<!-- Main Content Area -->
-<main class="flex-1 min-w-0 px-8 py-6">
+<!-- Right Results Area -->
+<main class="flex-1 min-w-0 flex flex-col">
 <!-- Results Header -->
-<div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-outline-variant">
+<div class="px-8 py-4 border-b border-outline-variant flex items-center justify-between gap-4">
 <div class="flex items-center gap-3 flex-wrap">
-<h1 class="text-sm font-semibold text-on-surface">214 of 8,412 reports</h1>
-<div class="flex items-center gap-2">
-<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-medium bg-surface-container-low border border-outline-variant text-on-surface">
+<span class="text-[13px] text-on-surface-variant">
+<strong class="font-medium text-on-surface">214</strong> of <span class="font-label text-[12px]">8,412</span> reports
+          </span>
+<div class="flex items-center gap-1.5">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 text-[12px] text-on-surface border border-outline-variant rounded-lg bg-surface-container-lowest">
 <span>PDF</span>
 <button aria-label="Remove PDF filter" class="text-on-surface-variant hover:text-on-surface leading-none" type="button">×</button>
 </span>
-<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-medium bg-surface-container-low border border-outline-variant text-on-surface">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 text-[12px] text-on-surface border border-outline-variant rounded-lg bg-surface-container-lowest">
 <span>This year</span>
 <button aria-label="Remove This year filter" class="text-on-surface-variant hover:text-on-surface leading-none" type="button">×</button>
 </span>
 </div>
 </div>
-<div class="flex items-center gap-3">
-<button class="px-3 py-1.5 text-xs font-medium bg-surface-container-lowest border border-outline-variant rounded-lg text-on-surface hover:bg-surface-container-low transition-colors flex items-center gap-1.5" type="button">
-<span>Sort: Updated</span>
-<span class="text-on-surface-variant">▾</span>
+<div class="flex items-center gap-3 shrink-0">
+<!-- Sort Dropdown -->
+<button class="h-8 px-2.5 text-[13px] text-on-surface bg-surface-container-lowest border border-outline-variant rounded-lg hover:bg-surface-container-low inline-flex items-center gap-1.5 transition-colors duration-150" type="button">
+<span class="text-on-surface-variant">Sort:</span>
+<span class="font-medium">Updated</span>
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant" data-icon="keyboard_arrow_down">keyboard_arrow_down</span>
 </button>
 <!-- Segmented Control [List | Map] -->
-<div class="inline-flex rounded-lg border border-outline-variant bg-surface-container-low p-0.5">
-<button class="px-3 py-1 text-xs font-medium rounded-md bg-surface-container-lowest text-on-surface border border-outline-variant/60" type="button">List</button>
-<button class="px-3 py-1 text-xs font-medium rounded-md text-on-surface-variant hover:text-on-surface transition-colors" type="button">Map</button>
+<div class="inline-flex items-center border border-outline-variant rounded-lg p-0.5 bg-surface-container-lowest">
+<button class="px-2.5 py-1 text-[12px] font-medium text-on-surface bg-surface-container-low rounded-DEFAULT transition-colors duration-150" type="button">
+              List
+            </button>
+<button class="px-2.5 py-1 text-[12px] font-normal text-on-surface-variant hover:text-on-surface rounded-DEFAULT transition-colors duration-150" type="button">
+              Map
+            </button>
 </div>
 </div>
 </div>
-<!-- Result Rows List -->
-<div class="divide-y divide-outline-variant border-b border-outline-variant" id="results-list">
-<!-- Row 1 (checked) -->
-<div class="result-row flex items-center justify-between gap-4 py-3.5 px-3 -mx-3 rounded-lg bg-surface-container-low/70 hover:bg-surface-container-low transition-colors" data-size="9.4">
-<div class="flex items-center gap-3.5 min-w-0">
-<input checked="" class="row-checkbox rounded border-outline-variant text-primary focus:ring-secondary-fixed w-4 h-4 shrink-0" type="checkbox"/>
-<span class="font-label text-xs font-medium text-on-surface-variant w-20 shrink-0">CR122290</span>
-<a class="text-sm font-medium text-on-surface hover:underline truncate" href="#">Cameron 132 well completion report</a>
-<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-on-tertiary text-tertiary shrink-0">got</span>
-</div>
-<div class="flex items-center gap-4 shrink-0">
-<div class="flex items-center gap-1.5">
-<span class="font-label text-[11px] px-2 py-0.5 rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface-variant">PDF</span>
-<span class="font-label text-[11px] px-2 py-0.5 rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface-variant">XLSX</span>
-<span class="font-label text-[11px] px-2 py-0.5 rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface-variant">LAS</span>
-</div>
-<span class="font-label text-xs text-on-surface-variant w-32 text-right">7 files · Jan 2021</span>
-</div>
-</div>
-<!-- Row 2 (checked) -->
-<div class="result-row flex items-center justify-between gap-4 py-3.5 px-3 -mx-3 rounded-lg bg-surface-container-low/70 hover:bg-surface-container-low transition-colors" data-size="5.4">
-<div class="flex items-center gap-3.5 min-w-0">
-<input checked="" class="row-checkbox rounded border-outline-variant text-primary focus:ring-secondary-fixed w-4 h-4 shrink-0" type="checkbox"/>
-<span class="font-label text-xs font-medium text-on-surface-variant w-20 shrink-0">CR139813</span>
-<a class="text-sm font-medium text-on-surface hover:underline truncate" href="#">Cameron 140 appendix data workbook</a>
+<!-- Result Rows -->
+<div class="divide-y divide-outline-variant" id="results-list">
+<!-- Row 1 (ticked) -->
+<div class="report-row px-8 h-12 flex items-center justify-between gap-4 hover:bg-surface-container-low transition-colors duration-150" data-size="8.4">
+<div class="flex items-center gap-3 min-w-0">
+<input checked="" class="row-checkbox w-3.5 h-3.5 rounded-DEFAULT border-outline-variant text-primary focus:ring-secondary-container focus:ring-1 shrink-0" type="checkbox"/>
+<span class="font-label text-[12px] text-on-surface-variant shrink-0 w-20">CR122290</span>
+<a class="text-[13px] font-medium text-on-surface hover:underline truncate" href="#">Cameron 132 well completion report</a>
+<span class="inline-flex items-center gap-1.5 text-[12px] text-on-surface-variant shrink-0 ml-1">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary-container inline-block"></span>
+<span>got</span>
+</span>
 </div>
 <div class="flex items-center gap-4 shrink-0">
-<div class="flex items-center gap-1.5">
-<span class="font-label text-[11px] px-2 py-0.5 rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface-variant">XLSX</span>
+<div class="flex items-center gap-1">
+<span class="font-label text-[11px] text-on-surface-variant border border-outline-variant rounded-DEFAULT px-1.5 py-0.5">PDF</span>
+<span class="font-label text-[11px] text-on-surface-variant border border-outline-variant rounded-DEFAULT px-1.5 py-0.5">XLSX</span>
+<span class="font-label text-[11px] text-on-surface-variant border border-outline-variant rounded-DEFAULT px-1.5 py-0.5">LAS</span>
 </div>
-<span class="font-label text-xs text-on-surface-variant w-32 text-right">2 files · Mar 2022</span>
-</div>
-</div>
-<!-- Row 3 -->
-<div class="result-row flex items-center justify-between gap-4 py-3.5 px-3 -mx-3 rounded-lg hover:bg-surface-container-low/60 transition-colors" data-size="4.2">
-<div class="flex items-center gap-3.5 min-w-0">
-<input class="row-checkbox rounded border-outline-variant text-primary focus:ring-secondary-fixed w-4 h-4 shrink-0" type="checkbox"/>
-<span class="font-label text-xs font-medium text-on-surface-variant w-20 shrink-0">CR147375</span>
-<a class="text-sm font-medium text-on-surface hover:underline truncate" href="#">Cameron East annual report</a>
-<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-error-container text-on-error-container shrink-0">new</span>
-</div>
-<div class="flex items-center gap-4 shrink-0">
-<div class="flex items-center gap-1.5">
-<span class="font-label text-[11px] px-2 py-0.5 rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface-variant">PDF</span>
-<span class="font-label text-[11px] px-2 py-0.5 rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface-variant">ZIP</span>
-</div>
-<span class="font-label text-xs text-on-surface-variant w-32 text-right">4 files · Feb 2023</span>
+<span class="text-[12px] text-on-surface-variant w-28 text-right">7 files · Jan 2021</span>
 </div>
 </div>
-<!-- Row 4 -->
-<div class="result-row flex items-center justify-between gap-4 py-3.5 px-3 -mx-3 rounded-lg hover:bg-surface-container-low/60 transition-colors" data-size="6.1">
-<div class="flex items-center gap-3.5 min-w-0">
-<input class="row-checkbox rounded border-outline-variant text-primary focus:ring-secondary-fixed w-4 h-4 shrink-0" type="checkbox"/>
-<span class="font-label text-xs font-medium text-on-surface-variant w-20 shrink-0">CR118402</span>
-<a class="text-sm font-medium text-on-surface hover:underline truncate" href="#">Cameron 128 well completion report</a>
+<!-- Row 2 (ticked) -->
+<div class="report-row px-8 h-12 flex items-center justify-between gap-4 hover:bg-surface-container-low transition-colors duration-150" data-size="6.4">
+<div class="flex items-center gap-3 min-w-0">
+<input checked="" class="row-checkbox w-3.5 h-3.5 rounded-DEFAULT border-outline-variant text-primary focus:ring-secondary-container focus:ring-1 shrink-0" type="checkbox"/>
+<span class="font-label text-[12px] text-on-surface-variant shrink-0 w-20">CR139813</span>
+<a class="text-[13px] font-medium text-on-surface hover:underline truncate" href="#">Cameron 140 appendix data workbook</a>
 </div>
 <div class="flex items-center gap-4 shrink-0">
-<div class="flex items-center gap-1.5">
-<span class="font-label text-[11px] px-2 py-0.5 rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface-variant">PDF</span>
-<span class="font-label text-[11px] px-2 py-0.5 rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface-variant">LAS</span>
+<div class="flex items-center gap-1">
+<span class="font-label text-[11px] text-on-surface-variant border border-outline-variant rounded-DEFAULT px-1.5 py-0.5">XLSX</span>
 </div>
-<span class="font-label text-xs text-on-surface-variant w-32 text-right">5 files · Nov 2020</span>
-</div>
-</div>
-<!-- Row 5 -->
-<div class="result-row flex items-center justify-between gap-4 py-3.5 px-3 -mx-3 rounded-lg hover:bg-surface-container-low/60 transition-colors" data-size="3.8">
-<div class="flex items-center gap-3.5 min-w-0">
-<input class="row-checkbox rounded border-outline-variant text-primary focus:ring-secondary-fixed w-4 h-4 shrink-0" type="checkbox"/>
-<span class="font-label text-xs font-medium text-on-surface-variant w-20 shrink-0">CR125610</span>
-<a class="text-sm font-medium text-on-surface hover:underline truncate" href="#">Cameron North 4 well log</a>
-</div>
-<div class="flex items-center gap-4 shrink-0">
-<div class="flex items-center gap-1.5">
-<span class="font-label text-[11px] px-2 py-0.5 rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface-variant">PDF</span>
-<span class="font-label text-[11px] px-2 py-0.5 rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface-variant">LAS</span>
-</div>
-<span class="font-label text-xs text-on-surface-variant w-32 text-right">3 files · Jun 2021</span>
+<span class="text-[12px] text-on-surface-variant w-28 text-right">2 files · Mar 2022</span>
 </div>
 </div>
-<!-- Row 6 -->
-<div class="result-row flex items-center justify-between gap-4 py-3.5 px-3 -mx-3 rounded-lg hover:bg-surface-container-low/60 transition-colors" data-size="1.9">
-<div class="flex items-center gap-3.5 min-w-0">
-<input class="row-checkbox rounded border-outline-variant text-primary focus:ring-secondary-fixed w-4 h-4 shrink-0" type="checkbox"/>
-<span class="font-label text-xs font-medium text-on-surface-variant w-20 shrink-0">CR131044</span>
-<a class="text-sm font-medium text-on-surface hover:underline truncate" href="#">Cameron 135 completion summary</a>
+<!-- Row 3 (unticked) -->
+<div class="report-row px-8 h-12 flex items-center justify-between gap-4 hover:bg-surface-container-low transition-colors duration-150" data-size="4.2">
+<div class="flex items-center gap-3 min-w-0">
+<input class="row-checkbox w-3.5 h-3.5 rounded-DEFAULT border-outline-variant text-primary focus:ring-secondary-container focus:ring-1 shrink-0" type="checkbox"/>
+<span class="font-label text-[12px] text-on-surface-variant shrink-0 w-20">CR147375</span>
+<a class="text-[13px] font-medium text-on-surface hover:underline truncate" href="#">Cameron East annual report</a>
+<span class="inline-flex items-center gap-1.5 text-[12px] text-on-surface-variant shrink-0 ml-1">
+<span class="w-1.5 h-1.5 rounded-full bg-error inline-block"></span>
+<span>new</span>
+</span>
 </div>
 <div class="flex items-center gap-4 shrink-0">
-<div class="flex items-center gap-1.5">
-<span class="font-label text-[11px] px-2 py-0.5 rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface-variant">PDF</span>
+<div class="flex items-center gap-1">
+<span class="font-label text-[11px] text-on-surface-variant border border-outline-variant rounded-DEFAULT px-1.5 py-0.5">PDF</span>
+<span class="font-label text-[11px] text-on-surface-variant border border-outline-variant rounded-DEFAULT px-1.5 py-0.5">ZIP</span>
 </div>
-<span class="font-label text-xs text-on-surface-variant w-32 text-right">1 file · Sep 2021</span>
-</div>
-</div>
-<!-- Row 7 -->
-<div class="result-row flex items-center justify-between gap-4 py-3.5 px-3 -mx-3 rounded-lg hover:bg-surface-container-low/60 transition-colors" data-size="8.6">
-<div class="flex items-center gap-3.5 min-w-0">
-<input class="row-checkbox rounded border-outline-variant text-primary focus:ring-secondary-fixed w-4 h-4 shrink-0" type="checkbox"/>
-<span class="font-label text-xs font-medium text-on-surface-variant w-20 shrink-0">CR140219</span>
-<a class="text-sm font-medium text-on-surface hover:underline truncate" href="#">Cameron South 2 core analysis</a>
-</div>
-<div class="flex items-center gap-4 shrink-0">
-<div class="flex items-center gap-1.5">
-<span class="font-label text-[11px] px-2 py-0.5 rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface-variant">PDF</span>
-<span class="font-label text-[11px] px-2 py-0.5 rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface-variant">XLSX</span>
-<span class="font-label text-[11px] px-2 py-0.5 rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface-variant">ZIP</span>
-</div>
-<span class="font-label text-xs text-on-surface-variant w-32 text-right">6 files · Apr 2022</span>
+<span class="text-[12px] text-on-surface-variant w-28 text-right">4 files · Feb 2023</span>
 </div>
 </div>
-<!-- Row 8 -->
-<div class="result-row flex items-center justify-between gap-4 py-3.5 px-3 -mx-3 rounded-lg hover:bg-surface-container-low/60 transition-colors" data-size="4.7">
-<div class="flex items-center gap-3.5 min-w-0">
-<input class="row-checkbox rounded border-outline-variant text-primary focus:ring-secondary-fixed w-4 h-4 shrink-0" type="checkbox"/>
-<span class="font-label text-xs font-medium text-on-surface-variant w-20 shrink-0">CR149880</span>
-<a class="text-sm font-medium text-on-surface hover:underline truncate" href="#">Cameron 142 drilling &amp; mud log</a>
+<!-- Row 4 (unticked) -->
+<div class="report-row px-8 h-12 flex items-center justify-between gap-4 hover:bg-surface-container-low transition-colors duration-150" data-size="5.1">
+<div class="flex items-center gap-3 min-w-0">
+<input class="row-checkbox w-3.5 h-3.5 rounded-DEFAULT border-outline-variant text-primary focus:ring-secondary-container focus:ring-1 shrink-0" type="checkbox"/>
+<span class="font-label text-[12px] text-on-surface-variant shrink-0 w-20">CR118402</span>
+<a class="text-[13px] font-medium text-on-surface hover:underline truncate" href="#">Cameron 128 well completion report</a>
 </div>
 <div class="flex items-center gap-4 shrink-0">
-<div class="flex items-center gap-1.5">
-<span class="font-label text-[11px] px-2 py-0.5 rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface-variant">PDF</span>
-<span class="font-label text-[11px] px-2 py-0.5 rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface-variant">LAS</span>
+<div class="flex items-center gap-1">
+<span class="font-label text-[11px] text-on-surface-variant border border-outline-variant rounded-DEFAULT px-1.5 py-0.5">PDF</span>
+<span class="font-label text-[11px] text-on-surface-variant border border-outline-variant rounded-DEFAULT px-1.5 py-0.5">LAS</span>
 </div>
-<span class="font-label text-xs text-on-surface-variant w-32 text-right">3 files · May 2023</span>
+<span class="text-[12px] text-on-surface-variant w-28 text-right">5 files · Nov 2020</span>
+</div>
+</div>
+<!-- Row 5 (unticked) -->
+<div class="report-row px-8 h-12 flex items-center justify-between gap-4 hover:bg-surface-container-low transition-colors duration-150" data-size="3.8">
+<div class="flex items-center gap-3 min-w-0">
+<input class="row-checkbox w-3.5 h-3.5 rounded-DEFAULT border-outline-variant text-primary focus:ring-secondary-container focus:ring-1 shrink-0" type="checkbox"/>
+<span class="font-label text-[12px] text-on-surface-variant shrink-0 w-20">CR125610</span>
+<a class="text-[13px] font-medium text-on-surface hover:underline truncate" href="#">Cameron North 4 well log</a>
+</div>
+<div class="flex items-center gap-4 shrink-0">
+<div class="flex items-center gap-1">
+<span class="font-label text-[11px] text-on-surface-variant border border-outline-variant rounded-DEFAULT px-1.5 py-0.5">PDF</span>
+<span class="font-label text-[11px] text-on-surface-variant border border-outline-variant rounded-DEFAULT px-1.5 py-0.5">LAS</span>
+</div>
+<span class="text-[12px] text-on-surface-variant w-28 text-right">3 files · Jun 2021</span>
+</div>
+</div>
+<!-- Row 6 (unticked) -->
+<div class="report-row px-8 h-12 flex items-center justify-between gap-4 hover:bg-surface-container-low transition-colors duration-150" data-size="1.9">
+<div class="flex items-center gap-3 min-w-0">
+<input class="row-checkbox w-3.5 h-3.5 rounded-DEFAULT border-outline-variant text-primary focus:ring-secondary-container focus:ring-1 shrink-0" type="checkbox"/>
+<span class="font-label text-[12px] text-on-surface-variant shrink-0 w-20">CR131044</span>
+<a class="text-[13px] font-medium text-on-surface hover:underline truncate" href="#">Cameron 135 completion summary</a>
+</div>
+<div class="flex items-center gap-4 shrink-0">
+<div class="flex items-center gap-1">
+<span class="font-label text-[11px] text-on-surface-variant border border-outline-variant rounded-DEFAULT px-1.5 py-0.5">PDF</span>
+</div>
+<span class="text-[12px] text-on-surface-variant w-28 text-right">1 file · Sep 2021</span>
+</div>
+</div>
+<!-- Row 7 (unticked) -->
+<div class="report-row px-8 h-12 flex items-center justify-between gap-4 hover:bg-surface-container-low transition-colors duration-150" data-size="7.6">
+<div class="flex items-center gap-3 min-w-0">
+<input class="row-checkbox w-3.5 h-3.5 rounded-DEFAULT border-outline-variant text-primary focus:ring-secondary-container focus:ring-1 shrink-0" type="checkbox"/>
+<span class="font-label text-[12px] text-on-surface-variant shrink-0 w-20">CR140219</span>
+<a class="text-[13px] font-medium text-on-surface hover:underline truncate" href="#">Cameron South 2 core analysis</a>
+</div>
+<div class="flex items-center gap-4 shrink-0">
+<div class="flex items-center gap-1">
+<span class="font-label text-[11px] text-on-surface-variant border border-outline-variant rounded-DEFAULT px-1.5 py-0.5">PDF</span>
+<span class="font-label text-[11px] text-on-surface-variant border border-outline-variant rounded-DEFAULT px-1.5 py-0.5">XLSX</span>
+<span class="font-label text-[11px] text-on-surface-variant border border-outline-variant rounded-DEFAULT px-1.5 py-0.5">ZIP</span>
+</div>
+<span class="text-[12px] text-on-surface-variant w-28 text-right">6 files · Apr 2022</span>
+</div>
+</div>
+<!-- Row 8 (unticked) -->
+<div class="report-row px-8 h-12 flex items-center justify-between gap-4 hover:bg-surface-container-low transition-colors duration-150" data-size="3.2">
+<div class="flex items-center gap-3 min-w-0">
+<input class="row-checkbox w-3.5 h-3.5 rounded-DEFAULT border-outline-variant text-primary focus:ring-secondary-container focus:ring-1 shrink-0" type="checkbox"/>
+<span class="font-label text-[12px] text-on-surface-variant shrink-0 w-20">CR149880</span>
+<a class="text-[13px] font-medium text-on-surface hover:underline truncate" href="#">Cameron 142 drilling &amp; mud log</a>
+</div>
+<div class="flex items-center gap-4 shrink-0">
+<div class="flex items-center gap-1">
+<span class="font-label text-[11px] text-on-surface-variant border border-outline-variant rounded-DEFAULT px-1.5 py-0.5">PDF</span>
+<span class="font-label text-[11px] text-on-surface-variant border border-outline-variant rounded-DEFAULT px-1.5 py-0.5">LAS</span>
+</div>
+<span class="text-[12px] text-on-surface-variant w-28 text-right">3 files · May 2023</span>
 </div>
 </div>
 </div>
 </main>
 </div>
-<!-- Sticky Selection Bar above Footer -->
-<div class="fixed bottom-9 left-0 w-full z-40 bg-surface-container-lowest border-t border-outline-variant px-6 py-2.5 flex justify-between items-center">
-<div class="font-label text-xs font-medium text-on-surface" id="selection-summary">
-      2 ticked · 14.8 MiB
-    </div>
-<button class="px-4 py-1.5 rounded-lg bg-primary text-on-primary-container text-xs font-semibold hover:bg-primary-container transition-colors focus:ring-2 focus:ring-secondary-fixed" id="get-reports-btn" type="button">
-      Get 2 reports
-    </button>
+<!-- Sticky Selection Bar -->
+<div class="bg-surface-container-lowest border-t border-outline-variant sticky bottom-9 z-20" id="selection-bar">
+<div class="max-w-[1440px] mx-auto px-6 md:px-8 h-12 flex items-center justify-between">
+<div class="font-label text-[12px] text-on-surface-variant">
+<span class="text-on-surface font-medium" id="selection-count">2</span> ticked · <span id="selection-size">14.8</span> MiB
+      </div>
+<button class="h-8 px-3.5 text-[13px] font-medium bg-primary text-on-primary rounded-lg hover:bg-primary-container transition-colors duration-150" id="get-reports-btn" type="button">
+        Get 2 reports
+      </button>
 </div>
-<!-- Footer (Keyboard Hint Bar) -->
-<footer class="bg-surface-container-low dark:bg-inverse-surface border-t border-outline-variant dark:border-outline fixed bottom-0 left-0 w-full z-50 flex justify-between items-center px-6 py-2">
-<div class="font-label text-xs text-on-surface-variant dark:text-inverse-on-surface">
-      ↵ open  g get  ␣ tick  ← back
-    </div>
-<div class="flex items-center gap-5 font-label text-xs text-on-surface-variant dark:text-inverse-on-surface">
-<a class="hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">Collections</a>
-<a class="hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">Keyboard Shortcuts</a>
-<a class="hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">GSQ Portal</a>
+</div>
+<!-- Footer -->
+<footer class="bg-surface-container-lowest border-t border-outline-variant sticky bottom-0 z-20">
+<div class="max-w-[1440px] mx-auto flex items-center justify-between w-full h-9 px-6 md:px-8">
+<div class="font-label text-xs text-on-surface-variant flex items-center gap-4">
+<span>↵ open</span>
+<span>g get</span>
+<span>␣ tick</span>
+<span>← back</span>
+</div>
+<span class="font-headline text-xs font-medium text-on-surface-variant">Pelickan Open Data</span>
 </div>
 </footer>
 <script>
-    const searchInput = document.getElementById('search-input');
-    const clearSearch = document.getElementById('clear-search');
-    const checkboxes = document.querySelectorAll('.row-checkbox');
-    const selectionSummary = document.getElementById('selection-summary');
-    const getReportsBtn = document.getElementById('get-reports-btn');
+    (function () {
+      const searchInput = document.getElementById('search-input');
+      const clearBtn = document.getElementById('clear-search');
+      const checkboxes = document.querySelectorAll('.row-checkbox');
+      const selectionCount = document.getElementById('selection-count');
+      const selectionSize = document.getElementById('selection-size');
+      const getReportsBtn = document.getElementById('get-reports-btn');
 
-    clearSearch.addEventListener('click', () => {
-      searchInput.value = '';
-      searchInput.focus();
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === '/' && document.activeElement !== searchInput) {
-        e.preventDefault();
-        searchInput.focus();
+      function updateSelection() {
+        let count = 0;
+        let totalSize = 0;
+        checkboxes.forEach((cb) => {
+          if (cb.checked) {
+            count++;
+            const row = cb.closest('.report-row');
+            totalSize += parseFloat(row.dataset.size || '0');
+          }
+        });
+        selectionCount.textContent = count;
+        selectionSize.textContent = totalSize.toFixed(1);
+        getReportsBtn.textContent = count === 1 ? 'Get 1 report' : `Get ${count} reports`;
       }
-    });
 
-    function updateSelection() {
-      let count = 0;
-      let totalSize = 0;
       checkboxes.forEach((cb) => {
-        const row = cb.closest('.result-row');
-        if (cb.checked) {
-          count++;
-          totalSize += parseFloat(row.dataset.size || '0');
-          row.classList.add('bg-surface-container-low/70');
-        } else {
-          row.classList.remove('bg-surface-container-low/70');
+        cb.addEventListener('change', updateSelection);
+      });
+
+      clearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        searchInput.focus();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && document.activeElement !== searchInput) {
+          e.preventDefault();
+          searchInput.focus();
         }
       });
-      selectionSummary.textContent = `${count} ticked · ${totalSize.toFixed(1)} MiB`;
-      getReportsBtn.textContent = `Get ${count} ${count === 1 ? 'report' : 'reports'}`;
-    }
-
-    checkboxes.forEach((cb) => cb.addEventListener('change', updateSelection));
+    })();
   </script>
 </body></html>

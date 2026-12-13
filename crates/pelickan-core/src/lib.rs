@@ -1,6 +1,6 @@
 //! Pelickan core: site templates, the CKAN client and generic file fetch.
 //!
-//! No UI and no Tauri. The terminal executable (`pelickan-cli`) and the
+//! No UI and no Tauri. The terminal executable (the `pelickan` package) and the
 //! Tauri app call into this library. Design: `docs/architecture.md`.
 
 pub mod ckan;

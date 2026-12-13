@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Cameron 132 well completion report — Pelickan</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary-container": "#251a00",
+            "on-secondary": "#ffffff",
+            "on-error-container": "#410002",
+            "on-surface": "#1a1b22",
+            "surface-container-highest": "#e3e1ec",
+            "on-background": "#1a1b22",
+            "on-surface-variant": "#474747",
+            "on-tertiary-fixed-variant": "#7ffc97",
+            "inverse-surface": "#2f3038",
+            "inverse-primary": "#c8c5ca",
+            "surface-tint": "#5f5e61",
+            "surface-variant": "#e3e1ec",
+            "on-secondary-fixed-variant": "#4c3800",
+            "secondary": "#775a00",
+            "error": "#ba1a1a",
+            "primary": "#000000",
+            "outline": "#777777",
+            "on-error": "#ffffff",
+            "on-primary-fixed": "#ffffff",
+            "tertiary-fixed": "#006e2d",
+            "error-container": "#ffdad6",
+            "on-primary": "#e4e1e6",
+            "surface-container-high": "#e8e7f1",
+            "surface": "#fbf8ff",
+            "on-tertiary": "#7ffc97",
+            "background": "#fbf8ff",
+            "surface-bright": "#fbf8ff",
+            "surface-container-lowest": "#ffffff",
+            "tertiary-fixed-dim": "#005320",
+            "on-primary-container": "#ffffff",
+            "secondary-fixed-dim": "#d6a400",
+            "on-secondary-fixed": "#251a00",
+            "tertiary": "#00461a",
+            "primary-container": "#3b3b3e",
+            "on-tertiary-container": "#ffffff",
+            "surface-dim": "#dad9e3",
+            "secondary-container": "#ffce54",
+            "primary-fixed-dim": "#47464a",
+            "surface-container-low": "#f4f2fd",
+            "outline-variant": "#c6c6c6",
+            "primary-fixed": "#5f5e61",
+            "secondary-fixed": "#f6bf22",
+            "on-primary-fixed-variant": "#e4e1e6",
+            "tertiary-container": "#00873a",
+            "surface-container": "#eeedf7",
+            "on-tertiary-fixed": "#ffffff",
+            "inverse-on-surface": "#f1effa"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Geist"
+            ],
+            "display": [
+              "Geist"
+            ],
+            "body": [
+              "Geist"
+            ],
+            "label": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #ffffff;
+      color: #1a1b22;
+      -webkit-font-smoothing: antialiased;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+      font-size: 16px;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface min-h-screen flex flex-col">
+<!-- TopNavBar -->
+<header class="w-full bg-surface-container-lowest border-b border-outline-variant sticky top-0 z-30">
+<div class="flex justify-between items-center w-full max-w-[1440px] mx-auto px-6 md:px-8 h-12">
+<div class="flex items-center gap-8">
+<a class="flex items-center gap-2 text-sm font-semibold font-headline text-on-surface tracking-tight" href="#">
+<span aria-hidden="true" class="w-2 h-2 rounded-full bg-secondary-fixed inline-block"></span>
+<span>Pelickan</span>
+</a>
+<nav aria-label="Primary" class="hidden md:flex items-center gap-1">
+<a class="px-2.5 py-1.5 rounded-lg text-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-150" href="#">Collections</a>
+<a aria-current="page" class="px-2.5 py-1.5 rounded-lg text-sm text-on-surface font-medium hover:text-on-surface hover:bg-surface-container transition-colors duration-150" href="#">Datasets</a>
+<a class="px-2.5 py-1.5 rounded-lg text-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-150" href="#">Watchlist</a>
+</nav>
+</div>
+<div class="flex items-center gap-3">
+<button aria-label="notifications" class="p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<div class="w-6 h-6 rounded-full overflow-hidden border border-outline-variant">
+<img alt="User profile avatar" class="w-full h-full object-cover" data-alt="Minimalist monochrome portrait of a geologist researcher in soft natural studio lighting, clean white background, subtle neutral tones, modern editorial headshot style matching a quiet shadcn-inspired open data interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAGJJ77CnY2Zp6ZkSxO94-oIBIGgoGx1ltLcuSy6EMjV0vTFeJRC8mbORfGqw2_RxSZWnExpmzd7S8u73YNax8m6gQJgT2QAcO3zGtMz6ZN8IXORGs7-wT9SyurwV1Y_MB1-KZC8rcKTOrHObFRXecrsFDKMW0PuWRixEKdGDXuXyB4qGAiYmnYCQvDkhGnkdzzeMY9OHDn09JBnhbM-sgiN2lOg8EBcVNiIo9xBnb2GWMs8VWF3-mAhDweUY-Tz1s"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-[1440px] mx-auto px-6 md:px-8 py-8">
+<!-- 1. Header -->
+<section class="pb-6">
+<div class="mb-3">
+<a class="inline-flex items-center gap-1 text-xs text-on-surface-variant hover:text-on-surface transition-colors duration-150" href="#">
+<span>‹</span>
+<span>Back</span>
+</a>
+</div>
+<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+<h1 class="text-2xl font-semibold font-headline text-on-surface tracking-tight">Cameron 132 well completion report</h1>
+<div class="flex flex-wrap items-center gap-2">
+<!-- Primary black button -->
+<button class="inline-flex items-center gap-2 px-3.5 h-9 rounded-lg bg-primary text-on-primary-container text-sm font-medium hover:bg-primary-container transition-colors duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="download">download</span>
+<span>Get report PDF · 4.2 MiB</span>
+</button>
+<!-- Secondary outline button with dropdown -->
+<div class="relative" id="get-all-wrapper">
+<button aria-expanded="false" aria-haspopup="true" class="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg border border-outline-variant bg-surface-container-lowest text-sm font-medium text-on-surface hover:bg-surface-container transition-colors duration-150" id="get-all-btn" type="button">
+<span>Get all 7</span>
+<span class="text-on-surface-variant text-xs">▾</span>
+</button>
+<div class="hidden absolute right-0 mt-1.5 w-44 rounded-lg border border-outline-variant bg-surface-container-lowest shadow-sm py-1 z-20" id="get-all-menu" role="menu">
+<button class="w-full text-left px-3 py-1.5 text-sm text-on-surface hover:bg-surface-container transition-colors duration-150" role="menuitem" type="button">Report PDFs</button>
+<button class="w-full text-left px-3 py-1.5 text-sm text-on-surface hover:bg-surface-container transition-colors duration-150" role="menuitem" type="button">Logs (LAS)</button>
+<div class="my-1 border-t border-outline-variant"></div>
+<button class="w-full text-left px-3 py-1.5 text-sm font-medium text-on-surface hover:bg-surface-container transition-colors duration-150" role="menuitem" type="button">Everything</button>
+</div>
+</div>
+<!-- Watch outline button -->
+<button class="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg border border-outline-variant bg-surface-container-lowest text-sm font-medium text-on-surface hover:bg-surface-container transition-colors duration-150" id="watch-btn" type="button">
+<span class="material-symbols-outlined" data-icon="bookmark_border">bookmark_border</span>
+<span>Watch</span>
+</button>
+</div>
+</div>
+</section>
+<!-- 2. Source line row -->
+<section class="py-3.5 border-t border-b border-outline-variant flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+<div class="flex items-center gap-3 flex-wrap">
+<span class="inline-flex items-center gap-1.5 text-xs text-on-surface">
+<span aria-hidden="true" class="w-1.5 h-1.5 rounded-full bg-tertiary-container inline-block"></span>
+<span>Verified</span>
+</span>
+<span class="text-outline-variant text-xs">·</span>
+<p class="font-label text-xs text-on-surface-variant">
+          CR122290 · Geological Survey of Queensland · 12 Jan 2021 · CC-BY 4.0
+        </p>
+</div>
+<div class="flex items-center gap-1.5">
+<button class="inline-flex items-center gap-1.5 px-2.5 h-7 rounded-lg text-xs font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-150" id="copy-source-btn" type="button">
+<span class="material-symbols-outlined" data-icon="content_copy">content_copy</span>
+<span id="copy-source-label">Copy source line</span>
+</button>
+<div class="relative" id="cite-wrapper">
+<button aria-expanded="false" aria-haspopup="true" class="inline-flex items-center gap-1 px-2.5 h-7 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-medium text-on-surface hover:bg-surface-container transition-colors duration-150" id="cite-btn" type="button">
+<span>Cite</span>
+<span class="text-on-surface-variant">▾</span>
+</button>
+<div class="hidden absolute right-0 mt-1.5 w-36 rounded-lg border border-outline-variant bg-surface-container-lowest shadow-sm py-1 z-20" id="cite-menu" role="menu">
+<button class="w-full text-left px-3 py-1.5 text-xs text-on-surface hover:bg-surface-container transition-colors duration-150" role="menuitem" type="button">BibTeX</button>
+<button class="w-full text-left px-3 py-1.5 text-xs text-on-surface hover:bg-surface-container transition-colors duration-150" role="menuitem" type="button">RIS</button>
+<button class="w-full text-left px-3 py-1.5 text-xs text-on-surface hover:bg-surface-container transition-colors duration-150" role="menuitem" type="button">Plain text</button>
+</div>
+</div>
+</div>
+</section>
+<!-- 3. Two-column preview section -->
+<section class="py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 border-b border-outline-variant">
+<!-- Left: First-page thumbnail of the PDF report -->
+<div class="lg:col-span-7 flex flex-col">
+<div class="flex items-center justify-between mb-3">
+<span class="text-xs font-medium text-on-surface-variant">Document preview</span>
+<span class="font-label text-xs text-on-surface-variant">Page 1 of 48</span>
+</div>
+<div class="relative group border border-outline-variant rounded-lg bg-surface-container-lowest overflow-hidden aspect-[4/3] flex items-center justify-center">
+<!-- Clean document cover/first page representation -->
+<div class="w-full h-full p-8 md:p-12 flex flex-col justify-between bg-surface-container-lowest">
+<div class="flex items-start justify-between border-b border-outline-variant pb-4">
+<div>
+<p class="font-label text-xs text-on-surface-variant">QUEENSLAND GOVERNMENT · GSQ</p>
+<p class="font-label text-xs text-on-surface-variant mt-0.5">CR122290</p>
+</div>
+<span class="font-label text-xs text-on-surface-variant">ATP 620</span>
+</div>
+<div class="my-auto py-6">
+<p class="text-xs font-medium text-on-surface-variant mb-2">WELL COMPLETION REPORT</p>
+<h2 class="text-xl md:text-2xl font-semibold text-on-surface tracking-tight">Cameron 132</h2>
+<p class="text-sm text-on-surface-variant mt-2">Surat Basin · Roma Shelf, Queensland</p>
+<div class="mt-6 grid grid-cols-2 gap-4 max-w-sm border-t border-outline-variant pt-4">
+<div>
+<p class="font-label text-xs text-on-surface-variant">TD (mRT)</p>
+<p class="font-label text-xs text-on-surface mt-0.5">642.5 m</p>
+</div>
+<div>
+<p class="font-label text-xs text-on-surface-variant">Rig Release</p>
+<p class="font-label text-xs text-on-surface mt-0.5">14 Nov 2020</p>
+</div>
+</div>
+</div>
+<div class="border-t border-outline-variant pt-3 flex items-center justify-between">
+<span class="font-label text-xs text-on-surface-variant">Geological Survey of Queensland</span>
+<span class="font-label text-xs text-on-surface-variant">12 Jan 2021</span>
+</div>
+</div>
+<!-- Clean Preview overlay button -->
+<div class="absolute inset-0 flex items-center justify-center bg-surface-container-lowest/40 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+<button class="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-lg border border-outline-variant bg-surface-container-lowest text-sm font-medium text-on-surface shadow-sm hover:bg-surface-container transition-colors duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="visibility">visibility</span>
+<span>Preview</span>
+</button>
+</div>
+<!-- Always-visible subtle preview button in bottom-right -->
+<button class="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 h-8 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-medium text-on-surface hover:bg-surface-container transition-colors duration-150 group-hover:opacity-0" type="button">
+<span class="material-symbols-outlined" data-icon="visibility">visibility</span>
+<span>Preview</span>
+</button>
+</div>
+</div>
+<!-- Right: 'Where' mini-map -->
+<div class="lg:col-span-5 flex flex-col">
+<div class="flex items-center justify-between mb-3">
+<span class="text-xs font-medium text-on-surface-variant">Where</span>
+<span class="font-label text-xs text-on-surface-variant">26°34'12"S 148°47'18"E</span>
+</div>
+<div class="relative border border-outline-variant rounded-lg overflow-hidden aspect-[4/3] bg-surface-container-lowest">
+<img alt="Map showing Cameron 132 in the Surat Basin near Roma, QLD" class="w-full h-full object-cover grayscale opacity-85" data-alt="Minimalist, quiet cartographic top-down map of the Surat Basin near Roma, Queensland, Australia. Clean white and very light neutral grey land tones with thin hairline road and basin boundary lines, no bright colors, no clutter, subtle monochrome topographic styling matching a minimal shadcn-inspired open data interface." data-location="Roma, Queensland, Australia" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBsZsE-lFhZM26aQqlUm4b2EyEPtrPfbPJ3tVlbOm8ApxRr1sVzIWnkNV1QFy4vo9LVMrYqzMh22sSjbK9h5czVgXFTvihb0txAuOIyDQCj3WdwGejD4wNp4uNL3-TATrrvSXsx4T0E3x-2cAfrx7V-eTPWHGMAVi9GErzCkkPY1xqPHmzJ2wTI0cE0muFL3hj__g3C7UeiGQ4VQ_Dqqyr0q2udoEfQi-VG9f9bHMB4NgTyZjtGuYV_2Mb0_YZiepE"/>
+<!-- Well marker -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+<div class="relative flex items-center justify-center">
+<span class="w-3 h-3 rounded-full bg-primary border-2 border-surface-container-lowest shadow-sm"></span>
+</div>
+</div>
+<!-- Location label & 2 km scale bar -->
+<div class="absolute bottom-3 left-3 right-3 flex items-end justify-between pointer-events-none">
+<div class="px-2.5 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest">
+<p class="text-xs font-medium text-on-surface">Cameron 132</p>
+<p class="text-xs text-on-surface-variant">Surat Basin · near Roma, QLD</p>
+</div>
+<div class="px-2 py-1 rounded-lg border border-outline-variant bg-surface-container-lowest flex flex-col items-end">
+<span class="font-label text-[11px] text-on-surface-variant mb-1">2 km</span>
+<div class="w-14 h-1 border-b border-l border-r border-on-surface"></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 4. Files list -->
+<section class="py-8">
+<div class="flex items-center justify-between mb-4">
+<h2 class="text-sm font-medium text-on-surface">Files</h2>
+<span class="font-label text-xs text-on-surface-variant">7 files · 11.4 MiB total</span>
+</div>
+<div class="border-t border-outline-variant">
+<!-- Row 1: report-body.pdf -->
+<div class="h-12 flex items-center justify-between border-b border-outline-variant px-2 hover:bg-surface-container/50 transition-colors duration-150">
+<div class="flex items-center gap-3 min-w-0">
+<input aria-label="Select report-body.pdf" checked="" class="w-4 h-4 rounded border-outline-variant text-primary focus:ring-0 focus:ring-offset-0" type="checkbox"/>
+<span class="text-sm text-on-surface truncate">report-body.pdf</span>
+<span class="px-1.5 py-0.5 rounded border border-outline-variant text-[11px] text-on-surface-variant">Main file</span>
+</div>
+<div class="flex items-center gap-6 shrink-0">
+<span class="font-label text-xs text-on-surface-variant w-10 text-right">PDF</span>
+<span class="font-label text-xs text-on-surface-variant w-16 text-right">4.2 MiB</span>
+<div class="flex items-center gap-1">
+<button class="px-2.5 h-7 rounded-lg text-xs font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-150" type="button">Preview</button>
+<button class="px-2.5 h-7 rounded-lg text-xs font-medium text-on-surface hover:bg-surface-container transition-colors duration-150" type="button">Get</button>
+</div>
+</div>
+</div>
+<!-- Row 2: cmrt-ldm.las -->
+<div class="h-12 flex items-center justify-between border-b border-outline-variant px-2 hover:bg-surface-container/50 transition-colors duration-150">
+<div class="flex items-center gap-3 min-w-0">
+<input aria-label="Select cmrt-ldm.las" class="w-4 h-4 rounded border-outline-variant text-primary focus:ring-0 focus:ring-offset-0" type="checkbox"/>
+<span class="text-sm text-on-surface truncate">cmrt-ldm.las</span>
+</div>
+<div class="flex items-center gap-6 shrink-0">
+<span class="font-label text-xs text-on-surface-variant w-10 text-right">LAS</span>
+<span class="font-label text-xs text-on-surface-variant w-16 text-right">1.8 MiB</span>
+<div class="flex items-center gap-1">
+<button class="px-2.5 h-7 rounded-lg text-xs font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-150" type="button">Preview</button>
+<button class="px-2.5 h-7 rounded-lg text-xs font-medium text-on-surface hover:bg-surface-container transition-colors duration-150" type="button">Get</button>
+</div>
+</div>
+</div>
+<!-- Row 3: Collapsed group row -->
+<button aria-expanded="false" class="w-full h-12 flex items-center justify-between border-b border-outline-variant px-2 hover:bg-surface-container/50 transition-colors duration-150 text-left" id="other-files-toggle" type="button">
+<div class="flex items-center gap-2 text-sm text-on-surface-variant">
+<span class="text-xs transition-transform duration-150" id="other-files-arrow">▸</span>
+<span>Other files · 4 hidden</span>
+</div>
+<span class="font-label text-xs text-on-surface-variant pr-2">5.4 MiB</span>
+</button>
+<!-- Hidden expandable rows -->
+<div class="hidden" id="other-files-list">
+<div class="h-12 flex items-center justify-between border-b border-outline-variant px-2 pl-8 hover:bg-surface-container/50 transition-colors duration-150">
+<div class="flex items-center gap-3 min-w-0">
+<input aria-label="Select directional-survey.csv" class="w-4 h-4 rounded border-outline-variant text-primary focus:ring-0 focus:ring-offset-0" type="checkbox"/>
+<span class="text-sm text-on-surface truncate">directional-survey.csv</span>
+</div>
+<div class="flex items-center gap-6 shrink-0">
+<span class="font-label text-xs text-on-surface-variant w-10 text-right">CSV</span>
+<span class="font-label text-xs text-on-surface-variant w-16 text-right">0.4 MiB</span>
+<div class="flex items-center gap-1">
+<button class="px-2.5 h-7 rounded-lg text-xs font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-150" type="button">Preview</button>
+<button class="px-2.5 h-7 rounded-lg text-xs font-medium text-on-surface hover:bg-surface-container transition-colors duration-150" type="button">Get</button>
+</div>
+</div>
+</div>
+<div class="h-12 flex items-center justify-between border-b border-outline-variant px-2 pl-8 hover:bg-surface-container/50 transition-colors duration-150">
+<div class="flex items-center gap-3 min-w-0">
+<input aria-label="Select mudlog-summary.pdf" class="w-4 h-4 rounded border-outline-variant text-primary focus:ring-0 focus:ring-offset-0" type="checkbox"/>
+<span class="text-sm text-on-surface truncate">mudlog-summary.pdf</span>
+</div>
+<div class="flex items-center gap-6 shrink-0">
+<span class="font-label text-xs text-on-surface-variant w-10 text-right">PDF</span>
+<span class="font-label text-xs text-on-surface-variant w-16 text-right">2.1 MiB</span>
+<div class="flex items-center gap-1">
+<button class="px-2.5 h-7 rounded-lg text-xs font-medium text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-150" type="button">Preview</button>
+<button class="px-2.5 h-7 rounded-lg text-xs font-medium text-on-surface hover:bg-surface-container transition-colors duration-150" type="button">Get</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 5. Bottom-right overflow -->
+<section class="pt-2 pb-6 flex justify-end">
+<div class="relative" id="code-wrapper">
+<button aria-expanded="false" aria-haspopup="true" class="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-medium text-on-surface hover:bg-surface-container transition-colors duration-150" id="code-btn" type="button">
+<span class="material-symbols-outlined" data-icon="code">code</span>
+<span>Copy as code</span>
+<span class="text-on-surface-variant">▾</span>
+</button>
+<div class="hidden absolute right-0 bottom-full mb-1.5 w-36 rounded-lg border border-outline-variant bg-surface-container-lowest shadow-sm py-1 z-20" id="code-menu" role="menu">
+<button class="w-full text-left px-3 py-1.5 text-xs text-on-surface hover:bg-surface-container transition-colors duration-150" role="menuitem" type="button">Python</button>
+<button class="w-full text-left px-3 py-1.5 text-xs text-on-surface hover:bg-surface-container transition-colors duration-150" role="menuitem" type="button">R</button>
+<button class="w-full text-left px-3 py-1.5 text-xs text-on-surface hover:bg-surface-container transition-colors duration-150" role="menuitem" type="button">curl</button>
+</div>
+</div>
+</section>
+</main>
+<script>
+    (function () {
+      function setupDropdown(btnId, menuId) {
+        const btn = document.getElementById(btnId);
+        const menu = document.getElementById(menuId);
+        if (!btn || !menu) return;
+
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          const isHidden = menu.classList.contains('hidden');
+          document.querySelectorAll('#get-all-menu, #cite-menu, #code-menu').forEach(function (m) {
+            m.classList.add('hidden');
+          });
+          if (isHidden) {
+            menu.classList.remove('hidden');
+            btn.setAttribute('aria-expanded', 'true');
+          } else {
+            btn.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+
+      setupDropdown('get-all-btn', 'get-all-menu');
+      setupDropdown('cite-btn', 'cite-menu');
+      setupDropdown('code-btn', 'code-menu');
+
+      document.addEventListener('click', function () {
+        document.querySelectorAll('#get-all-menu, #cite-menu, #code-menu').forEach(function (m) {
+          m.classList.add('hidden');
+        });
+        ['get-all-btn', 'cite-btn', 'code-btn'].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) el.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      const copyBtn = document.getElementById('copy-source-btn');
+      const copyLabel = document.getElementById('copy-source-label');
+      if (copyBtn && copyLabel) {
+        copyBtn.addEventListener('click', function () {
+          const text = 'CR122290 · Geological Survey of Queensland · 12 Jan 2021 · CC-BY 4.0';
+          if (navigator.clipboard) {
+            navigator.clipboard.writeText(text).catch(function () {});
+          }
+          copyLabel.textContent = 'Copied';
+          setTimeout(function () {
+            copyLabel.textContent = 'Copy source line';
+          }, 1500);
+        });
+      }
+
+      const otherToggle = document.getElementById('other-files-toggle');
+      const otherList = document.getElementById('other-files-list');
+      const otherArrow = document.getElementById('other-files-arrow');
+      if (otherToggle && otherList && otherArrow) {
+        otherToggle.addEventListener('click', function () {
+          const isHidden = otherList.classList.contains('hidden');
+          otherList.classList.toggle('hidden');
+          otherToggle.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+          otherArrow.textContent = isHidden ? '▾' : '▸';
+        });
+      }
+    })();
+  </script>
+</body></html>

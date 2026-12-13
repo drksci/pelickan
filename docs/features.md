@@ -17,6 +17,9 @@ Every feature Pelickan is specified to have, and where it lives. "App" means the
 | Key hints in the footer for the current view | Desktop, TUI |
 | Everything reachable by click or tap | App; TUI supports mouse selection where the terminal reports it |
 | Command palette (`Cmd/Ctrl+K`) | Desktop |
+| **Continue** strip on the site home: last dataset, unfinished gets, new items in watched searches | App, TUI |
+| **Start here** strip: featured searches from the template's `starters`, with built-in ones when it has none | Site home |
+| Open a pasted or shared portal link in the app, using the template's `links` | App, `pelickan open <url>` |
 
 ## Collections
 
@@ -48,13 +51,22 @@ Every feature Pelickan is specified to have, and where it lives. "App" means the
 | Sort by updated, online size, ready on disk, or title | Sort menu |
 | Search inside a collection (`/`) on title, name and description | Server search online, local index offline |
 | Search the whole site on the server, debounced | Search box on the site home; `pelickan search` |
+| Smart box: portal links, identifiers (`identifiers`), DOIs, then words, with the interpretation shown as a chip; type-ahead from `search.suggest` and recent searches | Search box; `pelickan open` |
+| Save a search and **Watch this search**: new matches raise the New badge and a notification | Search results; `pelickan watch --search` |
+| Save an area and watch it | Map filter |
+| Basket: tick datasets across lists and searches within one site, then one preflight | App, TUI |
+| Series view (`starters.series`): oldest first, grouped, **Get series**, **Keep in sync** | Collections and starters |
+| Thumbnails in lists (first PDF page, footprint) where the preview cache has them | App |
+| Licence column and filter | Dataset list |
 | "Search this device only" (`Ctrl+L`) | Toggle beside the search box; `--local` |
 | Filters with counts (file type, date range, template-defined facets) | Left rail on desktop, bottom sheet on a phone, pane in the TUI |
 | Filter by area drawn on a map | App |
 | Full-text offline index (SQLite FTS5) over every cached dataset | Core ([Offline, cache, index](architecture.md#offline-cache-index)) |
 | Dataset page: name, ID, updated, licence, description, fields, files with size and "got" marks, footprint | Dataset page (tabs on a phone); `pelickan show` |
 | Filter files by format with counts (`0`–`3`) | Format chips on the dataset page |
-| Cite a dataset: copy or save BibTeX, format from the template's `citation` | Dataset page |
+| Cite a dataset: copy or save BibTeX, RIS, CSL JSON or a plain source line, formats from the template's `citation.formats` | Dataset page; `pelickan cite` |
+| **Copy source line** (title, publisher, date, licence, link) in one action | Dataset page, preview |
+| **Copy as code**: Python, R or `curl` that fetches the file or DataStore query; **Copy as command**: the `pelickan` command for the current view | Dataset page, lists |
 
 ## Preview
 
@@ -88,6 +100,10 @@ Every feature Pelickan is specified to have, and where it lives. "App" means the
 |---|---|
 | Get one file, ticked files (`Space` ticks, `g` gets), a whole dataset, or a whole collection | App, TUI; `pelickan get` |
 | Get a series: every dataset in a search result or a filtered list in one go ("Get all 214"), with the same preflight and file-type filter | Dataset list and search results; `pelickan get --search <query>` |
+| **Get** on a dataset fetches its primary files (`files.primary`), pre-ticked; **Get all** fetches everything; named presets from `files.presets` | Dataset page |
+| Noise files collapsed under "Other files" (`files.hide`) | Dataset page |
+| Small gets start at once with an Undo toast; large ones go through the preflight | All |
+| Last folder and last preflight filters remembered per site and collection | All |
 | Preflight before a large get: datasets, files, size, time estimate, free-space check, target folder | Dialog on desktop, sheet on a phone, prompt in the terminal |
 | Preflight filters, saved per collection: minimum and maximum size, filename contains, file types, dataset IDs, state | Preflight |
 | Streaming download to `.part`, HTTP Range resume, 3 tries with backoff on 5xx | Core |

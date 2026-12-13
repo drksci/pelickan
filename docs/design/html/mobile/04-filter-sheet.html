@@ -3,72 +3,72 @@
 <html class="light" lang="en"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Pelickan — GSQ Search Filters</title>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<title>Pelican — GSQ Search Filters</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script id="tailwind-config">
     tailwind.config = {
       darkMode: "class",
       theme: {
         extend: {
           "colors": {
-            "on-secondary-fixed-variant": "#4c3800",
-            "inverse-on-surface": "#f5f0e8",
-            "tertiary-container": "#008649",
-            "surface-dim": "#ded9d2",
-            "on-tertiary-container": "#ffffff",
-            "tertiary": "#004523",
-            "surface-container": "#f3ede5",
-            "secondary": "#775a00",
-            "error-container": "#ffdad6",
-            "outline": "#777777",
-            "background": "#fef9f1",
-            "inverse-primary": "#c8c6c5",
-            "surface-bright": "#fef9f1",
-            "on-secondary": "#ffffff",
-            "tertiary-fixed-dim": "#00522a",
-            "surface-container-low": "#f8f3eb",
-            "error": "#ba1a1a",
-            "primary-container": "#3c3b3b",
-            "surface": "#fef9f1",
+            "surface-tint": "#5f5e61",
             "outline-variant": "#c6c6c6",
-            "inverse-surface": "#32302b",
-            "primary": "#000000",
-            "on-tertiary": "#85faac",
-            "on-error-container": "#410002",
-            "on-secondary-fixed": "#251a00",
-            "on-surface-variant": "#474747",
-            "on-tertiary-fixed-variant": "#85faac",
+            "inverse-primary": "#c8c5ca",
             "on-tertiary-fixed": "#ffffff",
-            "tertiary-fixed": "#006d3a",
-            "surface-container-lowest": "#ffffff",
-            "on-secondary-container": "#251a00",
-            "surface-variant": "#e7e2da",
-            "on-primary-fixed-variant": "#e5e2e1",
-            "primary-fixed": "#5f5e5e",
-            "on-surface": "#1d1b17",
-            "surface-tint": "#5f5e5e",
-            "secondary-fixed-dim": "#d6a400",
+            "on-tertiary-container": "#ffffff",
+            "on-secondary": "#ffffff",
+            "tertiary-fixed-dim": "#005320",
+            "surface-container": "#eeedf7",
+            "primary-container": "#3b3b3e",
+            "inverse-on-surface": "#f1effa",
+            "on-surface": "#1a1b22",
+            "surface-variant": "#e3e1ec",
+            "on-error-container": "#410002",
+            "tertiary-container": "#00873a",
+            "on-primary": "#e4e1e6",
             "secondary-fixed": "#f6bf22",
-            "on-primary-fixed": "#ffffff",
-            "primary-fixed-dim": "#474646",
-            "on-primary": "#e5e2e1",
-            "on-background": "#1d1b17",
-            "on-primary-container": "#ffffff",
-            "surface-container-high": "#ede7e0",
-            "on-error": "#ffffff",
+            "inverse-surface": "#2f3038",
+            "on-primary-fixed-variant": "#e4e1e6",
+            "tertiary": "#00461a",
+            "primary-fixed": "#5f5e61",
+            "primary-fixed-dim": "#47464a",
+            "surface-bright": "#fbf8ff",
+            "surface-container-high": "#e8e7f1",
             "secondary-container": "#ffce54",
-            "surface-container-highest": "#e7e2da"
+            "outline": "#777777",
+            "surface": "#fbf8ff",
+            "tertiary-fixed": "#006e2d",
+            "secondary": "#775a00",
+            "on-error": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f4f2fd",
+            "background": "#fbf8ff",
+            "error-container": "#ffdad6",
+            "surface-container-highest": "#e3e1ec",
+            "on-background": "#1a1b22",
+            "surface-dim": "#dad9e3",
+            "on-primary-container": "#ffffff",
+            "on-secondary-container": "#251a00",
+            "on-secondary-fixed-variant": "#4c3800",
+            "on-surface-variant": "#474747",
+            "error": "#ba1a1a",
+            "on-tertiary": "#7ffc97",
+            "secondary-fixed-dim": "#d6a400",
+            "on-primary-fixed": "#ffffff",
+            "on-tertiary-fixed-variant": "#7ffc97",
+            "primary": "#000000",
+            "on-secondary-fixed": "#251a00"
           },
           "borderRadius": {
-            "DEFAULT": "0.25rem",
-            "lg": "0.5rem",
-            "xl": "0.75rem",
-            "full": "9999px"
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
           },
           "spacing": {},
           "fontFamily": {
@@ -92,10 +92,9 @@
   </script>
 <style>
     .material-symbols-outlined {
-      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
-    }
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+      font-size: 18px;
+      line-height: 1;
     }
   </style>
 <style>
@@ -104,255 +103,212 @@
     }
   </style>
   </head>
-<body class="bg-surface text-on-surface font-body antialiased selection:bg-secondary-container selection:text-on-secondary-container">
-<div class="relative mx-auto min-h-screen max-w-md bg-surface overflow-hidden">
-<!-- Background: Dimmed GSQ Search Results List -->
-<div class="min-h-screen flex flex-col" id="background-canvas">
-<!-- TopAppBar (Mobile) -->
-<header class="bg-surface sticky top-0 z-10 flex justify-between items-center w-full px-4 h-14">
-<div class="flex items-center gap-2.5">
-<button aria-label="Menu" class="p-1.5 -ml-1.5 rounded-lg text-on-surface hover:bg-surface-container-low active:scale-95 transition-all duration-150" type="button">
-<span class="material-symbols-outlined text-[22px]" data-icon="menu">menu</span>
+<body class="bg-surface-container-lowest text-on-surface font-body antialiased selection:bg-secondary-container selection:text-on-secondary-container">
+<!-- Mobile Viewport Container -->
+<div class="max-w-md mx-auto min-h-screen relative bg-surface-container-lowest border-x border-outline-variant overflow-hidden flex flex-col">
+<!-- TopAppBar -->
+<header class="flex justify-between items-center w-full h-12 px-4 bg-surface-container-lowest border-b border-outline-variant shrink-0">
+<div class="flex items-center gap-3">
+<button aria-label="Menu" class="text-on-surface-variant hover:text-on-surface transition-colors flex items-center justify-center" type="button">
+<span class="material-symbols-outlined">menu</span>
 </button>
-<span class="text-xl font-bold font-headline tracking-tight text-on-surface">Pelickan</span>
-<span class="font-label text-[11px] font-semibold px-1.5 py-0.5 rounded bg-secondary-container text-on-secondary-container">GSQ</span>
-</div>
-<div class="font-label text-xs text-on-surface-variant tabular-nums">
-          214 reports
-        </div>
-</header>
-<!-- Search Bar & Filter Trigger -->
-<div class="px-4 pt-2 pb-3 bg-surface-container-low">
 <div class="flex items-center gap-2">
-<div class="relative flex-1 flex items-center bg-surface-container-lowest border border-outline-variant rounded-lg px-3 h-10">
-<span class="material-symbols-outlined text-on-surface-variant text-[18px] mr-2" data-icon="search">search</span>
-<input aria-label="Search reports" class="w-full bg-transparent border-0 p-0 text-sm text-on-surface focus:ring-0 font-body" readonly="" type="text" value="cameron"/>
-<kbd class="font-label text-[11px] text-on-surface-variant bg-surface-container px-1.5 py-0.5 rounded border border-outline-variant">/</kbd>
+<span aria-hidden="true" class="w-2.5 h-2.5 rounded-sm bg-secondary-fixed inline-block shrink-0"></span>
+<span class="font-headline text-base font-semibold tracking-tight text-on-surface">Pelican</span>
 </div>
-<button class="flex items-center gap-1.5 h-10 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-sm font-medium text-on-surface hover:bg-surface-container active:scale-95 transition-all duration-150" id="open-filters-btn" type="button">
-<span class="material-symbols-outlined text-[18px]" data-icon="tune">tune</span>
+<span class="font-label text-xs text-on-surface-variant border border-outline-variant px-1.5 py-0.5 rounded">GSQ</span>
+</div>
+<span class="font-label text-xs text-on-surface-variant">214 reports</span>
+</header>
+<!-- Search & Filter Bar -->
+<div class="px-4 py-3 border-b border-outline-variant bg-surface-container-lowest flex items-center gap-2 shrink-0">
+<div class="relative flex-1">
+<span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">search</span>
+<input aria-label="Search reports" class="w-full h-9 pl-8 pr-3 text-sm bg-surface-container-lowest border border-outline-variant rounded-lg text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary-fixed" readonly="" type="text" value="cameron"/>
+</div>
+<button class="h-9 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-medium text-on-surface flex items-center gap-1.5 shrink-0" type="button">
+<span class="material-symbols-outlined">tune</span>
 <span>Filter</span>
 </button>
 </div>
+<!-- Background Search Results List -->
+<main aria-hidden="true" class="flex-1 divide-y divide-outline-variant bg-surface-container-lowest overflow-hidden">
+<!-- Result 1 -->
+<div class="px-4 py-3.5 flex items-start justify-between gap-3">
+<div class="min-w-0 space-y-1">
+<div class="flex items-center gap-2">
+<span class="font-label text-xs text-on-surface-variant">CR122290</span>
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary-container inline-block"></span>
 </div>
-<!-- Report Result Cards -->
-<main class="flex-1 px-4 py-3 space-y-2.5">
-<!-- Card 1 -->
-<article class="bg-surface-container-lowest border border-outline-variant rounded-lg p-3.5">
-<div class="flex items-center justify-between gap-2 mb-1.5">
-<span class="font-label text-xs font-medium text-on-surface-variant">CR122290</span>
-<span class="font-label text-xs text-on-surface-variant tabular-nums">4.2 MiB</span>
+<p class="text-sm font-medium text-on-surface truncate">Cameron 132 well completion report</p>
+<p class="font-label text-xs text-on-surface-variant">4.2 MiB · PDF, LAS</p>
 </div>
-<h2 class="text-sm font-semibold text-on-surface leading-snug mb-3">
-            Cameron 132 well completion report
-          </h2>
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-1.5">
-<span class="font-label text-[11px] font-medium px-2 py-0.5 rounded bg-surface-container text-on-surface border border-outline-variant">PDF</span>
-<span class="font-label text-[11px] font-medium px-2 py-0.5 rounded bg-surface-container text-on-surface border border-outline-variant">LAS</span>
+<button class="px-2.5 py-1 rounded-lg border border-outline-variant text-xs font-medium text-on-surface shrink-0" type="button">Get</button>
 </div>
-<button class="px-3 py-1 rounded bg-primary text-on-primary text-xs font-medium" type="button">
-              Get
-            </button>
+<!-- Result 2 -->
+<div class="px-4 py-3.5 flex items-start justify-between gap-3">
+<div class="min-w-0 space-y-1">
+<div class="flex items-center gap-2">
+<span class="font-label text-xs text-on-surface-variant">CR139813</span>
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary-container inline-block"></span>
 </div>
-</article>
-<!-- Card 2 -->
-<article class="bg-surface-container-lowest border border-outline-variant rounded-lg p-3.5">
-<div class="flex items-center justify-between gap-2 mb-1.5">
-<span class="font-label text-xs font-medium text-on-surface-variant">CR139813</span>
-<span class="font-label text-xs text-on-surface-variant tabular-nums">1.9 MiB</span>
+<p class="text-sm font-medium text-on-surface truncate">Cameron 140 appendix data workbook</p>
+<p class="font-label text-xs text-on-surface-variant">1.9 MiB · LAS, XLSX</p>
 </div>
-<h2 class="text-sm font-semibold text-on-surface leading-snug mb-3">
-            Cameron 140 appendix data workbook
-          </h2>
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-1.5">
-<span class="font-label text-[11px] font-medium px-2 py-0.5 rounded bg-surface-container text-on-surface border border-outline-variant">LAS</span>
-<span class="font-label text-[11px] font-medium px-2 py-0.5 rounded bg-surface-container text-on-surface border border-outline-variant">XLSX</span>
+<button class="px-2.5 py-1 rounded-lg border border-outline-variant text-xs font-medium text-on-surface shrink-0" type="button">Get</button>
 </div>
-<button class="px-3 py-1 rounded bg-primary text-on-primary text-xs font-medium" type="button">
-              Get
-            </button>
+<!-- Result 3 -->
+<div class="px-4 py-3.5 flex items-start justify-between gap-3">
+<div class="min-w-0 space-y-1">
+<div class="flex items-center gap-2">
+<span class="font-label text-xs text-on-surface-variant">CR118402</span>
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary-container inline-block"></span>
 </div>
-</article>
-<!-- Card 3 -->
-<article class="bg-surface-container-lowest border border-outline-variant rounded-lg p-3.5">
-<div class="flex items-center justify-between gap-2 mb-1.5">
-<span class="font-label text-xs font-medium text-on-surface-variant">CR147375</span>
-<span class="font-label text-xs text-on-surface-variant tabular-nums">2.5 MiB</span>
+<p class="text-sm font-medium text-on-surface truncate">Cameron 115 wireline log suite</p>
+<p class="font-label text-xs text-on-surface-variant">12.8 MiB · LAS</p>
 </div>
-<h2 class="text-sm font-semibold text-on-surface leading-snug mb-3">
-            Cameron East annual report
-          </h2>
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-1.5">
-<span class="font-label text-[11px] font-medium px-2 py-0.5 rounded bg-surface-container text-on-surface border border-outline-variant">PDF</span>
+<button class="px-2.5 py-1 rounded-lg border border-outline-variant text-xs font-medium text-on-surface shrink-0" type="button">Get</button>
 </div>
-<button class="px-3 py-1 rounded bg-primary text-on-primary text-xs font-medium" type="button">
-              Get
-            </button>
+<!-- Result 4 -->
+<div class="px-4 py-3.5 flex items-start justify-between gap-3">
+<div class="min-w-0 space-y-1">
+<div class="flex items-center gap-2">
+<span class="font-label text-xs text-on-surface-variant">CR129044</span>
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary-container inline-block"></span>
 </div>
-</article>
+<p class="text-sm font-medium text-on-surface truncate">Cameron 136 core analysis summary</p>
+<p class="font-label text-xs text-on-surface-variant">840 KiB · PDF, XLSX</p>
+</div>
+<button class="px-2.5 py-1 rounded-lg border border-outline-variant text-xs font-medium text-on-surface shrink-0" type="button">Get</button>
+</div>
 </main>
-</div>
-<!-- Dimmed Backdrop -->
-<div class="fixed inset-0 mx-auto max-w-md bg-on-surface/45 z-20 transition-opacity duration-200" id="sheet-backdrop"></div>
-<!-- Foreground Bottom Sheet -->
-<section aria-labelledby="filters-title" aria-modal="true" class="fixed bottom-0 left-0 right-0 mx-auto max-w-md z-30 bg-surface-container-lowest rounded-t-xl border-t border-x border-outline-variant flex flex-col max-h-[777px] transition-transform duration-200" id="filter-sheet" role="dialog">
-<!-- Centered Grab Handle -->
-<div class="flex justify-center pt-2.5 pb-1">
-<div class="w-9 h-1 rounded-full bg-outline-variant"></div>
-</div>
+<!-- Dimmed Scrim -->
+<div aria-hidden="true" class="absolute inset-0 bg-primary/40 z-20"></div>
+<!-- Bottom Sheet Overlay -->
+<section aria-labelledby="filter-sheet-title" aria-modal="true" class="absolute inset-x-0 bottom-0 z-30 bg-surface-container-lowest rounded-t-xl border-t border-outline-variant flex flex-col max-h-[751px]" role="dialog">
+<!-- Grab Handle -->
+<div class="w-9 h-1 rounded-full bg-outline-variant mx-auto mt-2.5 mb-1 shrink-0"></div>
 <!-- Header Row -->
-<div class="flex items-center justify-between px-5 py-3 border-b border-outline-variant">
-<h1 class="text-base font-bold font-headline text-on-surface" id="filters-title">Filters</h1>
-<button class="text-sm font-medium text-on-surface-variant hover:text-on-surface active:scale-95 transition-all duration-150" id="clear-filters-btn" type="button">
+<div class="px-5 py-3 flex items-center justify-between border-b border-outline-variant shrink-0">
+<h2 class="font-headline text-base font-semibold text-on-surface" id="filter-sheet-title">Filters</h2>
+<button class="text-xs font-medium text-on-surface-variant hover:text-on-surface transition-colors" id="clear-filters-btn" type="button">
           Clear
         </button>
 </div>
-<!-- Scrollable Filter Content -->
-<div class="px-5 py-4 space-y-5 overflow-y-auto">
-<!-- File type section -->
+<!-- Scrollable Filter Body -->
+<div class="px-5 py-5 space-y-6 overflow-y-auto">
+<!-- Section 1: File type -->
 <div>
-<h2 class="text-xs font-semibold text-on-surface-variant mb-2.5">File type</h2>
-<div class="flex flex-wrap gap-2" id="file-type-group">
-<button class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-primary bg-secondary-container text-on-secondary-container text-xs font-medium active:scale-95 transition-all duration-150" data-filter-chip="" data-selected="true" type="button">
-<span class="material-symbols-outlined text-[15px]" data-icon="check">check</span>
+<span class="text-xs font-medium text-on-surface-variant block mb-2.5">File type</span>
+<div class="flex flex-wrap gap-2" id="file-type-chips">
+<button class="h-8 px-3 rounded-lg border border-primary bg-surface-container-lowest text-xs font-medium text-on-surface inline-flex items-center gap-1.5 transition-colors" data-checked="true" data-chip="" type="button">
+<span class="material-symbols-outlined text-on-surface" style="font-size: 15px;">check</span>
 <span>PDF</span>
-<span class="font-label text-[11px] tabular-nums">198</span>
+<span class="font-label text-on-surface-variant">198</span>
 </button>
-<button class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-xs font-medium hover:bg-surface-container-low active:scale-95 transition-all duration-150" data-filter-chip="" data-selected="false" type="button">
+<button class="h-8 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-medium text-on-surface-variant hover:text-on-surface inline-flex items-center gap-1.5 transition-colors" data-checked="false" data-chip="" type="button">
 <span>LAS</span>
-<span class="font-label text-[11px] text-on-surface-variant tabular-nums">41</span>
+<span class="font-label text-on-surface-variant">41</span>
 </button>
-<button class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-xs font-medium hover:bg-surface-container-low active:scale-95 transition-all duration-150" data-filter-chip="" data-selected="false" type="button">
+<button class="h-8 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-medium text-on-surface-variant hover:text-on-surface inline-flex items-center gap-1.5 transition-colors" data-checked="false" data-chip="" type="button">
 <span>XLSX</span>
-<span class="font-label text-[11px] text-on-surface-variant tabular-nums">37</span>
+<span class="font-label text-on-surface-variant">37</span>
 </button>
-<button class="inline-flex items-center px-3 py-1.5 rounded-lg border border-dashed border-outline-variant bg-transparent text-on-surface-variant text-xs font-medium hover:bg-surface-container-low active:scale-95 transition-all duration-150" type="button">
+<button class="h-8 px-3 rounded-lg border border-dashed border-outline-variant bg-surface-container-lowest text-xs font-medium text-on-surface-variant hover:text-on-surface inline-flex items-center transition-colors" type="button">
               + more
             </button>
 </div>
 </div>
-<!-- Updated section -->
+<!-- Section 2: Updated -->
 <div>
-<h2 class="text-xs font-semibold text-on-surface-variant mb-2">Updated</h2>
-<div class="space-y-1.5" id="updated-radio-group">
-<button class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-sm text-on-surface hover:bg-surface-container-low transition-colors" data-radio-row="" data-selected="false" type="button">
+<span class="text-xs font-medium text-on-surface-variant block mb-2">Updated</span>
+<div aria-label="Updated" class="divide-y divide-outline-variant border-y border-outline-variant" role="radiogroup">
+<button aria-checked="false" class="w-full py-3 flex items-center justify-between text-left text-sm text-on-surface-variant hover:text-on-surface transition-colors" data-radio="" role="radio" type="button">
 <span>Any</span>
-<span class="w-4 h-4 rounded-full border border-outline flex items-center justify-center">
-<span class="w-2 h-2 rounded-full bg-primary hidden"></span>
-</span>
+<span class="w-4 h-4 rounded-full border border-outline-variant inline-block shrink-0" data-radio-dot=""></span>
 </button>
-<button class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg border border-primary bg-surface-container-low text-sm font-medium text-on-surface transition-colors" data-radio-row="" data-selected="true" type="button">
+<button aria-checked="true" class="w-full py-3 flex items-center justify-between text-left text-sm font-medium text-on-surface transition-colors" data-radio="" role="radio" type="button">
 <span>This year</span>
-<span class="w-4 h-4 rounded-full border border-primary flex items-center justify-center">
-<span class="w-2 h-2 rounded-full bg-primary"></span>
-</span>
+<span class="w-4 h-4 rounded-full border-4 border-primary inline-block shrink-0" data-radio-dot=""></span>
 </button>
 </div>
 </div>
-<!-- Area section -->
+<!-- Section 3: Area -->
 <div>
-<h2 class="text-xs font-semibold text-on-surface-variant mb-2">Area</h2>
-<button class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-sm font-medium text-on-surface hover:bg-surface-container-low active:scale-[0.99] transition-all duration-150" type="button">
-<span class="material-symbols-outlined text-[18px] text-on-surface-variant" data-icon="draw">draw</span>
-<span>[Draw on map]</span>
+<span class="text-xs font-medium text-on-surface-variant block mb-2.5">Area</span>
+<button class="w-full h-10 px-4 rounded-lg border border-outline-variant bg-surface-container-lowest text-sm font-medium text-on-surface hover:bg-surface-container-low transition-colors flex items-center justify-center gap-2" type="button">
+<span class="material-symbols-outlined text-on-surface-variant">map</span>
+<span>Draw on map</span>
 </button>
 </div>
-<!-- + More filters -->
-<div class="pt-0.5">
-<button class="text-xs font-medium text-on-surface-variant hover:text-on-surface underline underline-offset-4" type="button">
+<!-- More filters link -->
+<div>
+<button class="text-xs font-medium text-on-surface-variant hover:text-on-surface transition-colors inline-flex items-center gap-1" type="button">
             + More filters
           </button>
 </div>
 </div>
-<!-- Sticky Bottom Primary CTA -->
-<div class="px-5 py-4 border-t border-outline-variant bg-surface-container-lowest">
-<button class="w-full py-3 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container active:scale-[0.99] transition-all duration-150" id="apply-filters-btn" type="button">
+<!-- Sticky Bottom Action Area -->
+<div class="p-4 border-t border-outline-variant bg-surface-container-lowest shrink-0">
+<button class="w-full h-10 px-4 rounded-lg bg-primary text-on-primary text-sm font-medium hover:opacity-90 transition-opacity" type="button">
           Show 214 reports
         </button>
 </div>
 </section>
 </div>
 <script>
-    (function () {
-      const sheet = document.getElementById('filter-sheet');
-      const backdrop = document.getElementById('sheet-backdrop');
-      const openBtn = document.getElementById('open-filters-btn');
-      const applyBtn = document.getElementById('apply-filters-btn');
-      const clearBtn = document.getElementById('clear-filters-btn');
-      const chips = document.querySelectorAll('[data-filter-chip]');
-      const radioRows = document.querySelectorAll('[data-radio-row]');
-
-      function closeSheet() {
-        sheet.classList.add('translate-y-full');
-        backdrop.classList.add('opacity-0', 'pointer-events-none');
-      }
-
-      function openSheet() {
-        sheet.classList.remove('translate-y-full');
-        backdrop.classList.remove('opacity-0', 'pointer-events-none');
-      }
-
-      openBtn.addEventListener('click', openSheet);
-      applyBtn.addEventListener('click', closeSheet);
-      backdrop.addEventListener('click', closeSheet);
-
-      chips.forEach((chip) => {
-        chip.addEventListener('click', () => {
-          const isSelected = chip.getAttribute('data-selected') === 'true';
-          const nextState = !isSelected;
-          chip.setAttribute('data-selected', String(nextState));
-
-          if (nextState) {
-            chip.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-primary bg-secondary-container text-on-secondary-container text-xs font-medium active:scale-95 transition-all duration-150';
-            if (!chip.querySelector('[data-icon="check"]')) {
-              const icon = document.createElement('span');
-              icon.className = 'material-symbols-outlined text-[15px]';
-              icon.setAttribute('data-icon', 'check');
-              icon.textContent = 'check';
-              chip.prepend(icon);
-            }
-          } else {
-            chip.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-xs font-medium hover:bg-surface-container-low active:scale-95 transition-all duration-150';
-            const icon = chip.querySelector('[data-icon="check"]');
-            if (icon) icon.remove();
+    document.querySelectorAll('[data-chip]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const isChecked = chip.getAttribute('data-checked') === 'true';
+        chip.setAttribute('data-checked', String(!isChecked));
+        if (!isChecked) {
+          chip.classList.remove('border-outline-variant', 'text-on-surface-variant');
+          chip.classList.add('border-primary', 'text-on-surface');
+          if (!chip.querySelector('.material-symbols-outlined')) {
+            const icon = document.createElement('span');
+            icon.className = 'material-symbols-outlined text-on-surface';
+            icon.style.fontSize = '15px';
+            icon.textContent = 'check';
+            chip.prepend(icon);
           }
-        });
-      });
-
-      radioRows.forEach((row) => {
-        row.addEventListener('click', () => {
-          radioRows.forEach((r) => {
-            r.setAttribute('data-selected', 'false');
-            r.className = 'w-full flex items-center justify-between px-3 py-2.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-sm text-on-surface hover:bg-surface-container-low transition-colors';
-            const outer = r.querySelector('span.w-4');
-            const inner = r.querySelector('span.w-2');
-            outer.classList.remove('border-primary');
-            outer.classList.add('border-outline');
-            inner.classList.add('hidden');
-          });
-
-          row.setAttribute('data-selected', 'true');
-          row.className = 'w-full flex items-center justify-between px-3 py-2.5 rounded-lg border border-primary bg-surface-container-low text-sm font-medium text-on-surface transition-colors';
-          const outer = row.querySelector('span.w-4');
-          const inner = row.querySelector('span.w-2');
-          outer.classList.remove('border-outline');
-          outer.classList.add('border-primary');
-          inner.classList.remove('hidden');
-        });
-      });
-
-      clearBtn.addEventListener('click', () => {
-        chips.forEach((chip) => {
-          chip.setAttribute('data-selected', 'false');
-          chip.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-xs font-medium hover:bg-surface-container-low active:scale-95 transition-all duration-150';
-          const icon = chip.querySelector('[data-icon="check"]');
+        } else {
+          chip.classList.remove('border-primary', 'text-on-surface');
+          chip.classList.add('border-outline-variant', 'text-on-surface-variant');
+          const icon = chip.querySelector('.material-symbols-outlined');
           if (icon) icon.remove();
-        });
-        radioRows[0].click();
+        }
       });
-    })();
+    });
+
+    const radios = document.querySelectorAll('[data-radio]');
+    radios.forEach((radio) => {
+      radio.addEventListener('click', () => {
+        radios.forEach((r) => {
+          r.setAttribute('aria-checked', 'false');
+          r.classList.remove('font-medium', 'text-on-surface');
+          r.classList.add('text-on-surface-variant');
+          const dot = r.querySelector('[data-radio-dot]');
+          dot.classList.remove('border-4', 'border-primary');
+          dot.classList.add('border', 'border-outline-variant');
+        });
+        radio.setAttribute('aria-checked', 'true');
+        radio.classList.remove('text-on-surface-variant');
+        radio.classList.add('font-medium', 'text-on-surface');
+        const dot = radio.querySelector('[data-radio-dot]');
+        dot.classList.remove('border', 'border-outline-variant');
+        dot.classList.add('border-4', 'border-primary');
+      });
+    });
+
+    document.getElementById('clear-filters-btn').addEventListener('click', () => {
+      document.querySelectorAll('[data-chip]').forEach((chip) => {
+        chip.setAttribute('data-checked', 'false');
+        chip.classList.remove('border-primary', 'text-on-surface');
+        chip.classList.add('border-outline-variant', 'text-on-surface-variant');
+        const icon = chip.querySelector('.material-symbols-outlined');
+        if (icon) icon.remove();
+      });
+      radios[0].click();
+    });
   </script>
 </body></html>
