@@ -339,6 +339,10 @@ Three consequences are shown to the user in plain words:
 
 Neither background mechanism has an official plugin in the chosen framework; both need native code in a Pelickan plugin ([Architecture](architecture.md#large-downloads)).
 
+### When a portal asks "are you a person?"
+
+Some portals put their files behind a check for people. When a get reaches one and the site's template says the portal does this, that site's downloads pause and a banner says, in plain words: "GSQ wants to confirm you're a person before it hands out files. [Confirm]". Confirm opens a small window showing the portal's own check. Once it passes, the window closes and every queued file for that site carries on in the background, including files Ask proposed and the person confirmed. The banner returns only when the portal asks again, typically after its session runs out. Files the portal does not offer through its API at all (GSQ's borehole files) show "Only available on the portal" with a button that opens the dataset page in the browser. Details in [Architecture](architecture.md#file-fetch).
+
 ### Notifications
 
 Notifications are local, raised by the app on the device. Pelickan runs no server, so there is no push. The app asks for permission the first time the user watches a collection or leaves during a get, not at launch.
@@ -349,6 +353,7 @@ Notifications are local, raised by the app on the device. Pelickan runs no serve
 | Get in progress (Android) | The ongoing progress notification the system requires, with Pause |
 | New or changed datasets in a watched collection | "12 new well completion reports", grouped per site, opening the collection's New tab |
 | Template update that needs approval | "GSQ template wants to change its download host" |
+| A portal wants a person to confirm before files continue | "GSQ needs you to confirm you're a person. 38 files waiting", opening the check window |
 
 On a phone a watch notification arrives when a check runs, which may be hours after the portal changed. Desktop notifications follow the refresh interval while the app or its tray icon is running.
 

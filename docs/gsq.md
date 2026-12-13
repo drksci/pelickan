@@ -15,16 +15,18 @@ All observations below were made on 13 December 2026 with the user agent `Pelick
 | `GET /api/3/action/status_show` | 200, with any user agent tried (Pelickan, `ckanapi`, `python-requests`, none) |
 | `GET /api/action/status_show` (no `3`) | 403 from the load balancer (`awselb/2.0`) to non-browser user agents. This is the path `gsq-sync` and `geobambi` used, and it is why they sent a browser user agent |
 | CORS headers on the API | None sent for an `Origin: https://example.org` request. Irrelevant to Pelickan because the Rust core makes every request ([Architecture](architecture.md#network)) |
-| Resource `url` (S3) | **403 `AccessDenied`** from S3 for a ranged GET of a report PDF. `HEAD` also 403 |
-| Resource `download_url` (portal `/download/`) | **202 with an empty body and `x-amzn-waf-action: challenge`**, for the Pelickan user agent and for a bare `Mozilla/5.0` one. An AWS WAF challenge needs a JavaScript-capable browser to pass |
+| Resource `url` (S3) | **403 `AccessDenied` to every client, browsers included.** Tested on both buckets (`gsq-prod-ckan-horizon-public`, `gsq-private`), with the key as given and re-encoded. The objects are not public; this field is not a usable link for anyone |
+| Resource `download_url` (portal `/download/`) | From a browser: **302 to a signed S3 link** (`s3.ap-southeast-2.amazonaws.com/gsq-prod-ckan-horizon-public/<key>?X-Amz-…`, `X-Amz-Expires=3600`, `X-Amz-SignedHeaders=host`). From a non-browser client with Pelickan's user agent: **302 to the same signed S3 link from a home connection**, but 202 with an empty body and `x-amzn-waf-action: challenge` from a datacentre address |
+| The signed S3 link | 206 for a ranged GET, `Accept-Ranges: bytes`, an ETag (MD5 form), correct `Content-Range` total. Signed for `host` only, so any client can use it until it expires |
+| Portal-hosted uploads (`url_type: upload`, e.g. map collections) | `url` is already a portal `/download/` link and also redirects off the portal host |
+| Borehole files (`gsq-private` bucket) | **No `download_url` at all.** The portal offers them only through its own download cart (`/data/download-cart/check-out`). Not reachable through the API |
+| DataStore | `datastore_active` false on every resource sampled |
 
-**File downloads are the main open risk.** On this date neither file URL that the API returns could be fetched by a non-browser client. Metadata, search, facets and spatial search all work. Before Phase 0 can pass its acceptance test (a file download from the CLI), one of these has to be true:
+Sampled on 13 December 2026: two recent datasets of each of report, borehole, map-collection, geochemistry, seismic, magnetic, radiometric, gravity and dataset, up to three files each. The browser tests ran in a desktop browser with cookies left off the requests. The non-browser rows were first seen in the morning round and repeated later that day from a new cloud environment (a datacentre address) with the fetch prototype's own user agent: the API answered 200, the raw S3 `url` gave 403, and two report `download_url` links gave 202 with `x-amzn-waf-action: challenge`, which the prototype reported as a challenge and stopped. The same evening the prototype was run again from a home connection (a residential Vodafone Australia address), unchanged and with the same user agent and no cookies. There it was not challenged: two report `download_url` links redirected straight to signed S3 links and both files downloaded in full (3,667,519 and 4,635,428 bytes, valid PDFs, ETags recorded), and one `download_url` each from map-collection, magnetic and dataset also gave 302 to the public bucket. So GSQ's firewall challenges by address reputation, not by client type: an honest non-browser client from a home connection gets the redirect, and the same client from a datacentre gets the challenge. Nothing was tried to get past the check in either place.
 
-1. The S3 403 was specific to that object or that day. Test more objects and other dataset types (boreholes, map collections).
-2. GSQ allows Pelickan through its WAF, or confirms another sanctioned download route. This is what the draft note to GSQ in the [handover](HANDOVER.md#waiting-on-the-owner) is for.
-3. Pelickan hands GSQ file downloads to the system browser and watches the download folder. This works but loses resume, verification and bulk gets, so it is the fallback, not the plan.
+**What this means.** GSQ's files come from one route: the portal's `/download/` link, which hands out a signed S3 link valid for an hour. Only that first hop is behind the firewall; the bytes themselves come from S3 and support resume. From a home connection, which is where Pelickan normally runs, the core resolves and downloads with no session at all. From an address the firewall distrusts (a datacentre, a VPN, perhaps some mobile carriers) the first hop is challenged, and then Pelickan needs a person to clear GSQ's check once in a visible window and reuses that session only to get signed links ([Architecture](architecture.md#file-fetch)). The template says so in `files.link` and `files.session` ([Site templates](templates.md#worked-example-for-gsq)). Nothing in the core is specific to GSQ.
 
-Pelickan does not try to solve WAF challenges or impersonate a browser ([Decisions](decisions.md#honest-user-agent-and-the-documented-api-path)).
+**Still open.** Which other addresses get challenged (VPNs, mobile carriers, a home address after many requests); about seven `/download/` requests were made from home, too few to see a rate limit. Whether a session cleared in a webview, sent from the core's own HTTP client with Pelickan's user agent, satisfies the firewall. A browser request with no cookies was redirected rather than challenged, which suggests the firewall also looks at browser signals and not only at its token. This was not tested from home, because no challenge came up there to clear; it needs a challenged address and a person. If cookie reuse fails, the visible window resolves each link itself and hands the signed link to the core ([Architecture](architecture.md#file-fetch)). Pelickan does not try to solve challenges or impersonate a browser ([Decisions](decisions.md#portal-checks-are-cleared-by-a-person)).
 
 ## Size and shape
 
@@ -98,18 +100,19 @@ Other schemas exist for each dataset type (`borehole`, `geochemistry`, `map-coll
 | `format` / `resource:format` | `PDF` | Both present |
 | `size` | `null` | Standard field empty |
 | `resource:size` | `6.25 MB` | Human string; parse it as an estimate, never as an exact byte count |
-| `url` | `https://gsq-prod-ckan-horizon-public.s3.ap-southeast-2.amazonaws.com/Report%2f121031%2fDocument%2f1295812%2f<original file name>.pdf` | Object key is `Report/<n>/Document/<doc id>/<original name>`, URL-encoded |
-| `download_url` | `https://geoscience.data.qld.gov.au/data/dataset/<package id>/resource/<resource id>/download/<double-encoded key>` | Behind the WAF challenge |
+| `url` | `https://gsq-prod-ckan-horizon-public.s3.ap-southeast-2.amazonaws.com/Report%2f121031%2fDocument%2f1295812%2f<original file name>.pdf` | Object key is `Report/<n>/Document/<doc id>/<original name>`, URL-encoded. Refused to every client |
+| `download_url` | `https://geoscience.data.qld.gov.au/data/dataset/<package id>/resource/<resource id>/download/<double-encoded key>` | The working route: redirects to a signed S3 link. First hop behind the WAF challenge |
 | `datastore_active` | `false` | The flag is present on GSQ resources |
 | `resource:resource_type` | `ASSOCIATED_DOCUMENT` | GSQ-specific |
 | `hash` | empty | No checksum to verify against |
 
-The resource `url` already points at S3, so the template needs no download-URL rewrite. The earlier `files.downloadUrl` pattern (`/resources/{resource.id}/{basename}`) does not match the real object keys and has been removed from the example in [Site templates](templates.md).
+The template uses `download_url` (`files.link: "download_url"`), not `url`, and needs no URL rewrite. The earlier `files.downloadUrl` pattern (`/resources/{resource.id}/{basename}`) does not match the real object keys and has been removed from the example in [Site templates](templates.md).
 
 ## Still to check
 
-- Whether the S3 403 holds for other objects and dataset types.
-- Whether GSQ will allow a named client through the WAF.
+- Whether cookie reuse from the core's HTTP client passes the firewall, or the visible window has to resolve each link (prototype on a desktop, see [HANDOVER](HANDOVER.md#next-steps-in-order)).
+- Whether a non-browser request from a home connection is also challenged (a datacentre address was, on 13 December 2026).
+- How long a cleared session lasts before GSQ asks again.
+- Whether borehole files can be reached any way other than the portal's download cart.
 - Field lists for the non-report dataset types.
-- Range and ETag support on whichever file route works.
 - Rate limits: none observed at a few requests a minute; nothing published.

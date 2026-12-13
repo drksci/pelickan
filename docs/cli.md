@@ -52,6 +52,18 @@ Text preview: PDF text with page numbers, aligned tables, LAS headers and curves
 
 Target is a file (`<dataset>/<file>`), a dataset or a collection (`--collection <slug>`). Runs the preflight: count, total size where known, free space, any new hosts. `--formats pdf,las` limits by format, `--dry-run` prints the plan, `--parallel N`, `--limit-rate 2M`. Interrupted gets resume on the next run.
 
+A file whose portal asks for a person ([File fetch](architecture.md#file-fetch)) uses the desktop app's session for that site, or one set with `pelickan session set`. With neither, the get stops at that file with exit code 7. `--browser` instead opens each such file in the system browser and watches the download folder.
+
+### `pelickan session`
+
+```
+pelickan session status [site]       whether a portal session is held, for which host, and when it was last accepted
+pelickan session set <site>          read a Cookie header from stdin, copied from your own browser after clearing the portal's check
+pelickan session clear <site>        forget it
+```
+
+Pelickan never fetches or solves the check itself. A session is sent only to the portal's API host, never to file hosts.
+
 ### `pelickan watch <collection>` / `pelickan unwatch <collection>`
 
 Watch a collection for new or changed datasets. `--mirror` also keeps its files in sync.
@@ -104,6 +116,7 @@ Replaces the executable with the latest release when it was installed from the r
 | 4 | Not found |
 | 5 | Preflight declined or a new host not approved |
 | 6 | Partial: some files in a get failed; details in the output |
+| 7 | The portal wants a person to clear a check; run `pelickan session set` or use the desktop app, then rerun |
 | 130 | Interrupted |
 
 ## TUI
@@ -112,4 +125,4 @@ The TUI has the same screens as the desktop app: site picker, collections, datas
 
 ## Shared state
 
-The terminal executable and the desktop app on one machine share the database and download folder. Only one process runs the download queue at a time: the other shows its progress and adds to it. Phones have no terminal form.
+The terminal executable and the desktop app on one machine share the database and download folder. Only one process runs the download queue at a time: the other shows its progress and adds to it. Portal sessions are shared the same way, so a check cleared in the app covers the terminal too. Phones have no terminal form.

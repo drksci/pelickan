@@ -1,0 +1,17 @@
+[package]
+name = "pelickan-fetch-prototype"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+description = "Prototype: resolve a CKAN file link (optionally with a user-cleared portal session) and download it with resume"
+
+[dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "fs", "io-util", "io-std"] }
+futures-util = "0.3"
+url = "2"
+
+[dev-dependencies]
+wiremock = "0.6"
+tempfile = "3"

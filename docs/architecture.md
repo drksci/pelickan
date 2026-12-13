@@ -50,6 +50,46 @@ Desktop builds update themselves with Tauri's updater plugin, which is desktop-o
 
 All HTTP goes through the core, never the webview, on every platform. That removes CORS from the picture ([CKAN compatibility](ckan-compatibility.md)), lets the host allowlist be enforced in one place, and keeps tokens and AI keys out of page context. One client per site sends Pelickan's own user agent and applies the template's page size and concurrency, plus app-wide ceilings, retry with backoff, and `Retry-After` on 429 or 503. On mobile the client also knows whether the connection is metered and honours "Wi-Fi only".
 
+## File fetch
+
+Getting a file is the same three steps on every portal. Nothing in this path is specific to GSQ; a site template supplies the values ([Template schema](template-schema.md#files)).
+
+1. **Resolve.** Take the resource's link: CKAN's `url` by default, or `download_url` when the template sets `files.link`. Request it with Pelickan's user agent and automatic redirects turned off, asking for one byte. Follow each redirect by hand, checking every hop against the site's `hosts`. A hop to anywhere else stops with "this file is on a host this site does not list".
+2. **Classify.** A 200 or 206 means the link is ready. 401, 403, 404 or 410 means the file is not available through the API, and the app offers "View on portal", which opens the dataset page in the system browser. A recognised bot challenge (`x-amzn-waf-action: challenge` or `captcha` from AWS WAF, `cf-mitigated: challenge` from Cloudflare) stops with a challenge result. The core never tries to answer one.
+3. **Download.** Fetch the resolved URL with no cookies: stream to `.part`, resume with `Range` and `If-Range` (the stored ETag), and check the total length. If a signed link that worked while resolving is refused part-way (it expired), resolve again once and resume.
+
+On a plain portal such as data.gov.au, step 1 returns the file on the first hop and step 3 is an ordinary resumable download. On GSQ from a home connection, step 1 redirects straight to a signed S3 link with no session. From a datacentre address it hits the firewall on the portal's `/download/` hop, and once that is cleared it redirects to a signed S3 link that is valid for an hour ([GSQ portal reference](gsq.md#access)).
+
+### When a portal asks for a person
+
+A template may set `files.session: "browser"`, saying the portal's firewall checks for a person and that clearing it in a browser is expected. With that set, a challenge result does not fail the get. Instead:
+
+- The site's queue pauses and the app shows "GSQ wants to confirm you're a person" with a button. Other sites keep downloading.
+- The button opens a small, visible window on the link that was challenged, using the system webview. The person completes whatever the portal shows. Pelickan does not automate, hide or speed up that window.
+- When the window's page reaches the file (or the portal's normal page), the app closes the window, keeps the session for that portal host, and resumes the queue. The session is used **only** for resolve hops to the portal's own `hosts.api`; it is never sent to file hosts, redirect targets or AI providers.
+- The session stays in memory and in the site's data folder until it expires. When the portal challenges again, the queue pauses and the app asks again. In practice that is one confirmation per session, not one per file, which is what lets a get of many files, or an Ask-proposed download set the person has confirmed, run in the background.
+
+Two ways to carry the session, chosen per platform:
+
+| Way | How | Where |
+|---|---|---|
+| Cookie reuse | Read the portal host's cookies from the webview cookie store (Tauri `cookies_for_url`, which includes HTTP-only cookies) and send them as a `Cookie` header on resolve hops only | Windows, macOS, Linux, iOS. Tauri documents that reading cookies deadlocks on Windows from a synchronous command, so it runs from an async command on its own thread |
+| Link capture | Keep the visible window open and let it open each queued link itself. A navigation handler (`on_navigation`) catches the redirect to an allowed file host, cancels it, and hands that URL to the core's download worker | Android, where Tauri's cookie reading always returns nothing. Also the fallback anywhere cookie reuse is refused by the portal |
+
+Link capture keeps the window on screen with a count ("Getting links: 14 of 41"), because the person is the one using the portal there. Neither way is run in a hidden window.
+
+Whether a portal accepts a cookie from the webview when it arrives from the core's own HTTP client with a different user agent is **not verified**. AWS WAF may tie its token to more than the cookie. If it does, that portal uses link capture on every platform.
+
+### In the terminal
+
+The terminal executable has no webview. In order of preference:
+
+1. **The desktop app's session.** On a machine with both, the terminal reads the session the app stored for that site ([Shared state](cli.md#shared-state)).
+2. **A session the user supplies.** `pelickan session set <site>` reads a `Cookie` header from stdin that the person copied from their own browser after clearing the portal's check. Stored like an app session, used the same way, dropped on expiry.
+3. **Open in browser.** `pelickan get --browser` opens each challenged link in the system browser and watches the download folder for the file. No resume or checks, so it is the last resort.
+
+A get that meets a challenge with none of these exits with code 7 and says which command to run.
+
 ## Offline, cache, index
 
 - **Cache as you go.** Every dataset and collection the user sees is stored (raw JSON plus extracted columns). The app opens on cached data and refreshes in place.
@@ -64,7 +104,7 @@ SQLite is compiled into the core through `rusqlite` with its bundled build, whic
 
 The download worker streams to `.part`, resumes with Range when the host supports it, verifies size and ETag, records SHA-256, and retries with backoff. The queue is stored in SQLite so it survives quit, crash and the OS suspending the app. A preflight with a free-space check runs before anything over a threshold (desktop default 1 GiB or 100 files; mobile default 200 MiB or 50 files). Other controls: per-host concurrency (default 4), an optional speed limit, and a remaining-space check during long syncs that pauses the queue before the disk fills.
 
-On desktop and in the terminal the worker runs for as long as the process does; the desktop app can keep running from the tray. On mobile the worker runs while the app is on screen, and a get that outlives that is passed to the operating system: a background URL session on iOS, a user-initiated data transfer job on Android 14 and later with a WorkManager foreground service on older versions. Tauri has no official plugin for either, so both are written as native code (Swift and Kotlin) inside a Pelickan Tauri plugin behind the core's background-transfer trait. When the system hands a finished file back, the core runs the same size, ETag and hash checks on it. This plugin is the largest piece of platform-specific work in the design and is **not verified** by prototype.
+On desktop and in the terminal the worker runs for as long as the process does; the desktop app can keep running from the tray. On mobile the worker runs while the app is on screen, and a get that outlives that is passed to the operating system: a background URL session on iOS, a user-initiated data transfer job on Android 14 and later with a WorkManager foreground service on older versions. Tauri has no official plugin for either, so both are written as native code (Swift and Kotlin) inside a Pelickan Tauri plugin behind the core's background-transfer trait. When the system hands a finished file back, the core runs the same size, ETag and hash checks on it. The system transfer is given the resolved URL ([File fetch](#file-fetch)); because a signed link can expire before the system gets to it (GSQ's last an hour), a refused system transfer goes back to the core to be resolved again and resumed. This plugin is the largest piece of platform-specific work in the design and is **not verified** by prototype.
 
 Previews do not need whole files. The core fetches ranges where it can (ZIP central directory, PDF page ranges, the first N MiB of a CSV), caps a preview fetch at 25 MiB unless the user says to continue, and for DataStore resources pages rows from `datastore_search` without downloading anything.
 
@@ -134,4 +174,9 @@ Checked on 13 December 2026 against each project's own documentation.
 | iOS background URL sessions and background refresh behaviour; exposing the Documents folder in the Files app | **Not verified** (Apple's page could not be read) |
 | OS keychain access from Rust on Android and iOS | **Not verified**. The `keyring` crate builds for both targets; which store it uses there was not confirmed. Fallback: a small native plugin over Keychain and Android Keystore |
 | MapLibre GL JS and PDF.js in mobile webviews | **Not verified** |
+| Tauri `Webview::cookies_for_url` returns all cookies for a URL, including HTTP-only; deadlocks on Windows in synchronous commands; returns nothing on Android | Verified (docs.rs, Tauri 2) |
+| Tauri `on_navigation` can cancel a navigation by returning false | Verified (docs.rs, Tauri 2) |
+| GSQ `/download/` redirects to a signed S3 link (1 hour, host-only signature) that supports Range and ETag | Verified live, 13 December 2026 ([GSQ](gsq.md#access)) |
+| GSQ download from a home connection with no session | **Verified** 13 December 2026: two reports saved in full by `prototypes/fetch` |
+| A webview session reused from the core's HTTP client passes GSQ's firewall on a challenged address | **Not verified**. Prototype: `prototypes/fetch` with `--session-stdin` |
 | OpenRouter OAuth PKCE; Ollama OpenAI-compatible endpoint with streaming and tools; Anthropic's rule against third-party Claude.ai sign-in; OpenAI's Sign in with ChatGPT and its eligibility | Verified (each provider's documentation) |
