@@ -103,6 +103,87 @@ pub fn file_context(t: &Template, collection_slug: &str, d: &Dataset, r: &Resour
         .set("resource.id", r.id())
         .set("resource.url", r.url().unwrap_or_default())
         .set("file.name", file_name(r))
+        .set("file.stem", file_stem(&file_name(r)))
+        .set("file.ext", file_ext(&file_name(r)))
+        .set("resource.format", r.format().unwrap_or_default())
+}
+
+/// A saved name without its extension.
+pub fn file_stem(name: &str) -> String {
+    if has_extension(name) {
+        name.rsplit_once('.').map(|(s, _)| s).unwrap_or(name).to_string()
+    } else {
+        name.to_string()
+    }
+}
+
+/// A saved name's extension, lower case, without the dot; empty if none.
+pub fn file_ext(name: &str) -> String {
+    if has_extension(name) {
+        name.rsplit_once('.')
+            .map(|(_, e)| e.to_ascii_lowercase())
+            .unwrap_or_default()
+    } else {
+        String::new()
+    }
+}
+
+/// Render a person's own destination pattern (`get --to`) for one file.
+///
+/// Relative patterns go under `default_root`. An absolute pattern's leading
+/// segments with no `{` are the literal root the person typed; later segments
+/// are rendered and sanitised, so values can never add folders or climb out.
+/// A trailing `/`, or a last segment with no `{file.name}` or `{file.stem}`, appends `{file.name}`.
+pub fn override_path(layout: &str, default_root: &Path, ctx: &Context) -> Result<PathBuf, LayoutError> {
+    let absolute = layout.starts_with('/');
+    let mut segs: Vec<&str> = layout.split('/').filter(|s| !s.is_empty()).collect();
+    let mut out;
+    if absolute {
+        out = PathBuf::from("/");
+        while segs.first().is_some_and(|s| !s.contains('{')) {
+            out.push(segs.remove(0));
+        }
+    } else {
+        out = default_root.to_path_buf();
+    }
+    let mut parsed = Vec::new();
+    for seg in &segs {
+        parsed.push(Pattern::parse(seg)?);
+    }
+    let has_file = !layout.ends_with('/')
+        && parsed
+            .last()
+            .is_some_and(|p| p.placeholders().any(|n| n == "file.name" || n == "file.stem"));
+    if !has_file {
+        parsed.push(Pattern::parse("{file.name}")?);
+    }
+    for p in &parsed {
+        out.push(sanitize_segment(&p.render(ctx)?));
+    }
+    Ok(out)
+}
+
+/// Give a path that is already taken in a plan a `-2`, `-3` suffix before its
+/// extension. `taken` collects the paths used so far.
+pub fn unique_path(p: PathBuf, taken: &mut std::collections::HashSet<PathBuf>) -> PathBuf {
+    if taken.insert(p.clone()) {
+        return p;
+    }
+    let name = p
+        .file_name()
+        .map(|n| n.to_string_lossy().to_string())
+        .unwrap_or_default();
+    let (stem, ext) = match name.rsplit_once('.') {
+        Some((s, e)) if has_extension(&name) => (s.to_string(), format!(".{e}")),
+        _ => (name.clone(), String::new()),
+    };
+    for n in 2.. {
+        let cand = p.with_file_name(format!("{stem}-{n}{ext}"));
+        if taken.insert(cand.clone()) {
+            return cand;
+        }
+    }
+    unreachable!()
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -181,6 +262,48 @@ mod tests {
         assert_eq!(file_name(&r), "NTD_SHP.zip");
         let r = Resource(json!({"id": "only-id"}));
         assert_eq!(file_name(&r), "only-id");
+    }
+
+    #[test]
+    fn destination_override() {
+        let t = Template::from_value(json!({
+            "schema": 1, "id": "org.example.x", "version": "1.0.0", "name": "X",
+            "site": {"url": "https://x.org"}, "hosts": {"api": ["x.org"]}
+        }))
+        .unwrap();
+        let d = Dataset(json!({"id": "1", "name": "mines"}));
+        let r = Resource(json!({"id": "r", "name": "Annual report 1901.pdf", "format": "PDF"}));
+        let ctx = file_context(&t, "col", &d, &r);
+        let root = Path::new("/dl/x");
+        let p = |l: &str| override_path(l, root, &ctx).unwrap();
+        assert_eq!(
+            p("{resource.format}/"),
+            Path::new("/dl/x/PDF/Annual report 1901.pdf")
+        );
+        assert_eq!(
+            p("by-type/{file.ext}"),
+            Path::new("/dl/x/by-type/pdf/Annual report 1901.pdf")
+        );
+        assert_eq!(
+            p("{dataset.name}/{file.stem}.copy.{file.ext}"),
+            Path::new("/dl/x/mines/Annual report 1901.copy.pdf")
+        );
+        assert_eq!(
+            p("/data/mines/{dataset.name}/"),
+            Path::new("/data/mines/mines/Annual report 1901.pdf")
+        );
+        let mut taken = std::collections::HashSet::new();
+        let a = unique_path(PathBuf::from("/a/f.pdf"), &mut taken);
+        let b = unique_path(PathBuf::from("/a/f.pdf"), &mut taken);
+        let c = unique_path(PathBuf::from("/a/f.pdf"), &mut taken);
+        assert_eq!(
+            (a, b, c),
+            (
+                PathBuf::from("/a/f.pdf"),
+                PathBuf::from("/a/f-2.pdf"),
+                PathBuf::from("/a/f-3.pdf")
+            )
+        );
     }
 
     #[test]

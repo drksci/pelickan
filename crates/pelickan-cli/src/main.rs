@@ -114,6 +114,19 @@ pub enum Command {
         /// Only these formats, e.g. pdf,las.
         #[arg(long, value_delimiter = ',')]
         formats: Vec<String>,
+        /// Only files whose saved name matches this glob (`*`, `?`; repeatable).
+        #[arg(long = "name", value_name = "GLOB")]
+        names: Vec<String>,
+        /// Skip files whose saved name matches this glob (repeatable).
+        #[arg(long = "exclude", value_name = "GLOB")]
+        exclude: Vec<String>,
+        /// Only files with these extensions, e.g. pdf,csv.
+        #[arg(long = "ext", value_delimiter = ',')]
+        exts: Vec<String>,
+        /// Where files go: a pattern like `{resource.format}/{dataset.name}/`
+        /// (see docs/cli.md). Absolute paths work; `{file.name}` is appended if missing.
+        #[arg(long, value_name = "PATTERN")]
+        to: Option<String>,
         /// Print the plan and stop.
         #[arg(long)]
         dry_run: bool,

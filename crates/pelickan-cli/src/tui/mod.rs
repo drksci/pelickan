@@ -599,6 +599,7 @@ impl App {
                 text: (!text.trim().is_empty()).then_some(text.as_str()),
                 filters,
                 since: None,
+                to: None,
             };
             let ptx = tx.clone();
             let r = ops::plan_bulk(&site, &root, &q, u64::MAX, &|_| true, |p, n| {

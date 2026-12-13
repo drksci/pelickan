@@ -5,6 +5,7 @@ use std::sync::Arc;
 
 use anyhow::{bail, Context as _, Result};
 use pelickan_core::fetch::{self, Progress, SitePolicy};
+use pelickan_core::filter::FileFilter;
 use pelickan_core::queue::{JobState, Queue};
 use pelickan_core::store::{Dirs, Sessions, Store, StoreError};
 use pelickan_core::template::{self, SessionMode};
@@ -102,6 +103,10 @@ pub async fn run(g: Global, cmd: Command) -> Result<u8> {
             filters,
             since,
             formats,
+            names,
+            exclude,
+            exts,
+            to,
             dry_run,
             parallel,
             limit,
@@ -116,6 +121,8 @@ pub async fn run(g: Global, cmd: Command) -> Result<u8> {
                     since: since.as_deref(),
                 },
                 &formats,
+                FileFilter::new(&names, &exclude, &exts),
+                to.as_deref(),
                 dry_run,
                 parallel,
                 limit,
@@ -541,11 +548,14 @@ impl GetScope<'_> {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 async fn get(
     ctx: &Ctx,
     target: Option<&str>,
     scope: GetScope<'_>,
     formats: &[String],
+    name_filter: FileFilter,
+    to: Option<&str>,
     dry_run: bool,
     parallel: usize,
     limit: Option<u64>,
@@ -558,13 +568,14 @@ async fn get(
         .filter(|f| !f.is_empty())
         .collect();
     let fmt_ok = |r: &pelickan_core::Resource| {
-        formats.is_empty()
+        (formats.is_empty()
             || r.format()
-                .is_some_and(|f| formats.contains(&f.to_ascii_uppercase()))
+                .is_some_and(|f| formats.contains(&f.to_ascii_uppercase())))
+            && name_filter.matches(&pelickan_core::paths::file_name(r))
     };
     let root = ctx.dirs.downloads.join(ops::site_dir(&site.template));
 
-    let jobs: Vec<FileJob>;
+    let mut jobs: Vec<FileJob>;
     let mut datasets_seen = 0u64;
     match (target, scope.is_bulk()) {
         (_, true) => {
@@ -585,6 +596,7 @@ async fn get(
                 text: scope.query,
                 filters,
                 since: scope.since,
+                to,
             };
             let (j, seen) = ops::plan_bulk(&site, &root, &q, max, &fmt_ok, |page, pages| {
                 ctx.note(format!(
@@ -626,7 +638,7 @@ async fn get(
                         })?,
                 ),
             };
-            jobs = ops::plan_dataset(&site, &root, None, &d, |i, r| {
+            jobs = ops::plan_dataset_to(&site, &root, None, &d, to, |i, r| {
                 pick.is_none_or(|p| p == i) && fmt_ok(r)
             });
         }
@@ -636,6 +648,13 @@ async fn get(
                 "give a dataset, <dataset>/<file>, --collection or --query".into(),
             )
             .into())
+        }
+    }
+
+    if to.is_some() {
+        let mut taken = std::collections::HashSet::new();
+        for j in &mut jobs {
+            j.dest = pelickan_core::paths::unique_path(std::mem::take(&mut j.dest), &mut taken);
         }
     }
 

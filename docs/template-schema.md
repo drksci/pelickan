@@ -24,6 +24,8 @@ Schema 1 is a draft. It is frozen in Phase 3 ([Roadmap](roadmap.md)); fields may
 | `{resource.id}` | Resource id |
 | `{resource.url}` | Resource `url` as returned by the API |
 | `{file.name}` | Saved file name: resource `name`, else the last segment of `url`, sanitised. A name with no extension gets one from the URL, else from the resource format (GSQ names have none) |
+| `{file.stem}`, `{file.ext}` | Saved name without its extension; its extension, lower case (empty if none). Only in `get --to` for now; templates may not use them until schema v1 freezes |
+| `{resource.format}` | CKAN format as given, or empty. Only in `get --to` for now |
 | `{id}` | **New.** The text matched by an `identifiers` pattern (the whole match, or capture group 1 if the pattern has one) |
 | `{q}` | **New.** The text the person typed |
 

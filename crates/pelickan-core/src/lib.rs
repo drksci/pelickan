@@ -6,6 +6,7 @@
 pub mod ckan;
 pub mod feedback;
 pub mod fetch;
+pub mod filter;
 pub mod paths;
 pub mod pattern;
 pub mod probe;
