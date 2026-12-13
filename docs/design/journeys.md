@@ -121,6 +121,7 @@ Where the mockups stray from DESIGN.md or a real terminal, follow DESIGN.md:
 
 ## Notes for the app build
 
+- The app screens use the minimal, shadcn/ui-style system in [DESIGN.md](DESIGN.md). A few generated details still break its rules and should be built to the rules, not the picture: the tinted "+12" new pills (new is a yellow dot beside muted text), the tinted portal-check banner and the yellow swipe action on the phone home (a bordered row with an orange dot; a black or ghost action).
 - "New" badges come out pink-red in some screens and the portal-check banner comes out yellow. Per DESIGN.md, new is a yellow pill with black text and the portal check is orange.
 - The top bar differs between screens because each was generated on its own. Use the one in DESIGN.md: site switcher, search, Ask, Downloads with a count, help.
 - Stitch invented some example data (basins, operators, other report types). Use the template's labels and real portal data.

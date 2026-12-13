@@ -1,58 +1,81 @@
 # Design System: Pelickan
 
 **Stitch project:** [Pelickan](https://stitch.withgoogle.com/projects/12652747923012972028) (`12652747923012972028`)
-**Design systems in Stitch:** `Pelickan Pelican` (desktop and mobile, light) and `Pelickan TUI Pelican` (terminal, dark). The earlier violet systems are still in the project but no longer used. IDs are in [stitch.json](stitch.json).
+**Design systems in Stitch:** `Pelickan Minimal` (desktop and mobile, light) and `Pelickan TUI Pelican` (terminal, dark). Earlier systems are still in the project but no longer used. IDs are in [stitch.json](stitch.json).
 
 This file is the source of truth for how Pelickan looks. It is written so that it can be uploaded back to Stitch (`upload_design_md`) to prompt new screens, and so that the Tauri front end and the Ratatui TUI can take their tokens from one place. Where a generated screen in [Journeys](journeys.md) disagrees with this file, this file wins.
 
 ## 1. Visual theme and atmosphere
 
-Crisp, high-contrast and scientific, in the colours of a pelican: white plumage, a yellow bill and pouch, black wing tips. Pelickan is a tool for geologists, analysts, students and journalists, so the interface stays quiet and lets data carry the page: lots of white, dense well-aligned tables, numbers in a monospace face so columns line up, and colour reserved for the brand mark, selection and state.
+Sleek, modern and quiet, in the manner of [shadcn/ui](https://ui.shadcn.com): neutral surfaces, thin borders, small type, generous whitespace and almost nothing decorative. Less is more. Pelickan is a tool for geologists, analysts, librarians, students and journalists, so the interface gets out of the way and lets the data carry the page.
 
-Yellow is the signature. It marks what is selected, focused, new or moving (progress), and it always carries black text. It is never used as text on white, where it can't be read. Black does the heavy lifting for text and primary buttons. The apps are light (white); the terminal is the same palette inverted (black), in the spirit of Charm's Lip Gloss.
+The pelican is in the details, not the surfaces: **pelican yellow is the single accent**, used sparingly for the logo mark, the focus ring, progress and the selected item. Everything else is black, white and grey. The terminal app is the same system inverted.
+
+Rules that keep it sleek:
+
+- No tinted or coloured backgrounds. A coloured fill is a bug.
+- No cards inside cards. Group with whitespace and hairline dividers before reaching for a box.
+- Status is a 6 px dot plus plain text, not a coloured pill.
+- One primary action per screen, always black.
+- Nothing is decorative. If removing it loses no information, remove it.
 
 ## 2. Colour palette and roles
 
-| Name | Hex | Role |
-|---|---|---|
-| Pelican yellow | `#FFC72C` | Brand accent. The logo mark, selection fill (with black text), "new" badges, focus rings, progress fill, the active-tab underline on dark |
-| Ink black | `#111111` | Body text, headings, primary buttons (white text), the active-tab underline on light |
-| Paper white | `#FFFFFF` | App background, cards, tables, sheets |
-| Warm off-white | `#F7F6F2` | Top and footer bars, hovered and selected rows, filter rail |
-| Stone | `#6B6862` | Secondary text, column headers, meta lines |
-| Hairline | `#E6E3DC` | Borders and dividers |
-| Green | `#1E9E5A` | Got / saved / synced / verified, "Private" tag on a local model |
-| Attention orange | `#E8590C` | Needs the person: "confirm you're a person", waiting for a portal, paused |
-| Red | `#D64545` | Failed gets, errors |
+Neutrals (zinc, as in shadcn/ui) do almost all the work:
 
-Yellow on white fails contrast for text, so a yellow element always has black text on it or sits next to black. Orange is kept for "needs you" because yellow already means "selected".
+| Token | Hex | Role |
+|---|---|---|
+| `background` | `#FFFFFF` | Page, cards, tables, sheets |
+| `foreground` | `#09090B` | Text and headings |
+| `muted` | `#F4F4F5` | Hover, selected row, subtle panels, kbd chips |
+| `muted-foreground` | `#71717A` | Secondary text, column headers, meta lines, icons |
+| `border` | `#E4E4E7` | Every border and divider, 1 px |
+| `primary` | `#18181B` | Primary button (white text), active tab underline |
+| `accent` | `#FFC72C` | Pelican yellow, the only accent (see below) |
+| `ring` | `#FFC72C` | Focus ring, 2 px with 2 px offset |
+
+Pelican yellow appears in exactly these places: the logo mark; the focus ring; progress bars; the small "new" dot beside a count; the selected-item indicator (a 2 px left bar, not a fill). It is never a large fill and never text on white.
+
+Status colours appear only as a 6 px dot beside text:
+
+| Status | Dot | Used for |
+|---|---|---|
+| Got, saved, synced, verified, private | `#16A34A` | Done |
+| Needs you | `#EA580C` | Confirm you're a person, waiting for a portal, paused |
+| Failed | `#DC2626` | Failed gets, errors |
+
+Dark theme: `background #09090B`, `foreground #FAFAFA`, `muted #27272A`, `muted-foreground #A1A1AA`, `border #27272A`, `primary #FAFAFA` with `#18181B` text, accent unchanged. The terminal uses the palette in section 6.
 
 ## 3. Typography
 
-- **Geist** for all interface text and headings. Weights: 600 for page titles and dataset names, 500 for row titles and buttons, 400 for body.
-- **JetBrains Mono** for anything a person might compare or copy: report IDs (`CR122290`), counts, sizes (`4.2 MiB`), dates in tables, paths (`~/Documents/Pelickan/GSQ`), file-type chips and keyboard hints. Column headers are mono, uppercase, with wide letter-spacing.
-- Sizes: page title 24/32, section title 16/24, body 14/20, table and meta 13/18, mono hints 12/16. Phone body text is 16.
+- **Geist** for interface text and headings. 14 px body, 13 px in tables, 24 px page titles. Weights 400 and 500; 600 for page titles only. Tight tracking on titles (`-0.02em`).
+- **JetBrains Mono** only where alignment or copying matters: report IDs, sizes, counts in tables, paths, key hints. 12 px, `muted-foreground`.
+- Column headers are 12 px, `muted-foreground`, sentence case, no uppercase and no letter-spacing.
+- Phone body text is 16 px.
 
 ## 4. Component styling
 
-- **Buttons.** Primary: black fill, white text, 8 px radius. Accent (one per screen at most, for example "Tick these 3 files"): yellow fill, black text. Secondary: white with a 1 px hairline border. The download verb is always "Get" and the primary button says what it will do: "Get all 7", "Get 2 files · 6.2 MiB", "Get 22 GiB".
-- **Search field.** Always top centre on desktop and top of every list on a phone. 8 px radius, 1 px border, a `/` key-hint chip on the right on desktop. Placeholder carries the count: "Search 104,806 reports…".
-- **Tables.** White card with a 1 px hairline border and 8 px radius; 52 px rows on desktop with a hairline between rows; mono numeric columns right-aligned. Relative size is shown with a thin yellow bar under the count, not a separate column.
-- **Status marks.** `◉` watching (black), `↓` getting (green), yellow `+12` pill with black text for new, green "got" / "Saved" pill, orange dot for waiting. In the TUI these are bracketed text: `[new +12]`, `[watching]`, `[got]`.
-- **Chips.** File types as small mono outline chips (`PDF`, `LAS`, `XLSX`, `ZIP`), 6 px radius. Active filters as removable chips with `×`.
-- **Filters.** Checkboxes with right-aligned mono counts. A left rail on desktop; a bottom sheet on a phone whose confirm button carries the result count ("Show 214 reports").
-- **Progress.** 4 px rounded bar, yellow fill on a hairline-grey track, with percent, bytes and time left in mono. Paused bars go grey; failed rows show red text and a Retry button.
-- **Banners.** The "confirm you're a person" banner is an orange-tinted card with an orange `Confirm` button, one sentence of why, and the count of waiting files. It is the only orange call to action in the app.
-- **Sheets and dialogs.** Dialogs 560 to 640 px wide, centred over a 40 % black scrim. Right-side drawers (Downloads, Ask) 520 to 560 px. On a phone both become bottom sheets with a grab handle.
-- **Keyboard footer.** Desktop screens end in a slim status bar: state on the left ("Checked 4 min ago · next check in 11 min"), key hints on the right (`↵ open  ␣ watch  g get`).
-- **Elevation.** Flat. Hairline borders do the work; shadows only under floating sheets and dialogs, soft and wide.
+- **Radius.** 6 px on buttons, inputs, cards, chips and popovers; full round only for dots.
+- **Buttons.** Primary: `primary` fill, white text, 36 px high. Secondary: white, 1 px border. Ghost: text only, `muted` on hover. The verb is always "Get" and says what it will do: "Get report PDF · 4.2 MiB". At most one primary per screen.
+- **Search field.** Top centre on desktop, top of every list on a phone. 36 px, 1 px border, a `/` kbd chip on the right. Placeholder carries the count.
+- **Tables.** No outer card on a page that is only a table. 48 px rows, a hairline between rows, no zebra, `muted` on hover and for the selected row with a 2 px yellow bar on its left edge. Numbers right-aligned in mono.
+- **Badges and chips.** Outlined, 1 px border, 12 px text, no fill. File types (`PDF`, `LAS`) are mono outline chips. Active filters are removable chips with `×`.
+- **Status.** Dot plus text: `● Got`, `● Waiting for GSQ`, `● Failed`. "New" is `muted-foreground` text with a yellow dot.
+- **Filters.** Checkboxes with right-aligned mono counts. A left rail on desktop; a bottom sheet on a phone whose confirm button carries the result count.
+- **Progress.** 2 px bar, yellow on a `muted` track, with percent and time left in mono beside it.
+- **Banners.** The "confirm you're a person" notice is a bordered row with an orange dot, one sentence and a secondary **Confirm** button. No tinted fill.
+- **Dialogs, drawers, popovers.** White, 1 px border, one soft shadow. Dialogs 480 to 560 px wide over a 50 % black scrim; drawers 480 px; on a phone, bottom sheets with a grab handle.
+- **Icons.** Thin line icons (lucide style), 16 px, `muted-foreground`.
+- **Keyboard footer.** A slim bar: state on the left, key hints on the right as `kbd` chips.
+- **Elevation.** None, except popovers and dialogs.
 
 ## 5. Layout principles
 
-- Desktop: one content column up to 1280 px wide with a 24 px gutter, a fixed top bar (site switcher, search, Ask, Downloads, help) and an optional left rail for filters or an outline. Breadcrumbs for the drill-down: `GSQ › Well completion report`.
-- Phone: one column, 16 px gutter, every target at least 44 pt, bottom tab bar (Browse, Ask, Downloads, Sites). "Get" is a full-width button fixed to the bottom of the dataset page and the preview.
+- Desktop: one content column up to 1120 px with 32 px gutters, a single 56 px top bar (site switcher, search, Ask, Downloads, help) with a hairline below it, and an optional left rail for filters or an outline. Breadcrumbs for the drill-down: `GSQ / Well completion report`.
+- Whitespace is the structure: 24 to 32 px between sections, 8 px grid.
+- Phone: one column, 16 px gutter, every target at least 44 pt, bottom tab bar (Browse, Ask, Downloads, Sites). "Get" is a full-width black button fixed to the bottom of the dataset page and the preview.
 - Tablet in landscape and any window 900 pt or wider uses the desktop layout with touch-sized targets.
-- Words on screen: Collection → Dataset → File by default, renamed by the site's template (GSQ: Report type → Report → File). Never "CKAN", "API", "facet" or "Solr".
+- Words on screen: Collection, Dataset, File by default, renamed by the site's template (GSQ: Report type, Report, File). Never "CKAN", "API", "facet" or "Solr".
 
 ## 6. Terminal (Ratatui) theme
 
