@@ -1,35 +1,39 @@
 # Pelickan documentation
 
-Design documents for Pelickan, a CKAN explorer for Android, iOS, Windows, macOS, Linux and the terminal, with publishable site templates. They describe the planned app. The Rust core (`crates/pelickan-core`) is the first code; the [Handover](HANDOVER.md) says what exists. New to the project? Start with the [Handover](HANDOVER.md).
+Pelickan finds, previews and downloads files from CKAN open-data portals, on desktop, phone and in the terminal. These pages are the source of the [website](https://drksci.github.io/pelickan/). Picking the project up? Start with the [Handover](HANDOVER.md).
 
-**Product and design**
+## Using Pelickan
 
-- [Product](product.md): audience, platforms, user path, desktop and phone wireframes, optional AI assistance, keys.
-- [Getting started](getting-started.md) and [User guide](user-guide.md): install, first run, everyday use.
+- [Getting started](getting-started.md): install and first run.
+- [Desktop app downloads](desktop-downloads.md): what to expect from the unsigned installers.
+- [User guide](user-guide.md): everyday use.
 - [Use cases](use-cases.md): the stories that shaped it, starting with a report series made searchable.
-- [Features](features.md): every specified feature and where it lives.
-- [Terminal: TUI and CLI](cli.md): commands, options, exit codes, TUI.
-- [User journeys](design/journeys.md): screen designs for desktop, phone and terminal, made with Google Stitch.
-- [Personas and pleasure paths](design/personas.md): who uses the data, their shortest journeys, and what the app and templates anticipate.
-- [Design system](design/DESIGN.md): colours, type, components and the terminal theme.
+- [Features](features.md): every feature and where it lives.
+- [Terminal: TUI and CLI](cli.md): commands, options, exit codes, keys.
 
-**Templates**
+## Portals and templates
 
 - [Site templates](templates.md): format, examples, authoring, registry, trust model.
 - [Template schema reference](template-schema.md): every key, type, default and limit.
-
-**Engineering**
-
-- [Architecture](architecture.md): stack, install and distribution, cache and index, downloads, previews, map, AI, what has been verified.
-- [Development](development.md): repository layout, toolchain, testing, CI, releases, conventions.
-- [Security and privacy](security-and-privacy.md): what is sent where, secrets, untrusted input, AI.
 - [CKAN compatibility](ckan-compatibility.md): differences between portals and how they are handled.
-- [GSQ portal reference](gsq.md): the first portal, as observed live.
+- [Geological Survey of Queensland](gsq.md): the first portal, as observed live.
 
-**Planning and record**
+## Design
 
-- [Roadmap](roadmap.md): phases and open questions.
-- [Decisions](decisions.md): settled choices.
-- [History](history.md): earlier projects and the design timeline.
-- [Glossary](glossary.md): terms.
-- [Handover](HANDOVER.md): current state, next steps, open items.
+- [Product](product.md): audience, platforms, user path, optional AI assistance, keys.
+- [Design system](design/DESIGN.md): colours, type, components and the terminal theme.
+- [User journeys](design/journeys.md) and [personas](design/personas.md): screens and the shortest path for each kind of user.
+
+## Engineering
+
+- [Architecture](architecture.md): stack, distribution, cache, downloads, previews, AI.
+- [Development](development.md): layout, toolchain, testing, CI, releases, conventions.
+- [Security and privacy](security-and-privacy.md): what is sent where.
+- [Specs](specs/): [crash reports](specs/crash-reports.md), [releases, queue and series](specs/releases-queue-series.md), [smart bulk and viewers](specs/smart-bulk-and-viewers.md).
+- [Android test releases](android-releases.md): how testers get builds.
+
+## Planning and record
+
+- [Roadmap](roadmap.md), [Decisions](decisions.md), [History](history.md), [Glossary](glossary.md), [Handover](HANDOVER.md).
+
+To contribute, see [CONTRIBUTING](../CONTRIBUTING.md).

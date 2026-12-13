@@ -6,7 +6,6 @@ The registry of site templates: one folder per CKAN source, `templates/<id>/<ver
 |---|---|---|
 | `au.qld.gsq-reports` | Geological Survey of Queensland | Built in. Observations in [docs/gsq.md](../docs/gsq.md) |
 | `au.gov.data` | data.gov.au | Built in. CKAN is mounted at `/data/api/3/action/`; collections are organisations; files come straight from the portal (Range supported, checked 13 Dec 2026) |
-
 | `org.humdata.hdx` | Humanitarian Data Exchange | Built in. Files redirect to HDX's S3 bucket (listed); some datasets link elsewhere and ask once per host |
 | `africa.open` | openAFRICA | Built in. Downloads sit behind a Cloudflare person check (`files.session: browser`) |
 | `dk.opendata` | Open Data DK | Built in. The API is on `admin.opendata.dk`; Copenhagen files come from `wfs-kbhkort.kk.dk` |

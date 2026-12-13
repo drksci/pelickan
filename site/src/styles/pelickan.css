@@ -208,3 +208,7 @@ nav.sidebar a { border-radius: 6px; }
 .sl-markdown-content :not(pre) > code { overflow-wrap: anywhere; }
 .sl-markdown-content img, .pk-step img, .pk-pane img { max-width: 100%; height: auto; }
 .pk-step-media pre { margin-top: 1rem; }
+
+/* Support button */
+a.pk-kofi { display: inline-block; padding: 0.4rem 0.9rem; border-radius: 6px; background: #ffc72c; color: #18181b; text-decoration: none; }
+a.pk-kofi:hover { filter: brightness(0.95); }

@@ -39,6 +39,6 @@ pelickan --site africa.open search "kenya master health facility list"
 pelickan --site africa.open get kenya-master-health-facility-list-2020 --dry-run
 ```
 
-`--dry-run` prints where every file would land. Actual downloads need the browser check cleared once, the way [GSQ downloads](/pelickan/templates/gsq/) do: the template sets `files.session` to `browser`. The check can differ by network, and a home connection may not trigger it; this was tested only from a cloud address.
+`--dry-run` prints where every file would land. Actual downloads need the browser check cleared once, the way [GSQ downloads](/pelickan/portals/gsq/) do: the template sets `files.session` to `browser`. The check can differ by network, and a home connection may not trigger it; this was tested only from a cloud address.
 
 Template: [`africa.open`](https://github.com/drksci/pelickan/blob/main/templates/africa.open/1.0.0.pelickan.json). Not affiliated with openAFRICA or Code for Africa.

@@ -1,0 +1,29 @@
+---
+// Announcement bar shown above every page. Keep it to one line.
+---
+
+<div class="pk-banner">
+	<span>Pelickan is free and open source.</span>
+	<a href="/pelickan/support/">Help fund the app store listings <span aria-hidden="true">→</span></a>
+</div>
+
+<style>
+	.pk-banner {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.25rem 0.75rem;
+		padding: 0.5rem 1rem;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-2);
+		background: var(--sl-color-gray-6);
+		border-bottom: 1px solid var(--sl-color-hairline);
+	}
+	.pk-banner a {
+		color: var(--sl-color-white);
+		font-weight: 600;
+		text-decoration: underline;
+		text-decoration-color: #ffc72c;
+		text-underline-offset: 3px;
+	}
+</style>

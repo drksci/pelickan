@@ -8,22 +8,20 @@ How the code is laid out, built, tested and released. The workspace and `crates/
 pelickan/
 ├── Cargo.toml                 workspace
 ├── crates/
-│   ├── pelickan-core/         library: templates, ckan, sync, cache, preview, ai; no UI, no Tauri
+│   ├── pelickan-core/         library: templates, CKAN client, fetch, queue, watch; no UI, no Tauri
 │   └── pelickan-cli/          the `pelickan` executable: clap CLI + Ratatui TUI
-├── app/
-│   ├── src-tauri/             Tauri 2 shell: commands and events over pelickan-core, platform plugins
-│   ├── plugins/background-transfer/   Swift (iOS) and Kotlin (Android) for system-managed downloads
-│   └── ui/                    TypeScript + React, desktop and phone layouts
+├── apps/desktop/              Tauri 2 shell (src-tauri/) and its web UI (ui/); builds Mac, Windows and Android
 ├── schema/template.v1.json    JSON Schema for site templates
-├── templates/                 the sources directory and registry: <id>/<version>.pelickan.json,
-│                              <id>/README.md (observations), index.json; some flagged builtIn (GSQ)
+├── templates/                 the registry: <id>/<version>.pelickan.json, <id>/README.md, index.json
 ├── prototypes/fetch/          throwaway prototype of the generic file fetch (see its README)
 ├── fixtures/                  recorded CKAN responses per portal, for contract tests
-├── docs/
-└── .github/workflows/
+├── docs/                      the documentation; also the source of the website
+├── site/                      the website (Astro Starlight), built from docs/ and templates/
+├── scripts/                   screenshot capture, link check, repository metadata
+└── .github/workflows/         CI, releases, Android test builds, Pages
 ```
 
-`pelickan-core` must build without Tauri, a webview or any UI crate. Platform services (keychain, notifications, background transfer, file locations, updater) are traits in the core, implemented in `app/src-tauri` and `pelickan-cli`.
+`pelickan-core` must build without Tauri, a webview or any UI crate. Platform services (keychain, notifications, background transfer, file locations, updater) are traits in the core, implemented in `apps/desktop/src-tauri` and `pelickan-cli`.
 
 ## Toolchain
 
@@ -44,7 +42,7 @@ In use in the core: `reqwest` 0.12 with `rustls` (no OpenSSL; gzip for API calls
 cargo test --workspace               # unit and contract tests (no network)
 cargo test -p pelickan-core --test live -- --ignored   # gentle live checks: data.gov.au, GSQ
 cargo build -p pelickan          # terminal executable
-cargo tauri dev                      # desktop app, from app/
+cargo tauri dev                      # desktop app, from apps/desktop/
 cargo tauri android dev              # Android emulator or device
 cargo tauri ios dev                  # iOS simulator (macOS only)
 ```

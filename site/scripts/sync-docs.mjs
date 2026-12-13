@@ -23,7 +23,7 @@ const PAGES = {
   'templates.md': ['templates', 'authoring'],
   'template-schema.md': ['templates', 'schema'],
   'ckan-compatibility.md': ['templates', 'ckan-compatibility'],
-  'gsq.md': ['templates', 'gsq'],
+  'gsq.md': ['portals', 'gsq'],
   'product.md': ['design', 'product'],
   'design/DESIGN.md': ['design', 'design-system'],
   'design/journeys.md': ['design', 'journeys'],
@@ -34,9 +34,11 @@ const PAGES = {
   'development.md': ['project', 'development'],
   'history.md': ['project', 'history'],
   'glossary.md': ['project', 'glossary'],
+  '../CONTRIBUTING.md': ['project', 'contributing'],
 };
 // Generated pages live under these sections and are cleaned on every run.
 const GENERATED = ['reference', 'templates', 'project', 'guide'];
+rmSync(join(out, 'portals/gsq.md'), { force: true });
 for (const f of ['product.md', 'design-system.md', 'journeys.md']) rmSync(join(out, 'design', f), { force: true });
 
 for (const g of GENERATED) rmSync(join(out, g), { recursive: true, force: true });
@@ -54,11 +56,13 @@ function slugFor(docPath) {
 }
 
 function rewriteLinks(md, docPath) {
-  const dir = dirname(docPath) === '.' ? '' : dirname(docPath) + '/';
+  const atRoot = docPath.startsWith('../');
+  const dir = atRoot ? '' : dirname(docPath) === '.' ? '' : dirname(docPath) + '/';
   return md.replace(/(!?)\[([^\]]*)\]\(([^)\s]+)\)/g, (all, bang, text, href) => {
     if (/^(https?:|mailto:|#)/.test(href)) return all;
     const [path, hash] = href.split('#');
-    const resolved = normalise(dir + path);
+    // Files at the repository root link to docs/... as written; strip that prefix to match PAGES keys.
+    const resolved = atRoot ? (path.startsWith('docs/') ? normalise(path.slice(5)) : '../' + normalise(path)) : normalise(dir + path);
     const anchor = hash ? `#${hash}` : '';
     if (bang || /\.(png|jpe?g|gif|svg|webp)$/i.test(path)) {
       const m = resolved.replace(/^docs\//, '');
@@ -85,6 +89,7 @@ function yamlString(s) { return JSON.stringify(s); }
 
 for (const [docPath, [section, slug]] of Object.entries(PAGES)) {
   const src = join(docs, docPath);
+  const editPath = docPath.startsWith('../') ? docPath.slice(3) : `docs/${docPath}`;
   if (!existsSync(src)) { console.warn(`skip ${docPath}: not in this checkout`); continue; }
   let md = readFileSync(src, 'utf8');
   const h1 = md.match(/^#\s+(.+)$/m);
@@ -99,7 +104,7 @@ for (const [docPath, [section, slug]] of Object.entries(PAGES)) {
     '---',
     `title: ${yamlString(title)}`,
     description ? `description: ${yamlString(description)}` : null,
-    'editUrl: ' + yamlString(`${REPO_URL}/edit/main/docs/${docPath}`),
+    'editUrl: ' + yamlString(`${REPO_URL}/edit/main/${editPath}`),
     '---',
     '',
   ].filter((l) => l !== null).join('\n');
