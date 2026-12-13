@@ -5,6 +5,7 @@
 //! accent colour, spinners and progress bars, in the spirit of Charm's
 //! Bubble Tea and Lip Gloss.
 
+mod palette;
 mod ui;
 
 use std::collections::{BTreeSet, HashMap, VecDeque};
@@ -64,6 +65,11 @@ pub enum InputKind {
 #[derive(Debug, Clone)]
 pub enum Overlay {
     Help,
+    /// The command palette: what was typed and which row is selected.
+    Palette {
+        query: String,
+        sel: usize,
+    },
     Downloads,
     /// Ask before downloading from a host the site does not list.
     AllowHost {
@@ -827,6 +833,166 @@ impl App {
         }
     }
 
+    fn retry_failed(&mut self) {
+        let retry: Vec<usize> = self
+            .downloads
+            .iter()
+            .enumerate()
+            .filter(|(_, d)| {
+                matches!(
+                    d.status,
+                    DlStatus::Failed(_) | DlStatus::NeedsPerson | DlStatus::NewHost(_)
+                )
+            })
+            .map(|(i, _)| i)
+            .collect();
+        let n = retry.len();
+        self.start(retry);
+        self.toast(format!("Retrying {n}"), ToastKind::Info);
+    }
+
+    fn clear_finished(&mut self) {
+        let before = self.downloads.len();
+        // Clear finished entries (indices of running jobs stay valid
+        // because only trailing finished entries are dropped).
+        while self
+            .downloads
+            .last()
+            .is_some_and(|d| matches!(d.status, DlStatus::Done { .. } | DlStatus::Exists))
+        {
+            self.downloads.pop();
+        }
+        let n = before - self.downloads.len();
+        if let Some(q) = &self.queue {
+            let _ = q.clear(None, false);
+        }
+        self.dl_sel = self.dl_sel.min(self.downloads.len().saturating_sub(1));
+        self.toast(format!("Cleared {n}"), ToastKind::Info);
+    }
+
+    fn send_feedback(&mut self) {
+        let u = pelickan_core::feedback::url(
+            pelickan_core::feedback::Kind::Feedback,
+            "tui",
+            self.current_site_id().as_deref(),
+        );
+        match pelickan_core::feedback::open_in_browser(&u) {
+            Ok(()) => self.toast("Opened a feedback issue in your browser", ToastKind::Info),
+            Err(_) => self.toast(format!("Feedback: {u}"), ToastKind::Info),
+        }
+    }
+
+    fn start_search(&mut self) {
+        let pre = if self.screen() == Screen::Datasets {
+            self.query.clone()
+        } else {
+            String::new()
+        };
+        self.input = Some((InputKind::Search, pre));
+    }
+
+    /// "Get everything here": every match on a list, every file on a dataset.
+    fn get_everything(&mut self) {
+        match self.screen() {
+            Screen::Datasets if self.site.is_some() => self.plan_all(),
+            _ => self.get_here(true),
+        }
+    }
+
+    fn page_by(&mut self, forward: bool) {
+        let total = self.datasets.ready().map(|r| r.count).unwrap_or(0);
+        let rows = self.site.as_ref().map(|s| s.template.page_size()).unwrap_or(50) as u64;
+        if forward && (self.page + 1) * rows < total {
+            self.page += 1;
+            self.load_datasets();
+        } else if !forward && self.page > 0 {
+            self.page -= 1;
+            self.load_datasets();
+        }
+    }
+
+    /// Every palette entry and every shortcut ends up here.
+    fn run_action(&mut self, a: palette::Action) {
+        use palette::Action as A;
+        let screen = self.screen();
+        match a {
+            A::Open => match screen {
+                Screen::Sites => self.open_site(self.sites_sel),
+                Screen::Collections => self.keys_collections(Self::press(KeyCode::Enter)),
+                Screen::Datasets => self.keys_datasets(Self::press(KeyCode::Enter)),
+                Screen::Dataset => self.get_here(false),
+            },
+            A::Get => self.get_here(false),
+            A::GetAll => self.get_everything(),
+            A::Search => self.start_search(),
+            A::Filters => {
+                if screen == Screen::Datasets {
+                    self.focus = Focus::Filters;
+                }
+            }
+            A::NextPage => self.page_by(true),
+            A::PrevPage => self.page_by(false),
+            A::Refresh => match screen {
+                Screen::Collections => self.load_collections(),
+                Screen::Datasets => self.load_datasets(),
+                _ => {}
+            },
+            A::Tick => self.keys_dataset(Self::press(KeyCode::Char(' '))),
+            A::TickAll => self.keys_dataset(Self::press(KeyCode::Char('a'))),
+            A::PortalPage => self.keys_dataset(Self::press(KeyCode::Char('o'))),
+            A::AddPortal => self.input = Some((InputKind::AddSite, String::new())),
+            A::SetDefault => self.keys_sites(Self::press(KeyCode::Char('d'))),
+            A::Downloads => self.overlay = Some(Overlay::Downloads),
+            A::RetryFailed => self.retry_failed(),
+            A::ClearFinished => self.clear_finished(),
+            A::Back => self.back(),
+            A::Feedback => self.send_feedback(),
+            A::Help => self.overlay = Some(Overlay::Help),
+            A::Quit => self.quit = true,
+        }
+    }
+
+    fn press(code: KeyCode) -> KeyEvent {
+        KeyEvent::new(code, KeyModifiers::NONE)
+    }
+
+    fn on_palette_key(&mut self, k: KeyEvent, mut query: String, mut sel: usize) {
+        let ctrl = k.modifiers.contains(KeyModifiers::CONTROL);
+        let n = palette::matches(self.screen(), &query).len();
+        match k.code {
+            KeyCode::Esc => {
+                self.overlay = None;
+                return;
+            }
+            KeyCode::Enter => {
+                let hit = palette::matches(self.screen(), &query).get(sel).map(|e| e.action);
+                self.overlay = None;
+                if let Some(a) = hit {
+                    self.run_action(a);
+                }
+                return;
+            }
+            KeyCode::Up => sel = sel.saturating_sub(1),
+            KeyCode::Down => sel = (sel + 1).min(n.saturating_sub(1)),
+            KeyCode::Char('p') if ctrl => sel = sel.saturating_sub(1),
+            KeyCode::Char('n') if ctrl => sel = (sel + 1).min(n.saturating_sub(1)),
+            KeyCode::Char('k') if ctrl => {
+                self.overlay = None;
+                return;
+            }
+            KeyCode::Backspace => {
+                query.pop();
+                sel = 0;
+            }
+            KeyCode::Char(c) if !ctrl => {
+                query.push(c);
+                sel = 0;
+            }
+            _ => {}
+        }
+        self.overlay = Some(Overlay::Palette { query, sel });
+    }
+
     fn on_key(&mut self, k: KeyEvent) {
         if k.kind != KeyEventKind::Press {
             return;
@@ -893,6 +1059,7 @@ impl App {
                     }
                     _ => {}
                 },
+                Overlay::Palette { query, sel } => self.on_palette_key(k, query, sel),
                 Overlay::Help => {
                     if matches!(k.code, KeyCode::Esc | KeyCode::Char('?') | KeyCode::Char('q')) {
                         self.overlay = None;
@@ -904,41 +1071,8 @@ impl App {
                     KeyCode::Down | KeyCode::Char('j') => {
                         self.dl_sel = (self.dl_sel + 1).min(self.downloads.len().saturating_sub(1))
                     }
-                    KeyCode::Char('r') => {
-                        let retry: Vec<usize> = self
-                            .downloads
-                            .iter()
-                            .enumerate()
-                            .filter(|(_, d)| {
-                                matches!(
-                                    d.status,
-                                    DlStatus::Failed(_) | DlStatus::NeedsPerson | DlStatus::NewHost(_)
-                                )
-                            })
-                            .map(|(i, _)| i)
-                            .collect();
-                        let n = retry.len();
-                        self.start(retry);
-                        self.toast(format!("Retrying {n}"), ToastKind::Info);
-                    }
-                    KeyCode::Char('x') => {
-                        let before = self.downloads.len();
-                        // Clear finished entries (indices of running jobs stay valid
-                        // because only trailing finished entries are dropped).
-                        while self
-                            .downloads
-                            .last()
-                            .is_some_and(|d| matches!(d.status, DlStatus::Done { .. } | DlStatus::Exists))
-                        {
-                            self.downloads.pop();
-                        }
-                        let n = before - self.downloads.len();
-                        if let Some(q) = &self.queue {
-                            let _ = q.clear(None, false);
-                        }
-                        self.dl_sel = self.dl_sel.min(self.downloads.len().saturating_sub(1));
-                        self.toast(format!("Cleared {n}"), ToastKind::Info);
-                    }
+                    KeyCode::Char('r') => self.retry_failed(),
+                    KeyCode::Char('x') => self.clear_finished(),
                     _ => {}
                 },
             }
@@ -960,36 +1094,33 @@ impl App {
                 return;
             }
             KeyCode::Char('f') => {
-                let u = pelickan_core::feedback::url(
-                    pelickan_core::feedback::Kind::Feedback,
-                    "tui",
-                    self.current_site_id().as_deref(),
-                );
-                match pelickan_core::feedback::open_in_browser(&u) {
-                    Ok(()) => self.toast("Opened a feedback issue in your browser", ToastKind::Info),
-                    Err(_) => self.toast(format!("Feedback: {u}"), ToastKind::Info),
-                }
+                self.send_feedback();
+                return;
+            }
+            KeyCode::Char(':') => {
+                self.overlay = Some(Overlay::Palette {
+                    query: String::new(),
+                    sel: 0,
+                });
+                return;
+            }
+            KeyCode::Char('k') if k.modifiers.contains(KeyModifiers::CONTROL) => {
+                self.overlay = Some(Overlay::Palette {
+                    query: String::new(),
+                    sel: 0,
+                });
                 return;
             }
             KeyCode::Char('/') if self.screen() != Screen::Sites || self.site.is_some() => {
-                let pre = if self.screen() == Screen::Datasets {
-                    self.query.clone()
-                } else {
-                    String::new()
-                };
-                self.input = Some((InputKind::Search, pre));
+                self.start_search();
                 return;
             }
             KeyCode::Char('g') => {
                 self.get_here(false);
                 return;
             }
-            KeyCode::Char('G') if self.screen() == Screen::Datasets && self.site.is_some() => {
-                self.plan_all();
-                return;
-            }
-            KeyCode::Char('G') => {
-                self.get_here(true);
+            KeyCode::Char('b') => {
+                self.get_everything();
                 return;
             }
             KeyCode::Esc | KeyCode::Left | KeyCode::Backspace | KeyCode::Char('h') => {
@@ -1084,7 +1215,6 @@ impl App {
             KeyCode::Home => self.col_sel = 0,
             KeyCode::End => self.col_sel = n.saturating_sub(1),
             KeyCode::Char('r') => self.load_collections(),
-            KeyCode::Char('s') => self.back(),
             KeyCode::Enter | KeyCode::Right | KeyCode::Char('l') => {
                 if let Some(c) = self
                     .collections
@@ -1107,8 +1237,6 @@ impl App {
 
     fn keys_datasets(&mut self, k: KeyEvent) {
         let n = self.datasets.ready().map(|r| r.results.len()).unwrap_or(0);
-        let total = self.datasets.ready().map(|r| r.count).unwrap_or(0);
-        let rows = self.site.as_ref().map(|s| s.template.page_size()).unwrap_or(50) as u64;
         match k.code {
             KeyCode::Tab | KeyCode::BackTab => {
                 self.focus = if self.focus == Focus::List {
@@ -1118,14 +1246,12 @@ impl App {
                 };
                 return;
             }
-            KeyCode::Char('n') if (self.page + 1) * rows < total => {
-                self.page += 1;
-                self.load_datasets();
+            KeyCode::Char(']') | KeyCode::Char('n') => {
+                self.page_by(true);
                 return;
             }
-            KeyCode::Char('p') if self.page > 0 => {
-                self.page -= 1;
-                self.load_datasets();
+            KeyCode::Char('[') | KeyCode::Char('p') => {
+                self.page_by(false);
                 return;
             }
             KeyCode::Char('r') => {
@@ -1483,5 +1609,26 @@ mod tests {
         app.on_key(key('y'));
         assert_eq!(app.downloads.len(), 2);
         assert_eq!(app.queue.as_ref().unwrap().list(None, &[]).unwrap().len(), 2);
+    }
+
+    #[tokio::test]
+    async fn palette_opens_filters_and_runs() {
+        let dir = tempfile::tempdir().unwrap();
+        let g = globals(dir.path());
+        let (tx, _rx) = mpsc::unbounded_channel();
+        let mut app = App::blank(&g, tx).unwrap();
+        let key = |c| KeyEvent::new(KeyCode::Char(c), KeyModifiers::NONE);
+        app.on_key(key(':'));
+        assert!(matches!(app.overlay, Some(Overlay::Palette { .. })));
+        for c in "dow".chars() {
+            app.on_key(key(c));
+        }
+        app.on_key(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
+        assert!(matches!(app.overlay, Some(Overlay::Downloads)));
+        app.overlay = None;
+        app.on_key(KeyEvent::new(KeyCode::Char('k'), KeyModifiers::CONTROL));
+        assert!(matches!(app.overlay, Some(Overlay::Palette { .. })));
+        app.on_key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
+        assert!(app.overlay.is_none());
     }
 }

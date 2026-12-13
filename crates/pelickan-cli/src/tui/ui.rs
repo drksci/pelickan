@@ -45,6 +45,7 @@ pub fn draw(f: &mut Frame, app: &mut App) {
     }
     match app.overlay.clone() {
         Some(Overlay::Help) => draw_help(f, app, area),
+        Some(Overlay::Palette { query, sel }) => draw_palette(f, app, area, &query, sel),
         Some(Overlay::Downloads) => draw_downloads(f, app, area),
         Some(Overlay::AllowHost { host, jobs }) => draw_allow_host(f, app, area, &host, jobs.len()),
         Some(Overlay::Planning { page, pages }) => draw_planning(f, app, area, page, pages),
@@ -177,6 +178,8 @@ fn draw_subheader(f: &mut Frame, app: &App, area: Rect) {
     );
 }
 
+/// The footer shows the four to six keys that matter on this screen, then
+/// the two that find everything else: `?` for help, `:` for commands.
 fn draw_footer(f: &mut Frame, app: &App, area: Rect) {
     let t = &app.theme;
     let hints: Vec<(&str, &str)> = match app.screen() {
@@ -185,56 +188,68 @@ fn draw_footer(f: &mut Frame, app: &App, area: Rect) {
             ("a", "add portal"),
             ("d", "default"),
             ("t", "downloads"),
-            ("?", "help"),
-            ("q", "quit"),
         ],
         Screen::Collections => vec![
             ("↵", "open"),
             ("/", "search"),
-            ("esc", "sites"),
+            ("esc", "back"),
             ("t", "downloads"),
-            ("?", "help"),
-            ("q", "quit"),
         ],
         Screen::Datasets => {
             if app.focus == Focus::Filters {
-                vec![
-                    ("␣", "toggle"),
-                    ("c", "clear"),
-                    ("tab", "list"),
-                    ("n/p", "page"),
-                    ("esc", "back"),
-                ]
+                vec![("␣", "toggle"), ("c", "clear"), ("tab", "list"), ("esc", "back")]
             } else {
                 vec![
                     ("↵", "open"),
                     ("g", "get"),
-                    ("G", "get every match"),
+                    ("b", "get all matches"),
                     ("/", "search"),
                     ("tab", "filters"),
-                    ("n/p", "page"),
-                    ("esc", "back"),
-                    ("?", "help"),
                 ]
             }
         }
         Screen::Dataset => vec![
-            ("↵/g", "get"),
+            ("↵", "get"),
             ("␣", "tick"),
-            ("a", "all"),
-            ("G", "get all"),
-            ("o", "portal link"),
-            ("t", "downloads"),
+            ("b", "get all files"),
             ("esc", "back"),
         ],
     };
+    let activity = activity_text(app);
+    let aw = activity
+        .as_ref()
+        .map(|a| a.chars().count() as u16 + 3)
+        .unwrap_or(0);
+    let [left, right] = Layout::horizontal([Constraint::Min(10), Constraint::Length(26 + aw)]).areas(area);
     f.render_widget(
         Paragraph::new(key_hints(t, &hints)).block(Block::new().padding(Padding::horizontal(2))),
-        area,
+        left,
+    );
+    // Right side: quiet activity (press t to open it), then the two finder keys.
+    let mut spans = Vec::new();
+    if let Some(a) = activity {
+        spans.push(Span::styled(a, t.faint()));
+        spans.push(Span::styled(" • ", t.faint()));
+    }
+    spans.extend(key_hints(t, &[("?", "help"), (":", "commands")]).spans);
+    f.render_widget(
+        Paragraph::new(Line::from(spans).right_aligned()).block(Block::new().padding(Padding::horizontal(2))),
+        right,
     );
 }
 
-/// First row to show so `sel` stays visible, for items `h` rows tall.
+/// "⠋ 2 running · 14 queued", or nothing when the app is idle. Fed from
+/// the downloads list, which mirrors the stored queue.
+fn activity_text(app: &App) -> Option<String> {
+    let count = |p: fn(&DlStatus) -> bool| app.downloads.iter().filter(|d| p(&d.status)).count();
+    let running = count(|s| matches!(s, DlStatus::Running));
+    let queued = count(|s| matches!(s, DlStatus::Queued));
+    if running + queued == 0 {
+        return None;
+    }
+    Some(format!("{} {running} running · {queued} queued", spinner(app)))
+}
+
 fn window(sel: usize, h: usize, rows: usize, len: usize) -> usize {
     let per = (rows / h.max(1)).max(1);
     if len <= per {
@@ -811,45 +826,101 @@ fn draw_input(f: &mut Frame, app: &App, area: Rect, kind: InputKind, buf: &str) 
 
 fn draw_help(f: &mut Frame, app: &App, area: Rect) {
     let t = &app.theme;
-    let r = centered(area, 76, 22);
+    let r = centered(area, 76, 24);
     f.render_widget(Clear, r);
     let block = panel(t, "Keys", true)
         .title_bottom(Line::from(Span::styled(" esc close ", t.faint())).right_aligned());
     let inner = block.inner(r);
     f.render_widget(block, r);
-    let rows: &[(&str, &str)] = &[
-        ("↵  →  l", "open"),
+    let everywhere: &[(&str, &str)] = &[
+        (":  ctrl-k", "command palette: find any action by typing"),
+        ("↵  →  l", "open, or the main action"),
         ("esc  ←  h", "back"),
-        ("↑ ↓  j k", "move"),
-        ("PgUp PgDn Home End", "jump"),
-        ("/", "search (site, or within a list)"),
-        ("g", "get the file, the ticked files, or the dataset"),
-        ("G", "get every file of the dataset · on a list, every match"),
-        ("␣", "tick a file, or toggle a filter"),
-        ("a", "tick all files · add a portal (sites)"),
-        ("tab", "move between list and filters"),
-        ("n  p", "next and previous page"),
+        ("↑ ↓  j k", "move (PgUp PgDn Home End jump)"),
+        ("/", "search the site, or within a list"),
         ("t", "downloads"),
-        ("r", "refresh · retry failed (downloads)"),
-        ("o", "show the dataset's page on the portal"),
-        ("f", "feedback: opens a prefilled GitHub issue"),
+        ("f", "send feedback (opens a prefilled GitHub issue)"),
         ("?", "this help"),
         ("q  ctrl-c", "quit"),
     ];
-    let mut lines: Vec<Line> = rows
-        .iter()
-        .map(|(k, d)| {
-            Line::from(vec![
-                Span::styled(format!("{k:<20}"), t.accent()),
-                Span::styled(*d, t.text()),
-            ])
-        })
-        .collect();
+    let here: &[(&str, &str)] = match app.screen() {
+        Screen::Sites => &[("a", "add a portal"), ("d", "make the portal the default")],
+        Screen::Collections => &[("r", "refresh")],
+        Screen::Datasets => &[
+            ("g", "get every file of the selected dataset"),
+            ("b", "get every match (all pages), after a confirm"),
+            ("tab", "move between list and filters; ␣ toggles a filter"),
+            ("]  [", "next and previous page"),
+            ("r", "refresh"),
+        ],
+        Screen::Dataset => &[
+            ("↵  g", "get the selected file, or the ticked files"),
+            ("␣", "tick or untick a file"),
+            ("a", "tick or untick all"),
+            ("b", "get every file"),
+            ("o", "show the dataset's page on the portal"),
+        ],
+    };
+    let mut lines: Vec<Line> = vec![Line::from(Span::styled("Everywhere", t.title()))];
+    let row = |(k, d): &(&str, &str)| {
+        Line::from(vec![
+            Span::styled(format!("{k:<14}"), t.accent()),
+            Span::styled(d.to_string(), t.text()),
+        ])
+    };
+    lines.extend(everywhere.iter().map(row));
+    lines.push(Line::raw(""));
+    lines.push(Line::from(Span::styled("On this screen", t.title())));
+    lines.extend(here.iter().map(row));
     lines.push(Line::raw(""));
     lines.push(Line::from(Span::styled(
-        "Files are saved under your download folder; interrupted gets resume.",
+        "In downloads: r retry failed · x clear finished. Interrupted gets resume.",
         t.faint(),
     )));
+    f.render_widget(Paragraph::new(lines), inner);
+}
+
+fn draw_palette(f: &mut Frame, app: &App, area: Rect, query: &str, sel: usize) {
+    let t = &app.theme;
+    let matches = crate::tui::palette::matches(app.screen(), query);
+    let h = (matches.len().min(10) as u16 + 4).max(6);
+    let r = centered(area, 72, h);
+    f.render_widget(Clear, r);
+    let block = panel(t, "Commands", true)
+        .title_bottom(Line::from(Span::styled(" ↑↓ choose · ↵ run · esc close ", t.faint())).right_aligned());
+    let inner = block.inner(r);
+    f.render_widget(block, r);
+    let cursor = if app.tick % 10 < 6 { "▏" } else { " " };
+    let mut lines = vec![
+        Line::from(vec![
+            Span::styled(": ", t.accent()),
+            Span::styled(query.to_string(), t.text()),
+            Span::styled(cursor, t.accent()),
+        ]),
+        Line::raw(""),
+    ];
+    let rows = inner.height.saturating_sub(2) as usize;
+    let start = window(sel, 1, rows, matches.len());
+    let width = inner.width as usize;
+    if matches.is_empty() {
+        lines.push(Line::from(Span::styled("Nothing matches", t.faint())));
+    }
+    for (i, e) in matches.iter().enumerate().skip(start).take(rows) {
+        let selected = i == sel;
+        let label = fmt::truncate(e.label, width.saturating_sub(e.key.chars().count() + 6));
+        let pad = width.saturating_sub(label.chars().count() + e.key.chars().count() + 4);
+        lines.push(row(
+            t,
+            vec![
+                marker(t, selected),
+                Span::styled(label, t.text()),
+                Span::raw(" ".repeat(pad)),
+                Span::styled(e.key, t.accent()),
+            ],
+            selected,
+            width,
+        ));
+    }
     f.render_widget(Paragraph::new(lines), inner);
 }
 
