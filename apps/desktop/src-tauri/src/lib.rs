@@ -25,13 +25,16 @@ const PARALLEL: usize = 3;
 struct StoredPlan {
     site_id: String,
     text: String,
+    collection: Option<(String, String)>, // slug, label
     placeholder: PathBuf,
     jobs: Vec<FileJob>,
+    hosts: Vec<String>,
 }
 
 #[derive(Default)]
 struct AppState {
     plan: Mutex<Option<StoredPlan>>,
+    progress: Mutex<(u64, u64)>,
     live: Live,
     running: Arc<Mutex<HashSet<String>>>,
 }
@@ -70,11 +73,50 @@ fn portals() -> Vec<Portal> {
         .collect()
 }
 
+#[derive(Serialize)]
+struct CollectionOut {
+    slug: String,
+    label: String,
+    count: Option<u64>,
+}
+
+/// The portal's report types or groups, biggest first (may be empty).
 #[tauri::command]
-async fn search(portal: String, text: String) -> Result<SearchOut, String> {
+async fn collections(portal: String) -> Result<Vec<CollectionOut>, String> {
+    let template = registry::bundled(&portal).ok_or_else(|| format!("unknown portal {portal}"))?;
+    let cols = Site::new(template)
+        .collections()
+        .await
+        .map_err(|e| e.to_string())?;
+    Ok(cols
+        .into_iter()
+        .map(|c| CollectionOut {
+            slug: c.slug,
+            label: c.label,
+            count: c.count,
+        })
+        .collect())
+}
+
+async fn find_collection(site: &Site, slug: &str) -> Result<pelickan_core::Collection, String> {
+    site.collections()
+        .await
+        .map_err(|e| e.to_string())?
+        .into_iter()
+        .find(|c| c.slug == slug)
+        .ok_or_else(|| format!("report type `{slug}` not found"))
+}
+
+#[tauri::command]
+async fn search(portal: String, text: String, collection: Option<String>) -> Result<SearchOut, String> {
     let template = registry::bundled(&portal).ok_or_else(|| format!("unknown portal {portal}"))?;
     let site = Site::new(template);
+    let col = match collection.as_deref().filter(|c| !c.is_empty()) {
+        Some(slug) => Some(find_collection(&site, slug).await?),
+        None => None,
+    };
     let q = DatasetQuery {
+        collection: col.as_ref(),
         text: Some(text.as_str()).filter(|t| !t.is_empty()),
         rows: Some(20),
         ..Default::default()
@@ -111,23 +153,46 @@ struct PlanOut {
     unknown: u64,
     types: Vec<TypeCount>,
     dest: String,
+    /// Sites the files are on that the portal's template does not list.
+    hosts: Vec<String>,
 }
 
 /// Work out every file a search matches, so the person sees "Get all N files".
 #[tauri::command]
-async fn plan(state: tauri::State<'_, AppState>, portal: String, text: String) -> Result<PlanOut, String> {
+async fn plan(
+    state: tauri::State<'_, AppState>,
+    portal: String,
+    text: String,
+    collection: Option<String>,
+) -> Result<PlanOut, String> {
     let template = registry::bundled(&portal).ok_or_else(|| format!("unknown portal {portal}"))?;
     let site = Site::new(template);
     let placeholder = PathBuf::from("/pelickan-plan");
     let root = placeholder.join(ops::site_dir(&site.template));
+    let col = match collection.as_deref().filter(|c| !c.is_empty()) {
+        Some(slug) => Some(find_collection(&site, slug).await?),
+        None => None,
+    };
     let q = BulkQuery {
+        collection: col.as_ref(),
         text: Some(text.as_str()).filter(|t| !t.is_empty()),
         ..Default::default()
     };
-    let (jobs, datasets) = ops::plan_bulk(&site, &root, &q, PLAN_MAX, &|_| true, |_, _| {})
-        .await
-        .map_err(|e| e.to_string())?;
+    *state.progress.lock().expect("progress lock") = (0, 0);
+    let (jobs, datasets) = ops::plan_bulk(&site, &root, &q, PLAN_MAX, &|_| true, |page, pages| {
+        *state.progress.lock().expect("progress lock") = (page, pages);
+    })
+    .await
+    .map_err(|e| e.to_string())?;
+    let approved = runner::site_for(&data_dir(), &site.template.id)
+        .map(|(_, a)| a)
+        .unwrap_or_default();
+    let hosts = ops::new_hosts(
+        &pelickan_core::fetch::SitePolicy::from_template(&site.template, &approved),
+        &jobs,
+    );
     let out = PlanOut {
+        hosts: hosts.clone(),
         datasets,
         files: jobs.len() as u64,
         known_bytes: jobs.iter().filter_map(|j| j.size.map(|s| s.bytes())).sum(),
@@ -141,10 +206,18 @@ async fn plan(state: tauri::State<'_, AppState>, portal: String, text: String) -
     *state.plan.lock().expect("plan lock") = Some(StoredPlan {
         site_id: site.template.id.clone(),
         text,
+        collection: col.map(|c| (c.slug, c.label)),
         placeholder,
         jobs,
+        hosts,
     });
     Ok(out)
+}
+
+/// (page, pages) of the plan being worked out, for a progress line.
+#[tauri::command]
+fn plan_progress(state: tauri::State<'_, AppState>) -> (u64, u64) {
+    *state.progress.lock().expect("progress lock")
 }
 
 #[tauri::command]
@@ -187,6 +260,7 @@ async fn start(
     dest: String,
     follow: bool,
     sync: bool,
+    allow_hosts: bool,
 ) -> Result<StartOut, String> {
     let p = state
         .plan
@@ -194,6 +268,14 @@ async fn start(
         .expect("plan lock")
         .take()
         .ok_or("search again first")?;
+    if allow_hosts && !p.hosts.is_empty() {
+        // The person ticked "allow these sites": remember them for this portal.
+        let mut store = pelickan_core::store::Store::open(&data_dir()).map_err(|e| e.to_string())?;
+        for h in &p.hosts {
+            store.approve_file_host(&p.site_id, h);
+        }
+        store.save().map_err(|e| e.to_string())?;
+    }
     let dest = PathBuf::from(dest);
     let mut jobs = p.jobs;
     runner::rebase(&mut jobs, &p.placeholder, &dest);
@@ -201,10 +283,11 @@ async fn start(
     let data = data_dir();
     let n = runner::enqueue(&data, &p.site_id, &jobs)?;
     if follow {
-        let name = if p.text.is_empty() {
-            p.site_id.clone()
-        } else {
-            p.text.clone()
+        let name = match (&p.collection, p.text.is_empty()) {
+            (Some((_, l)), true) => l.clone(),
+            (Some((_, l)), false) => format!("{l}: {}", p.text),
+            (None, false) => p.text.clone(),
+            (None, true) => p.site_id.clone(),
         };
         let mut w = Watch::new(
             &p.site_id,
@@ -212,6 +295,7 @@ async fn start(
             Some(p.text.clone()).filter(|t| !t.is_empty()),
             dest,
         );
+        w.collection = p.collection.as_ref().map(|(s, _)| s.clone());
         w.exts = exts;
         w.get_new = sync;
         let mut all = Watches::open(&data)?;
@@ -264,15 +348,19 @@ fn kick(app: &tauri::AppHandle, site_id: &str) {
     tauri::async_runtime::spawn(async move {
         let data = data_dir();
         loop {
+            let mut end = runner::RunEnd::default();
             if let Ok((site, approved)) = runner::site_for(&data, &site_id) {
-                let _ = runner::run_queue(site, approved, data.clone(), live.clone(), PARALLEL).await;
+                if let Ok(e) = runner::run_queue(site, approved, data.clone(), live.clone(), PARALLEL).await {
+                    end = e;
+                }
             }
-            // Files may have been added while this ran.
+            // Files may have been added while this ran. A paused portal, or a
+            // run that tried nothing, ends the loop so it cannot spin.
             let more = Queue::open(&data)
                 .and_then(|q| q.list(Some(&site_id), &[JobState::Queued]))
                 .map(|v| !v.is_empty())
                 .unwrap_or(false);
-            if !more {
+            if !more || end.paused || end.tried == 0 {
                 break;
             }
         }
@@ -527,8 +615,10 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             portals,
+            collections,
             search,
             plan,
+            plan_progress,
             default_dest,
             pick_folder,
             start,

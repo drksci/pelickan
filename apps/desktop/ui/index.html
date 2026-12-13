@@ -28,6 +28,7 @@
   form { display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap; }
   form select { flex:1 1 100%; }
   form input { flex:1 1 200px; }
+  select { width:100%; max-width:100%; text-overflow:ellipsis; }
   select, input[type=search], input[type=text], button { font:inherit; height:40px; padding:0 12px; border:1px solid var(--border); border-radius:var(--radius);
          background:var(--bg); color:var(--fg); }
   select:focus, input:focus, button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
@@ -92,20 +93,22 @@
     <p class="lead">Search an open-data portal. Pelickan can download every file that matches, and keep following it for new ones.</p>
     <form id="f">
       <select id="portal" aria-label="Portal"></select>
+      <select id="collection" aria-label="Type of report" hidden></select>
       <input id="q" type="search" placeholder="For example: annual report" autofocus>
       <button class="primary" type="submit">Search</button>
     </form>
     <div class="chips" id="examples" aria-label="Examples"></div>
     <div id="status" class="meta"></div>
     <div id="plan" class="card accent" hidden>
-      <div class="row"><div class="grow"><strong id="plan-title"></strong><div class="meta" id="plan-sub"></div></div></div>
-      <div class="meta" style="margin-top:12px">File types</div>
+      <div class="row"><div class="grow"><strong id="plan-title"></strong><div class="meta" id="plan-sub"></div><div class="meta" id="plan-cap" style="color:var(--warn)" hidden></div></div></div>
+      <div class="meta" style="margin-top:12px">File types <span id="types-hint"></span></div>
       <div class="chips" id="types"></div>
       <div class="row" style="margin:4px 0 8px">
         <span class="meta">Save to</span>
         <input id="dest" type="text" class="grow" aria-label="Folder">
         <button type="button" id="pick">Change…</button>
       </div>
+      <label class="check" id="hosts-row" hidden><input type="checkbox" id="allow"><span><strong id="hosts-title"></strong><br><span class="meta" id="hosts-list"></span><br><span class="meta">Pelickan only contacts sites a portal lists unless you allow them. Without this, those files are skipped.</span></span></label>
       <label class="check"><input type="checkbox" id="follow"><span><strong>Follow this search</strong><br><span class="meta">Check now and then, and tell me when new files appear.</span></span></label>
       <label class="check" id="sync-row" hidden><input type="checkbox" id="sync"><span><strong>Download new files automatically</strong><br><span class="meta">Same types, same folder. Checked when Pelickan opens and every few hours while it runs.</span></span></label>
       <button class="primary big" id="go" style="margin-top:12px"></button>
@@ -155,19 +158,34 @@
   document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => show(b.dataset.tab)));
 
   /* ---------- start-up ---------- */
-  const EXAMPLES = { "au.qld.gsq-reports": ["annual report", "mining journal", "coal", "gold"] };
+  // text searches, or {c: collection slug} to pick a whole report type
+  const EXAMPLES = { "au.qld.gsq-reports": [{ t: "Mining Journal", c: "queensland-government-mining-journal" }, { t: "annual report" }, { t: "coal" }, { t: "gold" }] };
   (async () => {
     const ps = await invoke("portals");
     ps.sort((a, b) => (b.id.includes("gsq") ? 1 : 0) - (a.id.includes("gsq") ? 1 : 0));
     for (const p of ps) { const o = document.createElement("option"); o.value = p.id; o.textContent = p.name; $("portal").append(o); }
-    examples();
+    await portalChanged();
   })();
+  async function portalChanged() {
+    const sel = $("collection");
+    sel.hidden = true; sel.innerHTML = "";
+    examples();
+    try {
+      const cols = await invoke("collections", { portal: $("portal").value });
+      if (!cols.length) return;
+      sel.innerHTML = `<option value="">All datasets</option>` + cols.map(c => `<option value="${esc(c.slug)}">${esc(c.label)}${c.count ? " (" + num(c.count) + ")" : ""}</option>`).join("");
+      sel.hidden = false;
+    } catch { /* the portal has none, or is offline: search still works */ }
+  }
   function examples() {
     const list = EXAMPLES[$("portal").value] || [];
-    $("examples").innerHTML = list.map(x => `<button type="button" class="chip" data-ex="${esc(x)}">${esc(x)}</button>`).join("");
-    $("examples").querySelectorAll("[data-ex]").forEach(b => b.addEventListener("click", () => { $("q").value = b.dataset.ex; $("f").requestSubmit(); }));
+    $("examples").innerHTML = list.map((x, i) => `<button type="button" class="chip" data-ex="${i}">${esc(x.t)}</button>`).join("");
+    $("examples").querySelectorAll("[data-ex]").forEach(b => b.addEventListener("click", () => {
+      const x = list[+b.dataset.ex];
+      $("collection").value = x.c || ""; $("q").value = x.c ? "" : x.t; $("f").requestSubmit();
+    }));
   }
-  $("portal").addEventListener("change", examples);
+  $("portal").addEventListener("change", portalChanged);
   (async () => {
     const c = await invoke("crash_pending").catch(() => null);
     if (!c) return;
@@ -185,22 +203,29 @@
   let searchId = 0;
   $("f").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const mine = ++searchId, portal = $("portal").value, text = $("q").value.trim();
+    const mine = ++searchId, portal = $("portal").value, text = $("q").value.trim(), collection = $("collection").value || null;
     $("plan").hidden = true; plan = null; $("out").innerHTML = "";
     $("status").innerHTML = `<span class="spin"></span>Searching…`;
     try {
-      const r = await invoke("search", { portal, text });
+      const r = await invoke("search", { portal, text, collection });
       if (mine !== searchId) return;
       $("status").innerHTML = r.count ? `<span class="spin"></span>${num(r.count)} datasets match. Counting their files…` : "No datasets match. Try fewer words.";
       $("out").innerHTML = r.hits.map(h => `<div class="hit"><h3>${esc(h.title)}</h3>
         <div class="meta">${esc(h.organization)} · ${esc(h.formats.join(", "))} · ${esc((h.modified||"").slice(0,10))}</div></div>`).join("")
         + (r.count > r.hits.length ? `<p class="meta">Showing ${r.hits.length} of ${num(r.count)}. Get all takes every match, not just these.</p>` : "");
       if (!r.count) return;
-      const p = await invoke("plan", { portal, text });
+      const tick = setInterval(async () => {
+        const [pg, pgs] = await invoke("plan_progress").catch(() => [0, 0]);
+        if (mine === searchId && pgs) $("status").innerHTML = `<span class="spin"></span>${num(r.count)} datasets match. Counting their files… page ${pg} of ${pgs}`;
+      }, 700);
+      let p; try { p = await invoke("plan", { portal, text, collection }); } finally { clearInterval(tick); }
       if (mine !== searchId) return;
-      plan = p; chosen = new Set(p.types.map(t => t.ext));
+      p.total = r.count;
+      plan = p;
+      // Many portals add JSON/DOCX sidecars next to each PDF: start with PDFs when there are some.
+      chosen = new Set(p.types.some(t => t.ext === "pdf") && p.types.length > 1 ? ["pdf"] : p.types.map(t => t.ext));
       $("status").textContent = "";
-      $("dest").value = p.dest;
+      $("dest").value = p.dest; $("allow").checked = false;
       drawPlan();
     } catch (e2) { if (mine === searchId) err(e2); }
   });
@@ -208,9 +233,17 @@
     const sel = plan.types.filter(t => chosen.has(t.ext)), n = sel.reduce((a, t) => a + t.count, 0);
     $("plan").hidden = false;
     $("plan-title").textContent = `${num(plan.files)} files in ${num(plan.datasets)} datasets`;
+    $("hosts-row").hidden = !plan.hosts.length;
+    if (plan.hosts.length) {
+      $("hosts-title").textContent = `Allow ${plan.hosts.length} other site${plan.hosts.length === 1 ? "" : "s"} that host some of these files`;
+      $("hosts-list").textContent = plan.hosts.slice(0, 4).join(", ") + (plan.hosts.length > 4 ? `, and ${plan.hosts.length - 4} more` : "");
+    }
+    $("plan-cap").hidden = !(plan.total > plan.datasets);
+    $("plan-cap").textContent = `This search matches ${num(plan.total)} datasets; only the first ${num(plan.datasets)} are included. Narrow it (pick a report type) to get everything.`;
     $("plan-sub").textContent = (plan.known_bytes ? `About ${bytes(plan.known_bytes)}` : "Size not listed") + (plan.unknown ? `, ${num(plan.unknown)} files of unknown size` : "");
     $("types").innerHTML = plan.types.map(t => `<button type="button" class="chip" aria-pressed="${chosen.has(t.ext)}" data-ext="${esc(t.ext)}">${esc(t.ext)} · ${num(t.count)}</button>`).join("");
     $("types").querySelectorAll("[data-ext]").forEach(b => b.addEventListener("click", () => { chosen.has(b.dataset.ext) ? chosen.delete(b.dataset.ext) : chosen.add(b.dataset.ext); drawPlan(); }));
+    $("types-hint").textContent = chosen.size < plan.types.length ? "· tap to add or remove" : "";
     $("go").textContent = n ? `Get all ${num(n)} files` : "Choose at least one file type";
     $("go").disabled = !n;
   }
@@ -220,7 +253,7 @@
     $("go").disabled = true;
     try {
       const all = plan.types.length === chosen.size;
-      await invoke("start", { exts: all ? [] : [...chosen], dest: $("dest").value, follow: $("follow").checked, sync: $("sync").checked });
+      await invoke("start", { exts: all ? [] : [...chosen], dest: $("dest").value, follow: $("follow").checked, sync: $("sync").checked, allowHosts: $("allow").checked });
       $("plan").hidden = true; $("out").innerHTML = ""; $("status").textContent = ""; plan = null;
       show("activity");
     } catch (e) { err(e); $("go").disabled = false; }
@@ -239,13 +272,13 @@
     folder = a.folder;
     $("act-empty").hidden = total > 0 || a.watches.length > 0; $("act-main").hidden = !(total > 0 || a.watches.length > 0);
     const left = c.queued;
-    $("act-title").textContent = !total ? "Following" : left ? `Getting ${num(left)} more file${left === 1 ? "" : "s"}` : attention ? "Paused: some files need you" : "All done";
+    $("act-title").textContent = !total ? "Following" : c.needs_person ? (left ? "Paused: a website wants a check" : "Finished, but some files need you") : left ? `Getting ${num(left)} more file${left === 1 ? "" : "s"}` : attention ? "Paused: some files need you" : "All done";
     $("act-bar").style.width = (a.bytes_total ? Math.min(100, a.bytes_done / a.bytes_total * 100) : total ? c.done / total * 100 : 0) + "%";
-    $("act-sub").textContent = `${num(c.done)} of ${num(total)} files · ${bytes(a.bytes_done)}${a.bytes_total ? " of about " + bytes(a.bytes_total) : ""}`;
+    $("act-sub").textContent = `${num(c.done)} of ${num(total)} files${a.bytes_done ? " · " + bytes(a.bytes_done) + (a.bytes_total ? " of about " + bytes(a.bytes_total) : "") : ""}`;
     $("open-folder").hidden = !folder; $("retry").hidden = !(c.failed + c.needs_person);
     const nb = $("needs");
-    if (c.needs_person) { nb.hidden = false; nb.innerHTML = `<strong>${num(c.needs_person)} file${c.needs_person === 1 ? "" : "s"} waiting on a check from the portal.</strong><div class="meta">Some portals ask you to confirm you are a person before they hand out files. Open the portal in your browser, pass the check once, then press Retry failed. Pelickan never sees what you type there.</div>`; }
-    else if (c.blocked_host) { nb.hidden = false; nb.innerHTML = `<strong>${num(c.blocked_host)} file${c.blocked_host === 1 ? "" : "s"} are on a site this portal does not list.</strong><div class="meta">Pelickan skipped them to be safe.</div>`; }
+    if (c.needs_person) { nb.hidden = false; nb.innerHTML = `<strong>A website wants you to confirm you are a person before it hands out some files.</strong><div class="meta">If it is the portal itself, Pelickan stopped asking so it does not pester it. Open the site in your browser, pass the check once, then press Retry failed to carry on. Pelickan never sees what you type there.</div>`; }
+    else if (c.blocked_host) { nb.hidden = false; nb.innerHTML = `<strong>${num(c.blocked_host)} file${c.blocked_host === 1 ? "" : "s"} are on other sites the portal does not list.</strong><div class="meta">Pelickan skipped them to be safe. Search again and tick “Allow other sites” to get them.</div>`; }
     else nb.hidden = true;
     $("follows-wrap").hidden = !a.watches.length;
     $("follows").innerHTML = a.watches.map(w => `<div class="card"><div class="row"><div class="grow"><strong>${esc(w.name)}</strong>

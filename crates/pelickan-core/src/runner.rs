@@ -4,6 +4,7 @@
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use tokio::sync::Semaphore;
@@ -32,7 +33,14 @@ pub fn types_of(jobs: &[FileJob]) -> Vec<(String, u64)> {
 /// Lower-case extension of a file name, or `other`.
 pub fn ext_of(label: &str) -> String {
     match label.rsplit_once('.') {
-        Some((stem, e)) if !stem.is_empty() && !e.is_empty() && e.len() <= 5 => e.to_ascii_lowercase(),
+        Some((stem, e))
+            if !stem.is_empty()
+                && e.len() <= 5
+                && e.starts_with(|c: char| c.is_ascii_alphabetic())
+                && e.chars().all(|c| c.is_ascii_alphanumeric()) =>
+        {
+            e.to_ascii_lowercase()
+        }
         _ => "other".to_string(),
     }
 }
@@ -91,15 +99,27 @@ pub fn sites_with_queued(data: &Path) -> Vec<String> {
     ids
 }
 
+/// How a run ended.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct RunEnd {
+    /// Files that did not finish well.
+    pub bad: usize,
+    /// Files tried (not skipped by a pause).
+    pub tried: usize,
+    /// The portal asked for a person to clear a check, so the rest were left queued.
+    pub paused: bool,
+}
+
 /// Run every queued job of one site, `parallel` at a time, recording how each
-/// ends. Returns how many did not finish well.
+/// ends. When the portal asks for a person (a check), no further files are
+/// tried: they stay queued, so a challenged portal is not hammered.
 pub async fn run_queue(
     site: Site,
     approved_hosts: Vec<String>,
     data: PathBuf,
     live: Live,
     parallel: usize,
-) -> Result<usize, String> {
+) -> Result<RunEnd, String> {
     let queue = Arc::new(Mutex::new(Queue::open(&data).map_err(|e| e.to_string())?));
     let items: Vec<(i64, FileJob)> = queue
         .lock()
@@ -115,18 +135,27 @@ pub async fn run_queue(
     let sem = Arc::new(Semaphore::new(
         parallel.clamp(1, site.template.max_concurrent() as usize),
     ));
+    let stop = Arc::new(AtomicBool::new(false));
+    let portal_host: Option<String> = url::Url::parse(site.template.site_url())
+        .ok()
+        .and_then(|u| u.host_str().map(str::to_ascii_lowercase));
     let mut tasks = Vec::new();
     for (id, job) in items {
-        let (client, policy, session, sem, live, queue) = (
+        let (client, policy, session, sem, live, queue, stop, portal_host) = (
             client.clone(),
             policy.clone(),
             session.clone(),
             sem.clone(),
             live.clone(),
             queue.clone(),
+            stop.clone(),
+            portal_host.clone(),
         );
         tasks.push(tokio::spawn(async move {
             let _p = sem.acquire().await.expect("open");
+            if stop.load(Ordering::SeqCst) {
+                return None;
+            }
             let l = live.clone();
             let mut cb = move |p: Progress| {
                 l.lock().expect("live lock").insert(id, p);
@@ -134,20 +163,33 @@ pub async fn run_queue(
             let outcome = ops::run_job(&client, &policy, session.as_ref(), &job, &mut cb).await;
             live.lock().expect("live lock").remove(&id);
             let (state, err) = ops::state_of(&outcome);
+            // A check on the portal itself pauses the whole run. A check on some
+            // other site that hosts one file only holds back that file.
+            if let ops::Outcome::NeedsPerson { at } = &outcome {
+                if at.host_str().map(str::to_ascii_lowercase).as_deref() == portal_host.as_deref() {
+                    stop.store(true, Ordering::SeqCst);
+                }
+            }
             let _ = queue
                 .lock()
                 .expect("queue lock")
                 .set_state(id, state, err.as_deref());
-            state != JobState::Done
+            Some(state != JobState::Done)
         }));
     }
-    let mut bad = 0;
+    let mut end = RunEnd::default();
     for t in tasks {
-        if t.await.unwrap_or(true) {
-            bad += 1;
+        match t.await {
+            Ok(Some(bad)) => {
+                end.tried += 1;
+                end.bad += bad as usize;
+            }
+            Ok(None) => {}
+            Err(_) => end.bad += 1,
         }
     }
-    Ok(bad)
+    end.paused = stop.load(Ordering::SeqCst);
+    Ok(end)
 }
 
 /// The installed site for an id, with the file hosts the person approved.
