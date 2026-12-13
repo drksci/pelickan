@@ -1,10 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Pelickan">
+  <style>.b{fill:#111}.e{fill:#fff}.p{fill:#111}@media (prefers-color-scheme:dark){.b{fill:#F5F5F0}.e{fill:#0E0E0E}.p{fill:#F5F5F0}}</style>
   <!-- Head and neck -->
-  <path d="M14 58V30a12 12 0 0 1 24 0v2H26a6 6 0 0 0-6 6v20z" fill="#111111"/>
+  <path d="M14 58V30a12 12 0 0 1 24 0v2H26a6 6 0 0 0-6 6v20z" class="b"/>
   <!-- Bill with pouch -->
   <path d="M30 26h30l-4 5H34z" fill="#FFC72C"/>
   <path d="M34 31h22c-3 9-10 14-18 14-4 0-6-3-6-6v-4z" fill="#FFC72C" opacity=".85"/>
   <!-- Eye -->
-  <circle cx="24" cy="25" r="3.2" fill="#FFFFFF"/>
-  <circle cx="24.8" cy="25" r="1.4" fill="#111111"/>
+  <circle cx="24" cy="25" r="3.2" class="e"/>
+  <circle cx="24.8" cy="25" r="1.4" class="p"/>
 </svg>
