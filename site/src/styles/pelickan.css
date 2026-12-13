@@ -1,0 +1,115 @@
+/* Pelickan: sleek and quiet, in the spirit of shadcn/ui. Zinc neutrals, 1px borders, 6-8px radii.
+   Pelican yellow is the single accent: logo, focus ring, the current-page marker. Values: docs/design/DESIGN.md. */
+:root {
+	--pk-yellow: #ffc72c;
+	--pk-ink: #18181b;
+	--sl-font: 'Geist Variable', system-ui, sans-serif;
+	--sl-font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+	--sl-content-width: 46rem;
+	--sl-sidebar-width: 15rem;
+}
+
+/* Dark: zinc-950 background. */
+:root {
+	--sl-color-accent-low: #27272a;
+	--sl-color-accent: #fafafa;
+	--sl-color-accent-high: #ffffff;
+	--sl-color-white: #fafafa;
+	--sl-color-gray-1: #e4e4e7;
+	--sl-color-gray-2: #d4d4d8;
+	--sl-color-gray-3: #a1a1aa;
+	--sl-color-gray-4: #71717a;
+	--sl-color-gray-5: #27272a;
+	--sl-color-gray-6: #18181b;
+	--sl-color-black: #09090b;
+	--sl-color-text-accent: #fafafa;
+	--sl-color-hairline: #27272a;
+	--sl-color-hairline-light: #27272a;
+	--sl-color-hairline-shade: #27272a;
+}
+/* Light: white paper, zinc ink. */
+:root[data-theme='light'] {
+	--sl-color-accent-low: #f4f4f5;
+	--sl-color-accent: #18181b;
+	--sl-color-accent-high: #09090b;
+	--sl-color-white: #09090b;
+	--sl-color-gray-1: #27272a;
+	--sl-color-gray-2: #3f3f46;
+	--sl-color-gray-3: #71717a;
+	--sl-color-gray-4: #a1a1aa;
+	--sl-color-gray-5: #e4e4e7;
+	--sl-color-gray-6: #f4f4f5;
+	--sl-color-gray-7: #fafafa;
+	--sl-color-black: #ffffff;
+	--sl-color-text-accent: #18181b;
+	--sl-color-hairline: #e4e4e7;
+	--sl-color-hairline-light: #e4e4e7;
+	--sl-color-hairline-shade: #e4e4e7;
+}
+
+/* Header: plain, one hairline. */
+header.header { border-bottom: 1px solid var(--sl-color-hairline); }
+.site-title { font-weight: 600; letter-spacing: -0.02em; }
+
+/* Sidebar: quiet text, a thin yellow marker on the current page. */
+nav.sidebar a[aria-current='page'],
+nav.sidebar a[aria-current='page']:hover {
+	background: var(--sl-color-gray-6);
+	color: var(--sl-color-white);
+	font-weight: 500;
+	box-shadow: inset 2px 0 0 var(--pk-yellow);
+	border-radius: 6px;
+}
+nav.sidebar a { border-radius: 6px; }
+
+/* Prose. */
+.sl-markdown-content h1, .sl-markdown-content h2, .sl-markdown-content h3 { letter-spacing: -0.02em; }
+.sl-markdown-content h2 { border: 0; }
+.sl-markdown-content a:not(:where(.not-content *)) { text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.sl-markdown-content table { font-size: 0.875rem; }
+.sl-markdown-content th {
+	font-family: var(--sl-font-mono); font-size: 0.7rem; font-weight: 500;
+	text-transform: uppercase; letter-spacing: 0.06em; color: var(--sl-color-gray-3);
+}
+.sl-markdown-content img { border-radius: 8px; border: 1px solid var(--sl-color-hairline); }
+.sl-markdown-content kbd {
+	font-family: var(--sl-font-mono); font-size: 0.8em; padding: 0.05rem 0.4rem;
+	border: 1px solid var(--sl-color-gray-5); border-bottom-width: 2px; border-radius: 5px;
+}
+:focus-visible { outline: 2px solid var(--pk-yellow); outline-offset: 2px; }
+.swatch { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 3px; vertical-align: -0.05rem; margin-right: 0.35rem; }
+
+/* Landing hero. */
+.hero { padding-block: 3rem 1rem; }
+.hero h1 { font-size: clamp(2.2rem, 5.5vw, 3.5rem); font-weight: 600; letter-spacing: -0.04em; line-height: 1.05; }
+.hero mark { background: none; color: inherit; box-shadow: inset 0 -0.18em 0 var(--pk-yellow); }
+.hero .tagline { font-size: 1.1rem; color: var(--sl-color-gray-3); }
+.hero .sl-link-button { border-radius: 6px; font-weight: 500; padding: 0.55rem 1rem; }
+.hero .sl-link-button.primary { background: var(--sl-color-white); color: var(--sl-color-black); border-color: var(--sl-color-white); }
+.hero .sl-link-button.secondary { background: transparent; color: var(--sl-color-white); border-color: var(--sl-color-gray-5); }
+.hero img { max-height: 12rem; }
+
+/* Cards: flat, bordered. */
+.card { border-radius: 8px; border-color: var(--sl-color-hairline); background: transparent; }
+.card .title { font-weight: 500; font-size: 1rem; }
+.sl-link-card { border-radius: 8px; }
+
+/* Images and galleries. */
+.pk-shot { display: block; width: 100%; border-radius: 10px; border: 1px solid var(--sl-color-hairline); }
+.pk-label {
+	display: inline-flex; align-items: center; gap: 0.35rem; font-family: var(--sl-font-mono);
+	font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em;
+	padding: 0.05rem 0.5rem; border-radius: 999px; border: 1px solid var(--sl-color-gray-5); color: var(--sl-color-gray-3);
+}
+.pk-label.built::before { content: ''; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--pk-yellow); }
+.pk-gallery { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+.pk-gallery.phones { grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); }
+.pk-gallery figure { margin: 0; }
+.pk-gallery img { width: 100%; border-radius: 8px; border: 1px solid var(--sl-color-hairline); }
+.pk-gallery figcaption { font-size: 0.8rem; color: var(--sl-color-gray-3); margin-top: 0.35rem; }
+.pk-terminal {
+	font-family: var(--sl-font-mono); background: #09090b; color: #fafafa; border: 1px solid #27272a;
+	border-radius: 8px; padding: 1rem 1.2rem; font-size: 0.82rem; line-height: 1.6; overflow-x: auto;
+}
+.pk-terminal .p { color: var(--pk-yellow); }
+.pk-terminal .d { color: #71717a; }

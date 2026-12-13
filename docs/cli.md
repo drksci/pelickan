@@ -2,7 +2,7 @@
 
 The `pelickan` executable is one file with no dependencies. With no arguments it opens the TUI; with a command it runs that command and exits. This page specifies both; [Product](product.md#keyboard-tui-and-cli) gives the overview.
 
-**Built so far** (`crates/pelickan-cli`, 13 December 2026): the TUI (sites, collections, dataset list with filters, dataset page, downloads, search, help) and the commands `sites`, `list`, `search`, `packages`, `show`, `get`, `session`, `status`, `template lint` and `template init`, with the global options and exit codes below. Not built yet: `preview`, `watch`, `sync`, `ai`, `ask`, `update`, `template install|update|publish-check`, `--offline`, `--limit-rate` and `get --browser`. Gets resume from `.part` files, and the TUI and the commands share one stored queue (`queue.db`).
+**Built so far** (`crates/pelickan-cli`, 13 December 2026): the TUI (sites, collections, dataset list with filters, dataset page, downloads, search, help) and the commands `sites`, `list`, `search`, `packages`, `show`, `get`, `session`, `status`, `template lint` and `template init`, with the global options and exit codes below. Not built yet: `preview`, `watch`, `sync`, `ai`, `ask`, `update`, `template install|update|publish-check`, `--offline`, `--limit-rate`, `get --browser`, `text` and `find`. Gets resume from `.part` files, and the TUI and the commands share one stored queue (`queue.db`).
 
 ## Global options
 
@@ -69,6 +69,14 @@ Every get writes its plan to a stored queue (`queue.db` in the data folder, SQLi
 `queue` (or `queue list`) shows counts by state and the files that are not done: `queued`, `failed`, `needs you` (the portal wants a person) and `new host` (a host you have not allowed; run `pelickan get` on it to be asked). `queue run` gets everything still waiting, site by site, with `--parallel N`. `queue clear` forgets finished files, `queue clear --all` everything. `--site` limits any of them to one site.
 
 A file whose portal asks for a person ([File fetch](architecture.md#file-fetch)) uses the desktop app's session for that site, or one set with `pelickan session set`. With neither, the get stops at that file with exit code 7. `--browser` instead opens each such file in the system browser and watches the download folder.
+
+### `pelickan text [path]`
+
+Planned. Extracts text from downloaded files into the library index, running OCR on pages with no text layer. With no path it works through everything not yet indexed. `--redo` re-runs OCR, `--lang <code>` sets the OCR language.
+
+### `pelickan find <words>`
+
+Planned. Searches the text of every downloaded file. Prints file, page and a snippet per hit; `--csv` for a spreadsheet, `--json` for scripts, `--open` to open the first hit at its page.
 
 ### `pelickan session`
 
