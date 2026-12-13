@@ -5,6 +5,7 @@ use std::sync::Arc;
 
 use anyhow::{bail, Context as _, Result};
 use pelickan_core::fetch::{self, Progress, SitePolicy};
+use pelickan_core::filter::FileFilter;
 use pelickan_core::queue::{JobState, Queue};
 use pelickan_core::store::{Dirs, Sessions, Store, StoreError};
 use pelickan_core::template::{self, SessionMode};
@@ -102,6 +103,9 @@ pub async fn run(g: Global, cmd: Command) -> Result<u8> {
             filters,
             since,
             formats,
+            names,
+            exclude,
+            exts,
             dry_run,
             parallel,
             limit,
@@ -116,6 +120,7 @@ pub async fn run(g: Global, cmd: Command) -> Result<u8> {
                     since: since.as_deref(),
                 },
                 &formats,
+                FileFilter::new(&names, &exclude, &exts),
                 dry_run,
                 parallel,
                 limit,
@@ -545,6 +550,7 @@ async fn get(
     target: Option<&str>,
     scope: GetScope<'_>,
     formats: &[String],
+    name_filter: FileFilter,
     dry_run: bool,
     parallel: usize,
     limit: Option<u64>,
@@ -557,9 +563,10 @@ async fn get(
         .filter(|f| !f.is_empty())
         .collect();
     let fmt_ok = |r: &pelickan_core::Resource| {
-        formats.is_empty()
+        (formats.is_empty()
             || r.format()
-                .is_some_and(|f| formats.contains(&f.to_ascii_uppercase()))
+                .is_some_and(|f| formats.contains(&f.to_ascii_uppercase())))
+            && name_filter.matches(&pelickan_core::paths::file_name(r))
     };
     let root = ctx.dirs.downloads.join(ops::site_dir(&site.template));
 
