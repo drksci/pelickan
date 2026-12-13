@@ -1,0 +1,119 @@
+name: Desktop installers
+
+# Builds the Pelickan desktop app as a Mac disk image (.dmg, runs on Apple
+# silicon and Intel) and Windows installers (.exe and .msi), and on a v* tag
+# attaches them to that tag's GitHub release. Builds are unsigned until the
+# signing secrets exist: see docs/desktop-downloads.md.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+  pull_request:
+    paths: [".github/workflows/desktop-release.yml"] # prove the installers build
+
+permissions:
+  contents: write # only used to attach installers to the tag's release
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            name: mac
+            args: --target universal-apple-darwin --bundles dmg
+            rust_targets: aarch64-apple-darwin,x86_64-apple-darwin
+          - os: windows-latest
+            name: windows
+            args: --bundles nsis,msi
+            rust_targets: ""
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_targets }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri
+
+      - name: App version from the tag
+        id: ver
+        shell: bash
+        run: |
+          # The installer carries the same version as the release (v0.2.0 -> 0.2.0).
+          # Without a tag (manual run) the version in tauri.conf.json is used.
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=$(node -p "require('./apps/desktop/src-tauri/tauri.conf.json').version")" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build installers
+        working-directory: apps/desktop
+        shell: bash
+        env:
+          # Optional. Set these repo secrets to sign and notarize the Mac app
+          # (docs/desktop-downloads.md); without them the build is unsigned.
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          # An unset secret arrives as an empty string, which Tauri would read as
+          # "sign with this": drop empty ones so the build is cleanly unsigned.
+          for v in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+            if [ -z "${!v}" ]; then unset "$v"; fi
+          done
+          npm ci
+          npm run tauri -- build ${{ matrix.args }} \
+            --config "{\"version\":\"${{ steps.ver.outputs.version }}\"}"
+
+      - name: Collect with friendly names
+        shell: bash
+        run: |
+          V=${{ steps.ver.outputs.version }}
+          mkdir -p out
+          B=apps/desktop/src-tauri/target
+          if [ "${{ matrix.name }}" = mac ]; then
+            cp "$(find $B -name '*.dmg' | head -n1)" "out/Pelickan-$V-mac.dmg"
+          else
+            cp "$(find $B -path '*bundle/nsis/*.exe' | head -n1)" "out/Pelickan-$V-windows-setup.exe"
+            cp "$(find $B -path '*bundle/msi/*.msi' | head -n1)" "out/Pelickan-$V-windows.msi"
+          fi
+          ls -l out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pelickan-desktop-${{ matrix.name }}
+          path: out/*
+          retention-days: 14
+
+      - name: Attach to the GitHub release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The release workflow (cargo-dist) creates the release for a tag.
+          # Never create it here: a release made first makes that workflow fail.
+          # Wait for it, then attach. The installers are workflow artifacts either way.
+          for i in $(seq 1 60); do
+            if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+              gh release upload "$GITHUB_REF_NAME" out/* --clobber
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "::warning::No release for $GITHUB_REF_NAME after 30 minutes; installers left as workflow artifacts only."
