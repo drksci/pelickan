@@ -8,7 +8,7 @@ Placeholders are `{value}`, `{site.url}`, `{collection.slug}`, `{dataset.id}`, `
 
 ## Worked example for GSQ
 
-This reproduces what geobambi hardcoded. The format is strict JSON; comments are for this document only.
+GSQ is a real portal with an unusual shape: its collections come from a custom facet holding URIs, and its files sit in a public S3 bucket. The format is strict JSON; comments are for this document only.
 
 ```jsonc
 {
@@ -98,7 +98,7 @@ This reproduces what geobambi hardcoded. The format is strict JSON; comments are
 }
 ```
 
-With this file loaded, the generic client makes the same queries geobambi makes today, on GSQ's documented `/api/3/action/` path and under its own user agent. That is the acceptance test for Phase 0.
+With this file loaded, the generic client lists GSQ's report types, pages their reports and downloads their files using GSQ's documented `/api/3/action/` path and Pelickan's own user agent, with no GSQ-specific code. That is the acceptance test for Phase 0.
 
 ## Second example, a differently shaped portal
 
@@ -135,12 +135,16 @@ Paste a URL and the app probes it, then builds a provisional template in memory.
 | `scheming_dataset_schema_list` / `_show` (if ckanext-scheming is listed) | Field labels and choice lists for custom schemas |
 | First page of results | Whether resources carry `datastore_active`, whether datasets carry a `spatial` field |
 
-Everything in the parity table works on a bare URL: browse, search, filter, drill down, preview, get, watch, sync, CLI. What is missing is polish: custom facets get their raw field names, unknown fields appear under "All fields" as key and value, there is no download-URL rewrite, no citation format, no map unless a standard `spatial` field is found, and no branding. GSQ works on a bare URL; its template adds report types, labels, citation and branding, which is why it ships built in.
+Every entry in [Features](features.md) works on a bare URL: browse, search, filter, drill down, preview, get, watch, sync, CLI. What is missing is polish: custom facets get their raw field names, unknown fields appear under "All fields" as key and value, there is no download-URL rewrite, no citation format, no map unless a standard `spatial` field is found, and no branding. GSQ works on a bare URL; its template adds report types, labels, citation and branding, which is why it ships built in.
+
+## AI policy
+
+Pelickan's optional AI assistance ([Ask](product.md#ask-optional-ai-assistance)) is configured by the user, never by a template. A template may carry one value, `"ai": { "policy": "any" | "local-only" | "off" }`, as a ceiling for its portal: `local-only` keeps the portal's data to models running on the user's own device or network, and `off` hides Ask for that site. The default is `any`. The user's per-site setting can be stricter than the template's and cannot be looser. A change to `ai.policy` that loosens it needs approval on update, like a change to `hosts`.
 
 ## Authoring
 
 1. `Add site` → paste URL → the app shows the provisional template working.
-2. `Customise this site` opens the template editor: a form on the left (collections source, filters, field labels, file rules, branding), the live site on the right. Each change re-renders. No JSON is shown unless asked for.
+2. `Customise this site` opens the template editor (desktop only): a form on the left (collections source, filters, field labels, file rules, branding), the live site on the right. Each change re-renders. No JSON is shown unless asked for.
 3. A "Check" button runs the linter: schema validation, every host reachable, collections query returns rows, a sample download URL answers a `HEAD`, placeholders resolve.
 4. `Export` writes `<id>-<version>.pelickan.json`. It can be emailed, put on a shared drive, or published.
 
@@ -150,7 +154,7 @@ CLI equivalent: `pelickan template init <url>`, edit, `pelickan template lint`.
 
 **Registry.** A public Git repository: `templates/<id>/<version>.json` plus a generated `index.json`. Publishing is a pull request; the editor's `Publish…` button exports the file and opens the repository's "new file" page in the browser, and the author submits it under their own account. CI runs the linter and a live smoke test against the portal. A maintainer merges. The app reads `index.json` over HTTPS and caches it, so discovery works offline after the first run.
 
-**Three ways in.** The in-app directory (search by name, place or URL), a file opened or dropped on the window, or a URL to a template file. Pasting a portal URL also checks the directory for templates whose `site.url` matches and offers them.
+**Three ways in.** The in-app directory (search by name, place or URL), a file opened in the app (dropped on the window on desktop, shared to Pelickan on a phone), or a URL to a template file. Pasting a portal URL also checks the directory for templates whose `site.url` matches and offers them.
 
 **Tiers.**
 
@@ -158,11 +162,11 @@ CLI equivalent: `pelickan template init <url>`, edit, `pelickan template lint`.
 |---|---|---|
 | Verified | In the registry, reviewed, and the portal operator or a registry maintainer vouches for it | One click |
 | Community | In the registry, passed CI, reviewed for form only | One click, with the hosts shown |
-| Unlisted | From a file or URL | The consent screen in [Screens](product.md#screens), every time |
+| Unlisted | From a file or URL | The consent screen in [Screens](product.md#desktop-screens), every time |
 
 **Versioning.** `schema` is the format version (integer); the app reads the current and previous schema and migrates on load. `version` is semver for the template itself. Old versions stay in the registry so a user can pin or roll back.
 
-**Updates.** Checked when the directory index refreshes. An update that only changes labels, filters, fields or branding applies automatically and is noted in "What changed". An update that changes `hosts`, `files.downloadUrl` or `site.url` never applies automatically: the user sees the difference and approves or stays on the old version.
+**Updates.** Checked when the directory index refreshes. An update that only changes labels, filters, fields or branding applies automatically and is noted in "What changed". An update that changes `hosts`, `files.downloadUrl` or `site.url`, or loosens `ai.policy`, never applies automatically: the user sees the difference and approves or stays on the old version.
 
 **Local changes.** User edits to an installed template are stored as an overlay on top of it, so an update does not discard them. "Reset to published" removes the overlay.
 
@@ -170,7 +174,7 @@ CLI equivalent: `pelickan template init <url>`, edit, `pelickan template lint`.
 
 ## Trust model
 
-Templates contain no code, and that is deliberate. The app can write to disk and reach the network. A scripting hook in a template would hand both to whoever wrote the template, and the only way to make that safe is a sandbox plus a permission system, which is more product than the rest of this document. Every portal difference found in the two repos (a facet name, a URL rewrite, a header, a label) fits in declarative fields. If a portal ever needs logic the schema cannot express, the answer is a new declarative field shipped in the app, reviewed once, available to everyone.
+Templates contain no code, and that is deliberate. The app can write to disk and reach the network. A scripting hook in a template would hand both to whoever wrote the template, and the only way to make that safe is a sandbox plus a permission system, which is more product than the rest of this document. Every portal difference found so far (a facet name, a URL rewrite, a header, a label) fits in declarative fields. If a portal ever needs logic the schema cannot express, the answer is a new declarative field shipped in the app, reviewed once, available to everyone.
 
 What a hostile template could still do, and what limits it:
 
@@ -180,8 +184,9 @@ What a hostile template could still do, and what limits it:
 | Send the user's requests or token to a third party | Network access for a site is restricted to its `hosts`. Tokens are stored per site origin in the OS keychain, sent only to `hosts.api`, never to `hosts.files`, never written into a template |
 | Serve malware as a "dataset" | Same as any download: files are saved, never executed; "Open" hands the file to the OS with its usual warnings; previewers parse in a worker with size and time caps and no network |
 | Inject script through text | Descriptions render as sanitised Markdown; HTML resources are shown as text or handed to the browser, never rendered in the app window; branding accepts PNG/JPEG under a size cap, no SVG |
-| Write outside the download folder | `files.layout` output is sanitised per segment (gsq-sync's `fsutil.py` rules), `..` and absolute paths are rejected, the result must stay under the chosen root |
+| Write outside the download folder | `files.layout` output is sanitised per segment (reserved characters and names, length, case collisions), `..` and absolute paths are rejected, the result must stay under the chosen root |
 | Hammer a portal | App-wide ceilings on concurrency and request rate that a template can lower but not raise |
+| Send the user's data to an AI service | Templates cannot name an AI provider, endpoint, prompt or key. The only AI field is `ai.policy`, which can restrict and never enable ([AI policy](#ai-policy)) |
 | Quietly change behaviour later | Sensitive fields need approval on update ([Publishing](templates.md#publishing-discovery-versioning-updates)); every version stays in Git history |
 
 ## Licence

@@ -2,71 +2,136 @@
 
 ## Stack
 
-A TypeScript core running on Bun, with three thin shells: **Electrobun** desktop app, CLI, and the existing Rezi TUI.
+One core written in Rust, used by two front ends: a Tauri 2 app for Android, iOS, Windows, macOS and Linux, and a terminal executable that is both TUI (Ratatui) and CLI.
 
 ```
-┌──────────────┐  ┌───────┐  ┌───────┐
-│ Desktop UI   │  │  CLI  │  │  TUI  │    shells: no I/O of their own
-│ (webview)    │  │       │  │ (Rezi)│
-└──────┬───────┘  └───┬───┘  └───┬───┘
-  typed RPC           │ direct   │ direct
-┌──────┴──────────────┴──────────┴──────────────────────────────────┐
-│ core (Bun)                                                        │
-│  templates  │ ckan client │ domain (reducer, selectors)           │
-│  sync: refresh, scheduler, download, pipeline                     │
-│  cache: SQLite + FTS5 per site      preview: parsers → model      │
-└───────────────────────────────────────────────────────────────────┘
+┌───────────────────────────────────────────┐  ┌──────────────────────┐
+│ Pelickan app (Tauri 2)                    │  │ pelickan executable  │
+│ Windows · macOS · Linux · Android · iOS   │  │ TUI (Ratatui) · CLI  │
+│ UI in the system webview (TypeScript)     │  │                      │
+└──────────────────┬────────────────────────┘  └──────────┬───────────┘
+        Tauri commands and events                 direct function calls
+┌──────────────────┴──────────────────────────────────────┴───────────┐
+│ pelickan-core (Rust library, no UI)                                 │
+│  templates │ ckan client │ domain state │ ai: providers, tools      │
+│  sync: refresh, scheduler, download queue                           │
+│  cache: SQLite + FTS5 per site     preview: parsers → model         │
+└─────────────────────────────────────────────────────────────────────┘
+        platform services behind traits: keychain, notifications,
+        background transfer, file locations, updater
 ```
 
-**Why Electrobun over Tauri 2 (the nearest alternative).** geobambi's core is already TypeScript on Bun and uses `bun:sqlite`. Electrobun's main process is Bun, so the sync, cache, archive and preview modules run in the desktop app unchanged, and the CLI and TUI import the same modules. Tauri would mean either porting sync and cache to Rust or shipping the Bun core as a sidecar process next to a Rust shell: two runtimes and an extra IPC layer to end up in the same place. geobambi's own spec already names Electrobun. Electrobun's documented targets are macOS 14+, Windows and Linux, x64 and arm64, using the system webview with optional bundled Chromium.
+The core is an ordinary Rust library with no dependency on Tauri. The app links it and exposes its operations to the webview as Tauri commands, with progress and state changes sent as events. The terminal executable links the same library and calls it directly. Both compile the core to native code for each target, so there is one implementation of templates, the CKAN client, sync, cache, previews and AI tools on all six forms, and no second runtime to ship.
 
-What Tauri has that Electrobun does not is a mobile target. If phones matter (the open question on platforms in the [roadmap](roadmap.md#open-questions)), the fallback is Tauri with the core as a sidecar on desktop. The typed RPC boundary between UI and core is what keeps that door open: the UI does not know which shell hosts it.
+What differs by platform sits behind a small set of traits in the core (store a secret, raise a notification, continue a transfer in the background, find the download folder, check for an update). The Tauri app implements them with plugins; the terminal executable implements them with plain filesystem and terminal equivalents.
 
-UI layer in the webview: React with a virtualised table. This is a light preference; nothing else in the design depends on it.
+Tauri 2 was chosen over Flutter, the nearest alternative that also covers all five GUI platforms. Tauri's application code is Rust, so the GUI and the terminal executable share the core as a library with no bridge between languages, and Rust has a mature TUI library in Ratatui. With Flutter the core would be Dart, the TUI would need a Dart terminal library of less certain quality, or the core would be Rust behind a foreign-function bridge, which is the Tauri arrangement with an extra layer. The comparison rests on Tauri's and Ratatui's documentation; Flutter's side of it is **not verified**.
 
-## Code carried over from geobambi
+The cost of Tauri is that the UI runs in each system's webview: WebView2 on Windows, WebKitGTK on Linux, and the platform webviews on macOS, iOS and Android. Rendering differences between them, and WebGL map performance on phones, are the main technical risk and are tested first ([Roadmap](roadmap.md)).
 
-| Module | Carries over | Change |
+UI layer in the webview: TypeScript and React with a virtualised list, in two layout sets (desktop and phone) over the same commands. This is a light preference; nothing else in the design depends on it.
+
+## Install and distribution
+
+The target is one download per platform and nothing to install first.
+
+| Platform | What the user installs | Dependencies |
 |---|---|---|
-| `src/domain/` (reducer, selectors, types) | Yes | Add site and template to state; generalise names (`reportTypeUri` → collection key); add facet and query state |
-| `src/api/ckan-client.ts` | Structure | Constructor takes a template; queries built from it; adds search with facets, organisation/group lists, DataStore, schema probe |
-| `src/api/gsq.ts` | Becomes data | Constants move into the built-in GSQ template; the transforms become generic mappers |
-| `src/cache/` | Yes | One database per site in the OS app-data folder (gsq-sync's approach) in place of `~/.geobambi`; adds resources, files, watches, jobs and scan-log tables from gsq-sync's `store.py` |
-| `src/sync/` | Yes | Download worker gains ETag/size delta and hashing from gsq-sync; jobs persist across restarts (they are in memory today); per-host concurrency |
-| `src/archive/` | Yes | Range-request reader for ZIP indexes |
-| `src/preview/` parsers | Yes | Each previewer returns a structured model (document, table, image, features, log, tree, text, hex). The current `string[]` terminal rendering becomes the text renderer for that model, used by the CLI and TUI |
-| `src/cli/` | Yes | `--site`, `--json`, new commands |
-| `src/tui/` | Yes, later | Re-pointed at the generalised core |
-| Tests and preview fixtures | Yes | The GSQ fixtures become the regression suite for the template engine |
+| iOS, iPadOS | App Store | None |
+| Android | Google Play, or an APK from the releases page | None beyond the system WebView that ships with Android |
+| macOS | Signed and notarised DMG; App Store as an option | None |
+| Windows | One installer; Microsoft Store as an option | WebView2, which is part of Windows 11 and of Windows 10 from the April 2018 release. The installer embeds the offline WebView2 installer (about 127 MB larger) so older or stripped systems need no download |
+| Linux | AppImage; Flatpak, `.deb` and `.rpm` as options | The AppImage bundles its dependencies (70 MB or more) and needs only a compatible glibc. The `.deb` and `.rpm` declare WebKitGTK 4.1 and the package manager installs it |
+| Terminal (Windows, macOS, Linux) | One executable from the releases page, or a one-line shell or PowerShell installer, Homebrew, npm or an MSI | None: SQLite and TLS are compiled in; Linux builds are statically linked (static musl build: **not verified** against the final dependency set) |
 
-From gsq-sync, the logic is ported (delta sync, preflight, manifest writers, filename rules, updater flow), not the Python.
+Desktop builds update themselves with Tauri's updater plugin, which is desktop-only. Mobile builds update through their stores. The terminal executable has a `pelickan update` command and otherwise updates through whichever installer put it there.
 
 ## Network
 
-All HTTP goes through the core, never the webview. That removes CORS from the picture on desktop ([CKAN compatibility](ckan-compatibility.md)), lets the host allowlist be enforced in one place, and keeps tokens out of page context. One client per site applies the template's user agent, page size and concurrency, plus app-wide ceilings, retry with backoff, and `Retry-After` on 429 or 503.
+All HTTP goes through the core, never the webview, on every platform. That removes CORS from the picture ([CKAN compatibility](ckan-compatibility.md)), lets the host allowlist be enforced in one place, and keeps tokens and AI keys out of page context. One client per site applies the template's user agent, page size and concurrency, plus app-wide ceilings, retry with backoff, and `Retry-After` on 429 or 503. On mobile the client also knows whether the connection is metered and honours "Wi-Fi only".
 
 ## Offline, cache, index
 
-- **Cache as you go.** Every dataset and collection the user sees is stored (raw JSON plus extracted columns). The app opens on cached data and refreshes in place, as geobambi does.
-- **Index on request.** "Make this collection available offline" pages through the whole collection and indexes it. Watching a collection implies it. Incremental scans ask only for `metadata_modified` since the last scan (gsq-sync's method), so a re-scan of a large collection is a few requests.
+- **Cache as you go.** Every dataset and collection the user sees is stored (raw JSON plus extracted columns). The app opens on cached data and refreshes in place.
+- **Index on request.** "Make this collection available offline" pages through the whole collection and indexes it. Watching a collection implies it. Incremental scans ask only for `metadata_modified` since the last scan, so a re-scan of a large collection is a few requests.
 - **Search.** Online: server-side `package_search` with facets, so results cover the whole site. Offline or `--local`: SQLite FTS5 over title, name, description, tags and the template's `searchFields`, with a banner saying how much of the site is indexed locally ("searching 8,412 of 104,806").
 - **Deletions.** A full ID sweep on a slow schedule marks datasets that vanished upstream as "withdrawn"; local files are never deleted automatically.
-- **Storage.** Database, preview cache and index live in the OS app-data folder. Downloaded files live in the folder the user chose. Settings show the size of each with a "clear" button for the caches.
+- **Storage.** One database per site, plus the preview cache, in the OS app-data folder (the app's sandbox on mobile). Downloaded files live in the folder the user chose on desktop and in the fixed Pelickan folder on mobile ([Files on a phone](product.md#files-on-a-phone)). Settings show the size of each with a "clear" button for the caches.
+
+SQLite is compiled into the core through `rusqlite` with its bundled build, which enables FTS5, so the same engine and schema run on all platforms and no system SQLite is relied on. On a phone the default index scope is smaller: watched collections only, with a size cap in Settings.
 
 ## Large downloads
 
-Stream to `.part`, resume with Range when the host supports it, verify size and ETag, record SHA-256, retry with backoff: geobambi's worker plus gsq-sync's checks. Additions: the queue is stored in SQLite so it survives quit and crash; a preflight with a free-space check before anything over a threshold (default 1 GiB or 100 files); per-host concurrency (default 4); optional speed limit; remaining-space check during long syncs, pausing the queue before the disk fills.
+The download worker streams to `.part`, resumes with Range when the host supports it, verifies size and ETag, records SHA-256, and retries with backoff. The queue is stored in SQLite so it survives quit, crash and the OS suspending the app. A preflight with a free-space check runs before anything over a threshold (desktop default 1 GiB or 100 files; mobile default 200 MiB or 50 files). Other controls: per-host concurrency (default 4), an optional speed limit, and a remaining-space check during long syncs that pauses the queue before the disk fills.
 
-Previews do not need whole files. geobambi fetches the entire resource into memory to preview it, and the entire ZIP to list it. Pelickan fetches ranges where it can (ZIP central directory, PDF page ranges, the first N MiB of a CSV), caps a preview fetch at 25 MiB unless the user says to continue, and for DataStore resources pages rows from `datastore_search` without downloading anything.
+On desktop and in the terminal the worker runs for as long as the process does; the desktop app can keep running from the tray. On mobile the worker runs while the app is on screen, and a get that outlives that is passed to the operating system: a background URL session on iOS, a user-initiated data transfer job on Android 14 and later with a WorkManager foreground service on older versions. Tauri has no official plugin for either, so both are written as native code (Swift and Kotlin) inside a Pelickan Tauri plugin behind the core's background-transfer trait. When the system hands a finished file back, the core runs the same size, ETag and hash checks on it. This plugin is the largest piece of platform-specific work in the design and is **not verified** by prototype.
+
+Previews do not need whole files. The core fetches ranges where it can (ZIP central directory, PDF page ranges, the first N MiB of a CSV), caps a preview fetch at 25 MiB unless the user says to continue, and for DataStore resources pages rows from `datastore_search` without downloading anything.
+
+## Previews
+
+Each previewer in the core returns a structured model: document, table, image, features, log, tree, text or hex. Front ends render the model; they do not parse files.
+
+| Model | App (desktop and mobile) | TUI and CLI |
+|---|---|---|
+| Document (PDF, DOCX, Markdown) | PDF pages rendered in the webview; DOCX and Markdown as sanitised HTML | Extracted text with outline and page numbers |
+| Table (CSV, TSV, JSON, XLSX, DataStore) | Virtualised grid, all sheets selectable | Aligned text table |
+| Image (PNG, JPEG, TIFF) | The image, with zoom and pan | ASCII rendering |
+| Features (GeoJSON, shapefile) and raster (GeoTIFF) | Map with attribute table | Geometry types, feature count, bounds, first rows |
+| Log (LAS well log) | Header, data table and curve plot | Header, curves, first rows |
+| Tree (ZIP and other archives) | Expandable tree | Indented listing |
+| Text, hex | Wrapped text; hex dump for unknown formats | Same |
+
+Previewers run off the UI thread with size and time caps and no network access of their own, so a malformed file cannot stall or crash the app. The Rust crates for PDF text, DOCX, XLSX, shapefile, GeoTIFF and LAS parsing are a TODO; none has been evaluated. PDF page rendering in the webview assumes PDF.js, which is **not verified** in the mobile webviews.
 
 ## Map and spatial preview
 
-MapLibre GL JS in the webview, with a small bundled world basemap so the map works offline; online tiles are optional (the open question on basemaps in the [roadmap](roadmap.md#open-questions)).
+MapLibre GL JS in the webview on desktop and mobile, with a small bundled world basemap so the map works offline; online tiles are optional (the open question on basemaps in the [roadmap](roadmap.md#open-questions)). MapLibre GL JS renders with WebGL; its behaviour and performance inside the iOS and Android system webviews are **not verified** and are prototyped in Phase 1. If they fall short on phones, the fallback is a static footprint image drawn by the core, keeping the interactive map for desktop and tablets.
 
 - **Dataset footprint** on the dataset page, when a dataset has geometry. The template's `spatial.geometryField` names the field; bare-URL sites use `spatial` if present.
 - **Results on a map.** The List/Map switch plots footprints for the current results.
-- **Filter by area.** Draw a box. If the site supports spatial search the box goes to the server; otherwise it filters the locally indexed footprints and says so.
+- **Filter by area.** Draw a box with the mouse or a finger. If the site supports spatial search the box goes to the server; otherwise it filters the locally indexed footprints and says so.
 - **File preview.** GeoJSON and shapefile features draw on the map with the attribute table beneath (reprojected from the `.prj` when not WGS84). GeoTIFF draws as a raster at its bounds. Large files show a sampled subset with a count.
-- **CLI and TUI** keep geobambi's text summary: geometry types, feature count, bounds, first rows.
+- **TUI and CLI** show a text summary: geometry types, feature count, bounds, first rows.
 
-geobambi's spatial spec deferred map rendering to avoid binary bloat in a terminal app. A webview has a renderer already, so that reason no longer applies. KML, WKT and point clouds stay on the later list, as in that spec.
+KML, WKT and point clouds are on the later list.
+
+## AI assistance
+
+AI is optional and lives in the core, so the app on every platform and the terminal executable get the same behaviour ([Ask](product.md#ask-optional-ai-assistance)).
+
+- **One provider interface.** A provider takes messages and tool definitions and returns a stream of text and tool calls. Adapters: the OpenAI-compatible chat API (covers OpenAI, OpenRouter, Ollama and other local or hosted endpoints with a base URL), Anthropic's API and Google's Gemini API. Whether the vendors' own OpenAI-compatible endpoints would make the last two adapters unnecessary: **not verified**.
+- **Tools are the app's own operations.** The model is offered a fixed set of read-only functions that map onto core calls the UI already uses: list collections, search with filters, show a dataset, list an archive, read a preview model by page or row range, query DataStore rows, describe a field. Two more produce proposals and change nothing: "propose filters" and "propose a download set". There is no tool that downloads, writes, deletes, changes settings or makes a request outside the site's `hosts`.
+- **Same limits as the user.** Tool calls go through the per-site HTTP client, so the host allowlist, rate ceilings and preview cap apply. A run has budgets for tool calls, files read and tokens; reaching one pauses the run for the user to continue or stop.
+- **Citations.** Preview and DataStore tools return content with its location (file, page, row range). The model is instructed to cite those, and the UI only renders a citation whose location was returned by a tool call in that run.
+- **Streaming.** Text and each tool step are sent to the front end as they arrive; the user can stop a run at any point.
+- **Secrets.** One key per provider in the OS keychain through the core's secret-store trait. OpenRouter sign-in uses its PKCE flow, returning through a deep link on mobile and desktop; the terminal executable prints the URL and accepts the returned code. Which callback URL forms OpenRouter accepts (custom scheme, loopback): **not verified**.
+- **Policy.** Before each run the core resolves the site's setting, the template's `ai.policy` ceiling and whether the data came through a portal token, and refuses a hosted provider when the result is "local only" or "off". Templates carry that one policy value and nothing else about AI: no prompts, no endpoints, no keys.
+- **Offline.** A hosted provider needs the network. A local model works offline over the cache and downloaded files. Running a model on the phone itself is out of scope; a phone reaches a local model by its address on the local network.
+
+Tool calling over Ollama's OpenAI-compatible endpoint is documented (the `tools` field is supported; `tool_choice` is not). The quality of small local models at multi-step tool use is **not verified**, so the local path is tested with a stated minimum model before it is advertised.
+
+## Verified and not verified
+
+Checked on 13 December 2026 against each project's own documentation.
+
+| Claim | Status |
+|---|---|
+| Tauri 2 builds for Windows, macOS, Linux, Android and iOS | Verified (Tauri documentation) |
+| Tauri plugins for filesystem, dialog, notification, deep link and upload/download list Android and iOS as supported | Verified (plugin pages). Filesystem access on mobile is restricted to the application folder by default; Android shared directories need storage permissions |
+| Dialog plugin: no folder picker on Android or iOS; file paths come back as content URIs on Android | Verified (plugin page) |
+| Notification plugin: actions on mobile only, channels on Android, Windows notifications only for installed apps | Verified (plugin page). Scheduled notifications: **not verified** |
+| Deep-link plugin: custom schemes on all five; verified app links and universal links on mobile; runtime registration on Windows and Linux only | Verified (plugin page) |
+| Updater plugin is desktop-only | Verified (plugin page) |
+| No official Tauri plugin for background transfers or periodic background work on mobile | Verified by absence from the plugin index. A community plugin may exist: **not verified** |
+| Windows: WebView2 is part of Windows 10 (April 2018 on) and 11; installers can embed the offline WebView2 installer | Verified (Tauri Windows installer page) |
+| Linux: AppImage bundles its dependencies; Flatpak, Snap, `.deb`, `.rpm` and AUR are documented routes | Verified (Tauri distribution pages). The page does not name WebKitGTK as part of the AppImage bundle |
+| Distribution through the App Store, Google Play and Microsoft Store | Verified as documented routes. Store review of an app that downloads arbitrary files: **not verified** |
+| `rusqlite` bundled build compiles SQLite with FTS5 | Verified (build script) |
+| Ratatui with the Crossterm backend, including mouse capture | Verified (Ratatui documentation). Windows console coverage is Crossterm's claim: **not verified** here |
+| cargo-dist generates shell, PowerShell, Homebrew, npm and MSI installers | Verified (cargo-dist book). Its target list: **not verified** |
+| Android user-initiated data transfer jobs: Android 14 and later, need a notification, must be scheduled while the app is visible, may be stopped by the system | Verified (Android developer documentation) |
+| iOS background URL sessions and background refresh behaviour; exposing the Documents folder in the Files app | **Not verified** (Apple's page could not be read) |
+| OS keychain access from Rust on Android and iOS | **Not verified**. The `keyring` crate builds for both targets; which store it uses there was not confirmed. Fallback: a small native plugin over Keychain and Android Keystore |
+| MapLibre GL JS and PDF.js in mobile webviews | **Not verified** |
+| OpenRouter OAuth PKCE; Ollama OpenAI-compatible endpoint with streaming and tools; Anthropic's rule against third-party Claude.ai sign-in; OpenAI's Sign in with ChatGPT and its eligibility | Verified (each provider's documentation) |

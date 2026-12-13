@@ -1,6 +1,6 @@
 # Pelickan
 
-Pelickan is a desktop app for finding, previewing and downloading open data from CKAN portals, made for people who have never heard the word "CKAN". Each portal can have a site template, a small JSON file that gives its collections, filters and fields friendly names, so supporting another portal takes a config file and no new code.
+Pelickan is an app for finding, previewing and downloading open data from CKAN portals, made for people who have never heard the word "CKAN". It is planned for Android, iOS, Windows, macOS and Linux, with a terminal version (TUI and CLI) that shares the same core. Each portal can have a site template, a small JSON file that gives its collections, filters and fields friendly names, so supporting another portal takes a config file and no new code.
 
 Pelickan is at the design stage. Nothing is built yet; the documents below describe what is planned.
 
@@ -10,18 +10,23 @@ Pelickan is at the design stage. Nothing is built yet; the documents below descr
 - Preview PDFs, tables, images, well logs, shapefiles and GeoTIFFs (on a map where they have a location) before downloading anything.
 - Get a single file, a dataset or a whole collection, with resumable downloads and a free-space check before large ones.
 - Watch a collection for new data, or keep it mirrored to a local folder.
-- Do all of it from the keyboard or a command line as well as the mouse.
+- Do all of it by touch on a phone, by mouse, from the keyboard, in a terminal UI, or from a command line.
+- Optionally connect an AI model (OpenRouter sign-in, an API key, or a local model) to ask questions in plain language and get cited shortlists. Nothing is sent to an AI provider unless one is connected.
 - Work with any CKAN portal from its bare URL. Templates add polish, not access.
+
+## Install
+
+Nothing is released yet. The plan is one self-contained download per platform with nothing to install first: the App Store on iOS, Google Play or an APK on Android, a DMG on macOS, one installer on Windows, an AppImage on Linux, and a single `pelickan` executable for the terminal. Detail in [Architecture](docs/architecture.md#install-and-distribution).
 
 ## Documentation
 
 | Document | Covers |
 |---|---|
-| [Product](docs/product.md) | Who it is for, the path from first launch to downloaded files, screen wireframes, keys and CLI |
+| [Product](docs/product.md) | Who it is for, the path from first launch to downloaded files, desktop and phone wireframes, optional AI assistance, keys, TUI and CLI |
 | [Site templates](docs/templates.md) | Template format, worked examples, authoring, the public registry and its trust model |
-| [Architecture](docs/architecture.md) | Stack, offline cache and index, large downloads, map preview |
+| [Architecture](docs/architecture.md) | Stack, install and distribution, offline cache and index, large downloads, previews, map, AI, what has been verified |
 | [CKAN compatibility](docs/ckan-compatibility.md) | How CKAN portals differ and how Pelickan copes |
-| [Feature baseline](docs/feature-baseline.md) | Every feature carried over from the earlier GSQ clients |
+| [Features](docs/features.md) | Every specified feature and where it lives |
 | [Roadmap](docs/roadmap.md) | Build phases and open questions |
 | [Decisions](docs/decisions.md) | Settled choices and the reasons for them |
 
