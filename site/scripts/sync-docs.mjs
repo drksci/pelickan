@@ -15,6 +15,7 @@ const REPO_URL = 'https://github.com/drksci/pelickan';
 // docs/<file>.md -> site section/slug. Files not listed here are not published.
 const PAGES = {
   'getting-started.md': ['guide', 'getting-started'],
+  'desktop-downloads.md': ['guide', 'desktop-downloads'],
   'user-guide.md': ['guide', 'user-guide'],
   'use-cases.md': ['guide', 'use-cases'],
   'features.md': ['guide', 'features'],

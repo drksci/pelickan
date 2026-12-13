@@ -27,11 +27,22 @@
   <img src="docs/images/pelickan-tour.gif" alt="The Pelickan terminal app browsing the Geological Survey of Queensland portal: report types, the Queensland Government Mining Journal series, a dataset and a site-wide search" width="900">
 </p>
 
-> **Status.** The Rust core and the terminal app (TUI and CLI) are built and work against live portals. The desktop and phone apps are designed, not built. Everything below is marked **Built**, **Designed** or **Planned**.
+> **Status.** The Rust core and the terminal app (TUI and CLI) are built and work against live portals. The desktop app is in test (downloads above); the phone app is a test build for Android only. Everything below is marked **Built**, **Designed** or **Planned**.
 
 ## Install
 
-Download for your system (each is one self-contained file, nothing else to install):
+**Download the app** (free, no terminal needed):
+
+<p>
+  <a href="https://github.com/drksci/pelickan/releases/latest/download/Pelickan-mac.dmg"><strong>Download for Mac</strong></a> (.dmg, Apple silicon and Intel) ·
+  <a href="https://github.com/drksci/pelickan/releases/latest/download/Pelickan-windows-setup.exe"><strong>Download for Windows</strong></a> (installer, 64-bit)
+</p>
+
+Open the file and follow the prompts. The first release is not code-signed yet, so your computer asks you to confirm once: see [what to expect](docs/desktop-downloads.md).
+
+### For terminal users
+
+Download the single-file terminal app for your system:
 
 | System | Download |
 |---|---|

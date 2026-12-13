@@ -30,6 +30,7 @@ export default defineConfig({
 						{ label: 'See it go', link: '/tour/' },
 						{ label: 'Use cases', link: '/use/' },
 						{ label: 'Getting started', slug: 'guide/getting-started' },
+						{ label: 'Desktop app downloads', slug: 'guide/desktop-downloads' },
 						{ label: 'User guide', slug: 'guide/user-guide' },
 						{ label: 'Use case stories', slug: 'guide/use-cases' },
 						{ label: 'Features', slug: 'guide/features' },
