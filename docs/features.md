@@ -151,6 +151,7 @@ Everything downloaded becomes a searchable library, so a series of scanned repor
 | BibTeX file per dataset on sync | Optional setting |
 | Index export with Datasets, Files and Retrieval Log sheets (XLSX or CSV) | "Export index"; automatic on sync if enabled |
 | Per-watch toggles: Notify, Get new files (with the watch's own file selection, destination and conversion), Mirror; simple schedule and rule automations | Watch settings; `pelickan watch`, `pelickan rules` ([spec](specs/smart-bulk-and-viewers.md#i-watch-notifications-and-automations)) |
+| A quiet always-visible activity indicator (spinner, count, thin bar) that opens Activity, and brief toasts on completion or failure | TUI status bar, app header pill ([spec](specs/smart-bulk-and-viewers.md#j2-the-quiet-indicator)) |
 | **Activity** screen: running and queued downloads, scans, scheduled runs, watches and history, with pause, retry and cancel | App tab, TUI `a` ([spec](specs/smart-bulk-and-viewers.md#j-activity-screen)) |
 | Scan without fetching | `pelickan sync --scan-only` |
 

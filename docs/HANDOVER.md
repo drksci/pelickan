@@ -54,7 +54,7 @@ Also done that day: the terminal executable with the commands and TUI listed in 
 
 ## Smart bulk gets, viewers, watch and Activity (spec 13 December 2026)
 
-Spec: [smart-bulk-and-viewers.md](specs/smart-bulk-and-viewers.md). Built: task 1 (`--name`, `--exclude`, `--ext`, `pelickan_core::filter`) and task 2 (`--to`, `file.stem`, `file.ext`, `resource.format`, collision suffix). Next, one PR each, in order: 3 TUI plan screen with filters and destination (after the `G` thread); 4 `geo.rs` map links and `show --map`; 5 viewer trait and CSV table preview; 6 more placeholders, `--latest`, `--max-size`; 7 `ViewCursor` and the file-level view; 8 conversions; 9 app plan sheet and viewers (Opus for the viewer prototype); 10 recipes; 11 TUI Activity screen; 12 watches and delta scan; 13 watch toggles and rules; 14 app Activity and mobile notifications. Models and effort per task are in the spec's table.
+Spec: [smart-bulk-and-viewers.md](specs/smart-bulk-and-viewers.md). Built: task 1 (`--name`, `--exclude`, `--ext`, `pelickan_core::filter`) and task 2 (`--to`, `file.stem`, `file.ext`, `resource.format`, collision suffix). Next, one PR each, in order: 3 TUI plan screen with filters and destination (after the `G` thread); 4 `geo.rs` map links and `show --map`; 5 viewer trait and CSV table preview; 6 more placeholders, `--latest`, `--max-size`; 7 `ViewCursor` and the file-level view; 8 conversions; 9 app plan sheet and viewers (Opus for the viewer prototype); 10 recipes; 11 `ActivityBus`, TUI status-bar indicator and toasts, then the Activity screen; 12 watches and delta scan; 13 watch toggles and rules; 14 app Activity and mobile notifications. Models and effort per task are in the spec's table.
 
 ## Waiting on the owner
 

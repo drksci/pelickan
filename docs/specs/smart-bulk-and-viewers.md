@@ -130,6 +130,16 @@ One screen, **Activity**, for everything Pelickan is doing or has done, in TUI (
 
 Rules: one line per job in the TUI, with the same colours as lists (accent for running, orange for warnings, red for failed); a header line summarises totals ("2 running · 41 queued · 3 failed · next scan 07:00"). Pause is per job, per watch, and global ("Pause all", remembered across restarts). Desktop and phone get a banner and an OS-level progress notification while a get runs in the background. No new tables beyond the queue (task B in the earlier spec): `runs` (watch, started, finished, counts, error) and `watches`.
 
+### J2. The quiet indicator
+
+People should always be able to tell what is happening under the hood without a screen of logs. Activity has a small, calm presence everywhere else.
+
+- **TUI status bar** (right end, always shown): a braille spinner (the one the downloads overlay uses), a count and a thin bar, e.g. `⠹ 3 running · 12 queued ▰▰▰▱▱▱`. The bar is the whole queue's bytes done, or files done when sizes are unknown. Idle and empty: nothing is shown. Something needs a person: the text turns orange (`warn`) and reads `needs you · 4 waiting`. New watch results add `· 2 new`. Spinner and bar update at most 4 times a second; with `--no-color` or a non-TTY the spinner is replaced by a static `…`. `a` or a click on it opens Activity.
+- **App header**: a small pill beside Downloads, same content (a ring instead of a spinner, the count, a hairline progress bar under it). Click or tap opens a popover with the three busiest items and "Open Activity". It sits still when idle (hidden) and never bounces, flashes or badges in red; failures use orange text, not red alerts.
+- **Toasts**: at most one visible, bottom-left on desktop and above the tab bar on phones, three seconds, no sound. Written for people: "Got 61 files from Annual reports", "2 files failed · Retry". A burst is merged into one toast ("12 files done"); toasts never stack, and nothing a person has not caused or subscribed to (a watch they set) toasts at all. Each has one quiet action (Open, Retry, Undo). The TUI shows the same text on the status bar's left for three seconds.
+- **Reduce motion** and screen readers: the spinner is replaced by a static glyph, and the pill has a polite live-region label ("3 downloads running, 12 queued"), announced only on change of state, not on progress.
+- **Core**: one `ActivityBus` in `pelickan-core` (a `tokio::sync::watch` channel of `ActivitySummary { running, queued, needs_person, failed, new_items, bytes_done, bytes_total }`, plus a broadcast of `ActivityEvent` for toasts) fed by the queue, scans and conversions. The TUI, the app (as a Tauri event) and `pelickan status --json` read the same summary, so none computes its own.
+
 ## F. UX summary
 
 **TUI.** `a` opens Activity ([section J](#j-activity-screen)); `w` watches the current search. `g` gets, as today. On a search result list, `G` opens the plan screen; there `n` edits name patterns, `t` the extensions, `d` the destination, `c` the conversion, `↵` starts. Each line shows live counts ("212 files → 61 after filters"). `v` opens the viewer for the current file; `m` prints and opens the map link. Same plan screen for CLI `--dry-run`.
@@ -172,10 +182,10 @@ Model and effort follow [working rules](../HANDOVER.md): Sonnet by default, Haik
 | 8 | Conversions: CSV→JSONL, XLSX→CSV, then shapefile→GeoJSON | Sonnet, medium each |
 | 9 | App: plan sheet, viewers (PDF, image, grid, MapLibre) after the Phase 1 prototypes | Opus, high for the viewer prototype; Sonnet after |
 | 10 | Saved recipes: name, filters, destination, conversion in `recipes.json`; `pelickan get --recipe NAME` | Sonnet, low |
-| 11 | Activity screen in the TUI over the stored queue (Now, Queue, retry/pause/cancel, header totals), after the TUI-queue thread lands | Sonnet, medium |
+| 11 | `ActivityBus` and the status-bar indicator and toasts in the TUI, then the Activity screen in the TUI over the stored queue (Now, Queue, retry/pause/cancel, header totals), after the TUI-queue thread lands | Sonnet, medium |
 | 12 | Watches: `watches.json`, `runs` table, `pelickan watch`, delta scan, New badge, `sync --scan-only` | Sonnet, high |
 | 13 | Watch toggles and rules: Notify, Get new files (plan approval once), Mirror; schedule rules; desktop notifications | Sonnet, medium |
-| 14 | App Activity tab, notifications on mobile, background scheduling (needs the Phase 4 plugin) | Sonnet, high |
+| 14 | App header pill, popover, toasts, Activity tab, notifications on mobile, background scheduling (needs the Phase 4 plugin) | Sonnet, high |
 
 ## Not decided
 
