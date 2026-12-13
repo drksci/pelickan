@@ -102,6 +102,9 @@ const source = `cargo install --git https://github.com/${repo} pelickan`;
 
 <style>
 	.pk-download { display: grid; gap: 1.25rem; margin: 2rem 0; }
+	.pk-download > * { min-width: 0; }
+	.pk-dl-cmd { min-width: 0; }
+	.pk-dl-cmd code { min-width: 0; }
 	.pk-dl-grid { display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); }
 	.pk-dl-card {
 		display: flex; flex-direction: column; gap: 0.15rem; padding: 0.9rem 1rem;
