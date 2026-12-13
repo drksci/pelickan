@@ -3,16 +3,16 @@
 
 use std::path::{Path, PathBuf};
 
-use pelickan_core::fetch::{self, FetchClient, FetchError, PortalSession, Progress, Resolution, SitePolicy};
-use pelickan_core::paths;
-use pelickan_core::queue::{Job, JobState, NewJob};
-use pelickan_core::store::Sessions;
-use pelickan_core::template::SessionMode;
-use pelickan_core::{Dataset, Resource, Site, Size};
+use crate::fetch::{self, FetchClient, FetchError, PortalSession, Progress, Resolution, SitePolicy};
+use crate::paths;
+use crate::queue::{Job, JobState, NewJob};
+use crate::store::Sessions;
+use crate::template::SessionMode;
+use crate::{Dataset, Resource, Site, Size};
 use url::Url;
 
 /// The folder under the download root for a site: its template id.
-pub fn site_dir(t: &pelickan_core::Template) -> String {
+pub fn site_dir(t: &crate::Template) -> String {
     paths::sanitize_segment(&t.id)
 }
 
@@ -124,7 +124,7 @@ pub fn plan_dataset_to(
 /// What a bulk plan walks: a collection, a search, filters, a date.
 #[derive(Default)]
 pub struct BulkQuery<'a> {
-    pub collection: Option<&'a pelickan_core::Collection>,
+    pub collection: Option<&'a crate::Collection>,
     pub text: Option<&'a str>,
     pub filters: Vec<(String, String)>,
     pub since: Option<&'a str>,
@@ -142,7 +142,7 @@ pub async fn plan_bulk(
     max: u64,
     pick: &(dyn Fn(&Resource) -> bool + Sync),
     mut progress: impl FnMut(u64, u64),
-) -> Result<(Vec<FileJob>, u64), pelickan_core::CkanError> {
+) -> Result<(Vec<FileJob>, u64), crate::CkanError> {
     let slug = q.collection.map(|c| c.slug.clone());
     let rows = site.template.page_size();
     let mut jobs = Vec::new();
@@ -150,7 +150,7 @@ pub async fn plan_bulk(
     let mut page = 0;
     loop {
         let r = site
-            .datasets(&pelickan_core::DatasetQuery {
+            .datasets(&crate::DatasetQuery {
                 collection: q.collection,
                 text: q.text,
                 filters: q.filters.clone(),
@@ -273,7 +273,7 @@ mod tests {
             dest: PathBuf::from("/tmp/a.pdf"),
             size: Some(Size::Estimate(1024)),
         };
-        let q = pelickan_core::queue::Queue::open_in_memory().unwrap();
+        let q = crate::queue::Queue::open_in_memory().unwrap();
         let id = q.enqueue(&j.to_queue("site")).unwrap();
         let back = FileJob::from_queue(&q.list(None, &[]).unwrap()[0]);
         assert_eq!(back.link, j.link);
