@@ -9,7 +9,7 @@ use ratatui::Frame;
 
 use super::{App, DlStatus, Focus, InputKind, Load, Overlay, Screen, ToastKind};
 use crate::fmt;
-use crate::style::{Theme, SPINNER};
+use crate::style::{Theme, SPARK, SPINNER};
 
 pub fn draw(f: &mut Frame, app: &mut App) {
     let area = f.area();
@@ -82,7 +82,7 @@ fn key_hints<'a>(t: &Theme, hints: &[(&'a str, &'a str)]) -> Line<'a> {
 
 fn draw_header(f: &mut Frame, app: &App, area: Rect) {
     let t = &app.theme;
-    let mut left = vec![Span::styled(" ◆ pelickan ", t.pill2()), Span::raw(" ")];
+    let mut left = vec![Span::styled(" ◆ pelickan ", t.pill()), Span::raw(" ")];
     if let Some(site) = &app.site {
         if app.screen() != Screen::Sites {
             let short = site
@@ -98,9 +98,9 @@ fn draw_header(f: &mut Frame, app: &App, area: Rect) {
                 });
             left.push(Span::styled(
                 format!(" {} ", fmt::truncate(&site.template.name, 34)),
-                t.pill(),
+                t.pill2(),
             ));
-            left.push(Span::styled(format!(" {short}"), t.faint()));
+            left.push(Span::styled(format!(" {short}"), t.dim()));
             let mut crumbs: Vec<String> = Vec::new();
             if matches!(app.screen(), Screen::Datasets | Screen::Dataset) {
                 crumbs.push(match &app.collection {
@@ -241,12 +241,35 @@ fn window(sel: usize, h: usize, rows: usize, len: usize) -> usize {
     }
 }
 
+/// The selection gutter: a violet `▌` on the selected row.
 fn marker<'a>(t: &Theme, selected: bool) -> Span<'a> {
     if selected {
-        Span::styled("┃ ", t.accent())
+        Span::styled("▌ ", t.accent().patch(t.row(true)))
     } else {
         Span::raw("  ")
     }
+}
+
+/// A list row. The selected one sits on the surface colour across the
+/// whole `width`, with no inverse video, so it reads the same in any theme.
+fn row<'a>(t: &Theme, mut spans: Vec<Span<'a>>, selected: bool, width: usize) -> Line<'a> {
+    if selected && t.color {
+        for s in &mut spans {
+            if s.style.bg.is_none() {
+                s.style = s.style.patch(t.row(true));
+            }
+        }
+        let used: usize = spans.iter().map(|s| s.width()).sum();
+        if used < width {
+            spans.push(Span::styled(" ".repeat(width - used), t.row(true)));
+        }
+    }
+    Line::from(spans)
+}
+
+/// A bracketed status mark, e.g. `[got]`.
+fn mark<'a>(text: &str, style: Style) -> Span<'a> {
+    Span::styled(format!("[{text}]"), style)
 }
 
 fn loading_or_error<T>(f: &mut Frame, app: &App, area: Rect, what: &str, l: &Load<T>) -> bool {
@@ -290,11 +313,8 @@ fn draw_sites(f: &mut Frame, app: &App, area: Rect) {
             .accent()
             .map(|(r, g, b)| ratatui::style::Color::Rgb(r, g, b))
             .unwrap_or(t.accent);
-        let name_style = if sel {
-            Style::default().fg(accent).add_modifier(Modifier::BOLD)
-        } else {
-            t.title()
-        };
+        let name_style = if sel { t.selected() } else { t.title() };
+        let w = list.width as usize;
         let mut first = vec![
             marker(t, sel),
             Span::styled("● ", Style::default().fg(accent)),
@@ -303,24 +323,34 @@ fn draw_sites(f: &mut Frame, app: &App, area: Rect) {
         if Some(s.id()) == default.as_deref() {
             first.push(Span::styled("  default", t.faint()));
         }
-        lines.push(Line::from(first));
-        lines.push(Line::from(vec![
-            marker(t, sel),
-            Span::raw("  "),
-            Span::styled(s.template.summary.clone().unwrap_or_default(), t.dim()),
-        ]));
-        lines.push(Line::from(vec![
-            marker(t, sel),
-            Span::raw("  "),
-            Span::styled(
-                s.template.site_url().trim_start_matches("https://").to_string(),
-                t.faint(),
-            ),
-            Span::styled(
-                format!("  ·  v{}  ·  {}", s.template.version, s.origin),
-                t.faint(),
-            ),
-        ]));
+        lines.push(row(t, first, sel, w));
+        lines.push(row(
+            t,
+            vec![
+                marker(t, sel),
+                Span::raw("  "),
+                Span::styled(s.template.summary.clone().unwrap_or_default(), t.dim()),
+            ],
+            sel,
+            w,
+        ));
+        lines.push(row(
+            t,
+            vec![
+                marker(t, sel),
+                Span::raw("  "),
+                Span::styled(
+                    s.template.site_url().trim_start_matches("https://").to_string(),
+                    t.faint(),
+                ),
+                Span::styled(
+                    format!("  ·  v{}  ·  {}", s.template.version, s.origin),
+                    t.faint(),
+                ),
+            ],
+            sel,
+            w,
+        ));
         lines.push(Line::raw(""));
     }
     f.render_widget(Paragraph::new(lines), list);
@@ -390,21 +420,26 @@ fn draw_collections(f: &mut Frame, app: &App, area: Rect) {
     for (i, c) in cols.iter().enumerate().skip(start).take(rows) {
         let sel = i == app.col_sel;
         let count = c.count.unwrap_or(0);
-        lines.push(Line::from(vec![
-            marker(t, sel),
-            Span::styled(
-                format!("{:<label_w$}", fmt::truncate(&c.label, label_w.saturating_sub(1))),
-                if sel { t.bold_accent() } else { t.text() },
-            ),
-            Span::styled(
-                format!("{:>count_w$}  ", fmt::count(count)),
-                if sel { t.text() } else { t.dim() },
-            ),
-            Span::styled(
-                mini_bar(count as f64 / max, bar_w),
-                if sel { t.accent() } else { t.faint() },
-            ),
-        ]));
+        lines.push(row(
+            t,
+            vec![
+                marker(t, sel),
+                Span::styled(
+                    format!("{:<label_w$}", fmt::truncate(&c.label, label_w.saturating_sub(1))),
+                    if sel { t.selected() } else { t.text() },
+                ),
+                Span::styled(
+                    format!("{:>count_w$}  ", fmt::count(count)),
+                    if sel { t.text() } else { t.dim() },
+                ),
+                Span::styled(
+                    mini_bar(count as f64 / max, bar_w),
+                    if sel { t.accent() } else { t.faint() },
+                ),
+            ],
+            sel,
+            width,
+        ));
     }
     f.render_widget(Paragraph::new(lines), inner);
 }
@@ -439,10 +474,7 @@ fn draw_datasets(f: &mut Frame, app: &App, area: Rect) {
                 if !last_field.is_empty() {
                     lines.push(Line::raw(""));
                 }
-                lines.push(Line::from(Span::styled(
-                    site.facet_label(field).to_uppercase(),
-                    t.faint().add_modifier(Modifier::BOLD),
-                )));
+                lines.push(Line::from(Span::styled(site.facet_label(field), t.title())));
                 last_field = field.clone();
             }
             let sel = app.focus == Focus::Filters && i == app.filter_sel;
@@ -455,22 +487,33 @@ fn draw_datasets(f: &mut Frame, app: &App, area: Rect) {
                 value.clone()
             };
             let w = inner.width as usize;
-            let box_ = if *active { "☑ " } else { "☐ " };
+            let box_ = if *active { "[x] " } else { "[ ] " };
             let cnt = if *count > 0 {
                 fmt::count(*count)
             } else {
                 String::new()
             };
-            let label_w = w.saturating_sub(cnt.len() + 6);
-            lines.push(Line::from(vec![
-                marker(t, sel),
-                Span::styled(box_, if *active { t.accent() } else { t.faint() }),
-                Span::styled(
-                    format!("{:<label_w$} ", fmt::truncate(&label, label_w)),
-                    if *active || sel { t.text() } else { t.dim() },
-                ),
-                Span::styled(cnt, t.faint()),
-            ]));
+            let label_w = w.saturating_sub(cnt.len() + 8);
+            lines.push(row(
+                t,
+                vec![
+                    marker(t, sel),
+                    Span::styled(box_, if *active { t.bold_accent() } else { t.faint() }),
+                    Span::styled(
+                        format!("{:<label_w$} ", fmt::truncate(&label, label_w)),
+                        if sel {
+                            t.selected()
+                        } else if *active {
+                            t.text()
+                        } else {
+                            t.dim()
+                        },
+                    ),
+                    Span::styled(cnt, if *active { t.text() } else { t.faint() }),
+                ],
+                sel,
+                w,
+            ));
         }
         let scroll = sel_line.saturating_sub(inner.height as usize / 2) as u16;
         f.render_widget(Paragraph::new(lines).scroll((scroll, 0)), inner);
@@ -505,59 +548,63 @@ fn draw_datasets(f: &mut Frame, app: &App, area: Rect) {
         );
         return;
     }
-    let start = window(app.ds_sel, 3, inner.height as usize, r.results.len());
     let w = inner.width as usize;
+    let rows = inner.height as usize;
+    let start = window(app.ds_sel, 1, rows, r.results.len());
+    // Short ids (GSQ's CR numbers) get a column; long slugs would only crowd the title.
+    let id_w = r
+        .results
+        .iter()
+        .map(|d| d.name().chars().count())
+        .max()
+        .unwrap_or(0);
+    let id_w = if id_w <= 16 { id_w + 2 } else { 0 };
+    let fmt_w = if w >= 100 { 16 } else { 10 };
+    let meta_w = 9 + 9 + 7; // "12 files", "2021-01", "[got]"
+    let title_w = w.saturating_sub(2 + 2 + id_w + fmt_w + meta_w + 2);
     let mut lines = Vec::new();
-    for (i, d) in r.results.iter().enumerate().skip(start) {
+    for (i, d) in r.results.iter().enumerate().skip(start).take(rows) {
         let sel = i == app.ds_sel && app.focus == Focus::List;
         let files = d.resources().len();
-        let formats = d.formats();
-        let mut meta = vec![
+        let formats = d
+            .formats()
+            .iter()
+            .map(|f| f.to_ascii_uppercase())
+            .collect::<Vec<_>>()
+            .join(" ");
+        let got = app.downloads.iter().any(|x| {
+            x.job.dataset_name == d.name() && matches!(x.status, DlStatus::Done { .. } | DlStatus::Exists)
+        });
+        let month = d
+            .modified()
+            .map(|m| m.chars().take(7).collect::<String>())
+            .unwrap_or_default();
+        let mut spans = vec![
             marker(t, sel),
-            Span::styled(
-                fmt::truncate(d.name(), 28),
-                if sel { t.accent() } else { t.dim() },
-            ),
-            Span::styled("  ", t.faint()),
+            Span::styled(if got { "✓ " } else { "  " }, t.good()),
         ];
-        for fm in formats.iter().take(5) {
-            meta.push(Span::styled(
-                format!(" {} ", fmt::truncate(fm, 10)),
-                badge(t, sel),
+        if id_w > 0 {
+            spans.push(Span::styled(
+                format!("{:<id_w$}", d.name()),
+                if sel { t.selected() } else { t.dim() },
             ));
-            meta.push(Span::raw(" "));
         }
-        meta.push(Span::styled(
-            format!(
-                " {} file{} · {}",
-                files,
-                if files == 1 { "" } else { "s" },
-                fmt::ago(d.modified())
-            ),
-            t.faint(),
-        ));
-        lines.push(Line::from(vec![
-            marker(t, sel),
+        spans.extend([
             Span::styled(
-                fmt::truncate(d.title(), w.saturating_sub(3)),
-                if sel { t.bold_accent() } else { t.title() },
+                format!("{:<title_w$}  ", fmt::truncate(d.title(), title_w)),
+                if sel { t.selected() } else { t.text() },
             ),
-        ]));
-        lines.push(Line::from(meta));
-        lines.push(Line::raw(""));
+            Span::styled(format!("{:<fmt_w$}", fmt::truncate(&formats, fmt_w - 1)), t.dim()),
+            Span::styled(
+                format!("{:>2} file{} ", files, if files == 1 { " " } else { "s" }),
+                t.dim(),
+            ),
+            Span::styled(format!("{month:<8}"), t.dim()),
+            if got { mark("got", t.good()) } else { Span::raw("") },
+        ]);
+        lines.push(row(t, spans, sel, w));
     }
     f.render_widget(Paragraph::new(lines), inner);
-}
-
-fn badge(t: &Theme, sel: bool) -> Style {
-    if !t.color {
-        return Style::default().add_modifier(Modifier::BOLD);
-    }
-    if sel {
-        Style::default().fg(t.ink).bg(t.accent)
-    } else {
-        Style::default().fg(t.text).bg(t.surface)
-    }
 }
 
 // ── dataset page ─────────────────────────────────────────────────────────
@@ -573,65 +620,87 @@ fn draw_dataset(f: &mut Frame, app: &App, area: Rect) {
     }
     let d = app.dataset.ready().expect("ready").clone();
     let res = d.resources();
-    let files_h = (res.len() as u16 + 3).clamp(5, area.height / 2);
-    let [top, files] = Layout::vertical([Constraint::Min(8), Constraint::Length(files_h)]).areas(area);
+    let files_h = (res.len() as u16 + 2).clamp(5, area.height / 2);
+    let [_, head, top, files] = Layout::vertical([
+        Constraint::Length(1),
+        Constraint::Length(3),
+        Constraint::Min(6),
+        Constraint::Length(files_h),
+    ])
+    .areas(area);
 
-    // About: title, meta, fields, description.
+    // Title and one line of facts, above the panels.
+    let head = head.inner(Margin {
+        horizontal: 1,
+        vertical: 0,
+    });
+    let facts = Line::from(vec![
+        Span::styled(d.name().to_string(), t.dim()),
+        Span::styled(
+            format!(
+                " · updated {} · {}",
+                d.modified()
+                    .map(|m| m.chars().take(10).collect::<String>())
+                    .unwrap_or_else(|| "—".into()),
+                d.licence().unwrap_or("no licence given")
+            ),
+            t.dim(),
+        ),
+    ]);
+    f.render_widget(
+        Paragraph::new(vec![
+            Line::from(Span::styled(
+                fmt::truncate(d.title(), head.width as usize),
+                t.title(),
+            )),
+            facts,
+        ]),
+        head,
+    );
+
+    // About: description, then the template's fields.
     let block = panel(t, "About", false);
     let inner = block.inner(top);
     f.render_widget(block, top);
-    let mut lines = vec![
-        Line::from(Span::styled(d.title().to_string(), t.bold_accent())),
-        Line::from(vec![
-            Span::styled(d.name().to_string(), t.text()),
-            Span::styled(
-                format!(
-                    "  ·  updated {}  ·  {}",
-                    d.modified()
-                        .map(|m| m.chars().take(10).collect::<String>())
-                        .unwrap_or_else(|| "—".into()),
-                    d.licence().unwrap_or("no licence given")
-                ),
-                t.dim(),
-            ),
-        ]),
-        Line::from(Span::styled(site.dataset_page(&d), t.faint())),
-        Line::raw(""),
-    ];
+    let mut lines = Vec::new();
+    if let Some(n) = d.notes() {
+        lines.push(Line::from(Span::styled(fmt::one_line(n), t.text())));
+        lines.push(Line::raw(""));
+    }
     let fields = site.fields(&d, false);
     let kw = fields
         .iter()
-        .map(|(k, _)| k.chars().count())
+        .map(|(k, _)| k.chars().count() + 1)
         .max()
         .unwrap_or(0)
         .min(22);
     for (k, v) in &fields {
         lines.push(Line::from(vec![
-            Span::styled(format!("{:<kw$}  ", fmt::truncate(k, kw)), t.dim()),
+            Span::styled(format!("{:<kw$}  ", fmt::truncate(&format!("{k}:"), kw)), t.dim()),
             Span::styled(
-                fmt::truncate(&fmt::one_line(v), inner.width as usize - kw - 2),
+                fmt::truncate(&fmt::one_line(v), (inner.width as usize).saturating_sub(kw + 2)),
                 t.text(),
             ),
         ]));
     }
-    if let Some(n) = d.notes() {
-        lines.push(Line::raw(""));
-        lines.push(Line::from(Span::styled(fmt::one_line(n), t.text())));
-    }
+    lines.push(Line::from(Span::styled(site.dataset_page(&d), t.faint())));
     f.render_widget(Paragraph::new(lines).wrap(Wrap { trim: true }), inner);
 
     // Files.
     let noun = site.template.resource_noun();
-    let title = format!(
-        "{} {}{}",
-        res.len(),
-        noun[if res.len() == 1 { 0 } else { 1 }],
-        if app.ticked.is_empty() {
-            String::new()
-        } else {
-            format!("  ·  {} ticked", app.ticked.len())
+    let size_field = site.template.size_field();
+    let mut title = format!("{} {}", res.len(), noun[if res.len() == 1 { 0 } else { 1 }]);
+    if !app.ticked.is_empty() {
+        let bytes: u64 = app
+            .ticked
+            .iter()
+            .filter_map(|i| res.get(*i).and_then(|r| r.size(size_field)).map(|s| s.bytes()))
+            .sum();
+        title.push_str(&format!(" · {} ticked", app.ticked.len()));
+        if bytes > 0 {
+            title.push_str(&format!(" · {}", fmt::bytes(bytes)));
         }
-    );
+    }
     let block = panel(t, &title, true);
     let inner = block.inner(files);
     f.render_widget(block, files);
@@ -647,37 +716,41 @@ fn draw_dataset(f: &mut Frame, app: &App, area: Rect) {
         let sel = i == app.file_sel;
         let ticked = app.ticked.contains(&i);
         let name = pelickan_core::paths::file_name(r);
-        let state = downloaded
-            .iter()
-            .rev()
-            .find(|x| x.job.label == name)
-            .map(|x| &x.status);
-        let (mark, mark_style) = match state {
-            Some(DlStatus::Done { .. }) | Some(DlStatus::Exists) => ("✓ got", Style::default().fg(t.good)),
-            Some(DlStatus::Running) => ("↓ …", t.accent()),
-            Some(DlStatus::Queued) => ("· queued", t.dim()),
-            Some(DlStatus::NeedsPerson) => ("! person", Style::default().fg(t.warn)),
-            Some(DlStatus::NewHost(_)) => ("! host", Style::default().fg(t.warn)),
-            Some(DlStatus::Failed(_)) => ("✗ failed", Style::default().fg(t.bad)),
-            None => ("", t.dim()),
+        let dl = downloaded.iter().rev().find(|x| x.job.label == name);
+        let status = match dl.map(|x| &x.status) {
+            Some(DlStatus::Done { .. }) | Some(DlStatus::Exists) => mark("got", t.good()),
+            Some(DlStatus::Running) => {
+                let pct = dl
+                    .and_then(|x| x.total.filter(|n| *n > 0).map(|n| x.written * 100 / n))
+                    .map(|p| format!("getting {p}%"))
+                    .unwrap_or_else(|| "getting".into());
+                mark(&pct, t.accent())
+            }
+            Some(DlStatus::Queued) => mark("queued", t.dim()),
+            Some(DlStatus::NeedsPerson) => mark("needs you", t.warn()),
+            Some(DlStatus::NewHost(_)) => mark("new host", t.warn()),
+            Some(DlStatus::Failed(_)) => mark("failed", t.bad()),
+            None => Span::raw(""),
         };
         let fmt_s = r.format().unwrap_or("—").to_ascii_uppercase();
-        let size = fmt::size(r.size(site.template.size_field()));
-        let name_w = w.saturating_sub(4 + 10 + 11 + 10);
-        lines.push(Line::from(vec![
-            marker(t, sel),
-            Span::styled(
-                if ticked { "☑ " } else { "☐ " },
-                if ticked { t.accent() } else { t.faint() },
-            ),
-            Span::styled(
-                format!("{:<name_w$}", fmt::truncate(&r.label(), name_w.saturating_sub(1))),
-                if sel { t.bold_accent() } else { t.text() },
-            ),
-            Span::styled(format!("{:<10}", fmt::truncate(&fmt_s, 9)), t.dim()),
-            Span::styled(format!("{:>10} ", size), t.dim()),
-            Span::styled(format!(" {mark}"), mark_style),
-        ]));
+        let size = fmt::size(r.size(size_field));
+        let name_w = w.saturating_sub(4 + 8 + 11 + 16);
+        lines.push(row(
+            t,
+            vec![
+                marker(t, sel),
+                Span::styled(if ticked { "✓ " } else { "  " }, t.good()),
+                Span::styled(
+                    format!("{:<name_w$}", fmt::truncate(&r.label(), name_w.saturating_sub(1))),
+                    if sel { t.selected() } else { t.text() },
+                ),
+                Span::styled(format!("{:<8}", fmt::truncate(&fmt_s, 7)), t.dim()),
+                Span::styled(format!("{:>10}  ", size), t.text()),
+                status,
+            ],
+            sel,
+            w,
+        ));
     }
     f.render_widget(Paragraph::new(lines), inner);
 }
@@ -782,7 +855,7 @@ fn progress_bar<'a>(t: &Theme, frac: Option<f64>, width: usize, tick: u64) -> Ve
             let filled = ((fr.clamp(0.0, 1.0)) * width as f64).round() as usize;
             vec![
                 Span::styled("━".repeat(filled), t.accent()),
-                Span::styled("━".repeat(width - filled), t.faint()),
+                Span::styled("─".repeat(width - filled), t.faint()),
             ]
         }
         None => {
@@ -791,16 +864,40 @@ fn progress_bar<'a>(t: &Theme, frac: Option<f64>, width: usize, tick: u64) -> Ve
             let mut s = Vec::new();
             for i in 0..width {
                 let near = (i as isize - pos as isize).unsigned_abs() < 3;
-                s.push(Span::styled("━", if near { t.accent() } else { t.faint() }));
+                s.push(if near {
+                    Span::styled("━", t.accent())
+                } else {
+                    Span::styled("─", t.faint())
+                });
             }
             s
         }
     }
 }
 
+fn sparkline(hist: &std::collections::VecDeque<f64>, width: usize) -> String {
+    let max = hist.iter().cloned().fold(0.0, f64::max);
+    let skip = hist.len().saturating_sub(width);
+    hist.iter()
+        .skip(skip)
+        .map(|v| {
+            if max <= 0.0 {
+                SPARK[0]
+            } else {
+                SPARK[((v / max) * 7.0).round() as usize]
+            }
+        })
+        .collect()
+}
+
 fn draw_downloads(f: &mut Frame, app: &App, area: Rect) {
     let t = &app.theme;
-    let want = (app.downloads.len() as u16).max(1) + 7;
+    let waiting: Vec<&super::Download> = app
+        .downloads
+        .iter()
+        .filter(|d| d.status == DlStatus::NeedsPerson)
+        .collect();
+    let want = (app.downloads.len() as u16).max(1) + 9 + if waiting.is_empty() { 0 } else { 4 };
     let r = centered(
         area,
         area.width.saturating_sub(8).min(110),
@@ -808,65 +905,127 @@ fn draw_downloads(f: &mut Frame, app: &App, area: Rect) {
     );
     f.render_widget(Clear, r);
     let (running, queued, done, failed) = app.download_summary();
-    let block = panel(t, "Downloads", true).title_bottom(
-        Line::from(vec![
-            Span::styled(" r ", t.accent()),
-            Span::styled("retry failed ", t.dim()),
-            Span::styled("• ", t.faint()),
-            Span::styled("x ", t.accent()),
-            Span::styled("clear finished ", t.dim()),
-            Span::styled("• ", t.faint()),
-            Span::styled("esc ", t.accent()),
-            Span::styled("close ", t.dim()),
-        ])
-        .right_aligned(),
-    );
+    let block = panel(t, "Downloads", true);
     let inner = block.inner(r);
     f.render_widget(block, r);
-    let mut lines = vec![
-        Line::from(vec![
-            Span::styled(
-                format!("{running} running"),
-                if running > 0 { t.bold_accent() } else { t.dim() },
-            ),
-            Span::styled(" · ", t.faint()),
-            Span::styled(format!("{queued} queued"), t.dim()),
-            Span::styled(" · ", t.faint()),
-            Span::styled(format!("{done} done"), Style::default().fg(t.good)),
-            Span::styled(" · ", t.faint()),
-            Span::styled(
-                format!("{failed} need attention"),
-                if failed > 0 {
-                    Style::default().fg(t.warn)
-                } else {
-                    t.dim()
-                },
-            ),
-            Span::styled(format!("      {}/s", fmt::bytes(app.speed() as u64)), t.accent()),
-        ]),
-        Line::from(Span::styled(app.dirs.downloads.display().to_string(), t.faint())),
-        Line::raw(""),
+    let w = inner.width as usize;
+
+    // Summary on the left, throughput and its sparkline on the right.
+    let mut summary = vec![
+        Span::styled(
+            format!("{running} running"),
+            if running > 0 {
+                t.good().add_modifier(Modifier::BOLD)
+            } else {
+                t.dim()
+            },
+        ),
+        Span::styled(" · ", t.faint()),
+        Span::styled(format!("{queued} queued"), t.dim()),
+        Span::styled(" · ", t.faint()),
+        Span::styled(format!("{done} done"), t.dim()),
     ];
+    if failed > 0 {
+        summary.push(Span::styled(" · ", t.faint()));
+        summary.push(Span::styled(
+            format!("{failed} need attention"),
+            t.bad().add_modifier(Modifier::BOLD),
+        ));
+    }
+    let spark = sparkline(&app.speed_hist, 12);
+    let speed = format!("{}/s ", fmt::bytes(app.speed() as u64));
+    let used: usize = summary.iter().map(|s| s.width()).sum();
+    let right_w = speed.chars().count() + spark.chars().count();
+    if used + right_w < w {
+        summary.push(Span::raw(" ".repeat(w - used - right_w)));
+        summary.push(Span::styled(speed, t.text()));
+        summary.push(Span::styled(spark, Style::default().fg(t.soft)));
+    }
+    let [top, warn_area, list, foot] = Layout::vertical([
+        Constraint::Length(2),
+        Constraint::Length(if waiting.is_empty() { 0 } else { 4 }),
+        Constraint::Min(1),
+        Constraint::Length(4),
+    ])
+    .areas(inner);
+    f.render_widget(
+        Paragraph::new(vec![
+            Line::from(summary),
+            Line::from(Span::styled(app.dirs.downloads.display().to_string(), t.faint())),
+        ]),
+        top,
+    );
+
+    // The portal wants a person: say so in an amber box, with what to do.
+    if let Some(first) = waiting.first() {
+        let name = app
+            .site
+            .as_ref()
+            .filter(|s| s.template.id == first.site_id)
+            .map(|s| s.template.name.clone())
+            .unwrap_or_else(|| first.site_id.clone());
+        let n = waiting.len();
+        let box_ = Block::bordered()
+            .border_type(BorderType::Rounded)
+            .border_style(t.warn())
+            .padding(Padding::horizontal(1));
+        let r = Rect {
+            height: 3,
+            ..warn_area
+        };
+        let bi = box_.inner(r);
+        f.render_widget(box_, r);
+        let left = format!(
+            "⚠ {name} wants to confirm you're a person. {n} file{} waiting.",
+            if n == 1 { "" } else { "s" }
+        );
+        let cmd = format!("pelickan session set {}", first.site_id);
+        let gap = (bi.width as usize).saturating_sub(left.chars().count() + cmd.chars().count());
+        f.render_widget(
+            Paragraph::new(Line::from(vec![
+                Span::styled(left, t.text()),
+                Span::raw(" ".repeat(gap.max(1))),
+                Span::styled(cmd, t.warn().add_modifier(Modifier::BOLD)),
+            ])),
+            Rect { height: 1, ..bi },
+        );
+    }
+
+    let mut lines = Vec::new();
     if app.downloads.is_empty() {
         lines.push(Line::from(Span::styled(
             "Nothing yet. Press g on a file or a dataset to get it.",
             t.dim(),
         )));
-        f.render_widget(Paragraph::new(lines), inner);
-        return;
+    } else {
+        lines.push(Line::from(Span::styled("GETTING", t.dim())));
     }
-    let w = inner.width as usize;
     let name_w = (w / 3).max(16);
-    let bar_w = w.saturating_sub(name_w + 34).clamp(10, 40);
-    let rows = (inner.height as usize).saturating_sub(3);
+    let bar_w = w.saturating_sub(name_w + 36).clamp(10, 30);
+    let rows = (list.height as usize).saturating_sub(1);
     let start = window(app.dl_sel, 1, rows, app.downloads.len());
     for (i, d) in app.downloads.iter().enumerate().skip(start).take(rows) {
         let sel = i == app.dl_sel;
+        let (lead, lead_style) = match &d.status {
+            DlStatus::Running => (spinner(app), t.accent()),
+            DlStatus::Done { .. } | DlStatus::Exists => ("✓", t.good()),
+            DlStatus::Failed(_) => ("✗", t.bad()),
+            DlStatus::NeedsPerson | DlStatus::NewHost(_) => ("!", t.warn()),
+            DlStatus::Queued => ("·", t.faint()),
+        };
+        let name_style = match (&d.status, sel) {
+            (_, true) => t.selected(),
+            (DlStatus::Failed(_), _) => t.bad(),
+            (DlStatus::Running, _) => t.title(),
+            (DlStatus::Queued, _) => t.dim(),
+            _ => t.text(),
+        };
         let mut spans = vec![
             marker(t, sel),
+            Span::styled(format!("{lead} "), lead_style),
             Span::styled(
                 format!("{:<name_w$} ", fmt::truncate(&d.job.label, name_w)),
-                if sel { t.bold_accent() } else { t.text() },
+                name_style,
             ),
         ];
         match &d.status {
@@ -876,44 +1035,75 @@ fn draw_downloads(f: &mut Frame, app: &App, area: Rect) {
                     .filter(|t| *t > 0)
                     .map(|tot| d.written as f64 / tot as f64);
                 spans.extend(progress_bar(t, frac, bar_w, app.tick));
-                spans.push(Span::styled(
-                    match (frac, d.total) {
-                        (Some(fr), Some(tot)) => format!(
-                            " {:>3}%  {} / {}",
-                            (fr * 100.0) as u32,
-                            fmt::bytes(d.written),
-                            fmt::bytes(tot)
-                        ),
-                        _ => format!("  {}", fmt::bytes(d.written)),
-                    },
-                    t.dim(),
-                ));
+                let rate = d
+                    .started
+                    .map(|s| s.elapsed().as_secs_f64())
+                    .filter(|s| *s > 0.2)
+                    .map(|s| d.written as f64 / s)
+                    .unwrap_or(0.0);
+                let eta = match (d.total, rate > 0.0) {
+                    (Some(tot), true) => {
+                        let secs = (tot.saturating_sub(d.written) as f64 / rate).round() as u64;
+                        if secs >= 60 {
+                            format!("{}m", secs / 60)
+                        } else {
+                            format!("{secs}s")
+                        }
+                    }
+                    _ => String::new(),
+                };
+                match (frac, d.total) {
+                    (Some(fr), Some(tot)) => {
+                        spans.push(Span::styled(
+                            format!(" {:>3}% ", (fr * 100.0) as u32),
+                            t.soft_text(),
+                        ));
+                        spans.push(Span::styled(
+                            format!("{}/{}  {eta}", fmt::bytes(d.written), fmt::bytes(tot)),
+                            t.text(),
+                        ));
+                    }
+                    _ => spans.push(Span::styled(format!("  {}", fmt::bytes(d.written)), t.text())),
+                }
             }
             DlStatus::Queued => {
                 spans.extend(progress_bar(t, Some(0.0), bar_w, 0));
                 spans.push(Span::styled("  queued", t.faint()));
             }
-            DlStatus::Done { bytes } => {
-                spans.extend(progress_bar(t, Some(1.0), bar_w, 0));
-                spans.push(Span::styled(
-                    format!("  ✓ {}", fmt::bytes(*bytes)),
-                    Style::default().fg(t.good),
-                ));
-            }
-            DlStatus::Exists => spans.push(Span::styled("= already on disk", t.dim())),
-            DlStatus::NeedsPerson => spans.push(Span::styled(
-                format!("! needs a person · pelickan session set {}", d.site_id),
-                Style::default().fg(t.warn),
-            )),
-            DlStatus::NewHost(h) => spans.push(Span::styled(
-                format!("! not allowed: {h}"),
-                Style::default().fg(t.warn),
-            )),
-            DlStatus::Failed(e) => spans.push(Span::styled(format!("✗ {e}"), Style::default().fg(t.bad))),
+            DlStatus::Done { bytes } => spans.push(Span::styled(fmt::bytes(*bytes), t.dim())),
+            DlStatus::Exists => spans.push(Span::styled("already on disk", t.dim())),
+            DlStatus::NeedsPerson => spans.push(Span::styled("waiting for you", t.warn())),
+            DlStatus::NewHost(h) => spans.push(Span::styled(format!("not allowed: {h}"), t.warn())),
+            DlStatus::Failed(e) => spans.push(Span::styled(format!("failed: {e}"), t.bad())),
         }
-        lines.push(Line::from(spans));
+        lines.push(row(t, spans, sel, w));
     }
-    f.render_widget(Paragraph::new(lines), inner);
+    f.render_widget(Paragraph::new(lines), list);
+
+    let (n, bytes) = app.session_totals();
+    let mut session = vec![Span::styled(
+        format!(
+            "This session: {n} file{} · {}",
+            if n == 1 { "" } else { "s" },
+            fmt::bytes(bytes)
+        ),
+        t.text(),
+    )];
+    if app.peak_speed > 0.0 {
+        session.push(Span::styled(
+            format!(" · peak {}/s", fmt::bytes(app.peak_speed as u64)),
+            t.text(),
+        ));
+    }
+    f.render_widget(
+        Paragraph::new(vec![
+            Line::from(Span::styled("─".repeat(w), t.faint())),
+            Line::from(session),
+            Line::raw(""),
+            key_hints(t, &[("r", "retry"), ("x", "clear finished"), ("esc", "close")]),
+        ]),
+        foot,
+    );
 }
 
 fn draw_allow_host(f: &mut Frame, app: &App, area: Rect, host: &str, n: usize) {

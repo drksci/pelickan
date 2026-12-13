@@ -7,7 +7,7 @@
 
 mod ui;
 
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeSet, HashMap, VecDeque};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -145,6 +145,9 @@ pub struct App {
     pub dl_sel: usize,
     pub toast: Option<(String, ToastKind, Instant)>,
     pub tick: u64,
+    /// Throughput samples, one a second while anything runs, for the sparkline.
+    pub speed_hist: VecDeque<f64>,
+    pub peak_speed: f64,
     pub probing: bool,
     pub motd: usize,
     req_cols: u64,
@@ -176,7 +179,7 @@ impl App {
         let store = Store::open(&dirs.data)?;
         let sessions = Sessions::new(&dirs.data);
         let app = App {
-            theme: Theme::new(None),
+            theme: Theme::new(),
             store,
             dirs,
             sessions,
@@ -202,6 +205,8 @@ impl App {
             dl_sel: 0,
             toast: None,
             tick: 0,
+            speed_hist: VecDeque::new(),
+            peak_speed: 0.0,
             probing: false,
             motd: 0,
             req_cols: 0,
@@ -233,7 +238,6 @@ impl App {
             return;
         };
         let t = s.template.clone();
-        self.theme = Theme::new(t.accent());
         self.motd =
             (crate::fmt::now() as usize / 60) % t.branding.as_ref().map(|b| b.motd.len().max(1)).unwrap_or(1);
         self.site = Some(Arc::new(Site::new(t)));
@@ -299,9 +303,6 @@ impl App {
     fn back(&mut self) {
         if self.stack.len() > 1 {
             self.stack.pop();
-        }
-        if self.screen() == Screen::Sites {
-            self.theme = Theme::new(None);
         }
     }
 
@@ -428,6 +429,27 @@ impl App {
             }
         }
         (running, queued, done, failed)
+    }
+
+    /// Every ~1 s, record the throughput while something is running.
+    pub fn sample_speed(&mut self) {
+        if !self.tick.is_multiple_of(11) || !self.downloads.iter().any(|d| d.status == DlStatus::Running) {
+            return;
+        }
+        let s = self.speed();
+        self.peak_speed = self.peak_speed.max(s);
+        self.speed_hist.push_back(s);
+        while self.speed_hist.len() > 24 {
+            self.speed_hist.pop_front();
+        }
+    }
+
+    /// Files and bytes got this session.
+    pub fn session_totals(&self) -> (usize, u64) {
+        self.downloads.iter().fold((0, 0), |(n, b), d| match d.status {
+            DlStatus::Done { bytes } => (n + 1, b + bytes),
+            _ => (n, b),
+        })
     }
 
     /// Bytes per second across running downloads.
@@ -956,6 +978,7 @@ pub async fn run(g: Global) -> Result<u8> {
             Err(_) => {}
         }
         app.tick = app.tick.wrapping_add(1);
+        app.sample_speed();
         if app
             .toast
             .as_ref()

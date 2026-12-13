@@ -766,8 +766,8 @@ fn bar(p: Progress) -> String {
             let filled = (frac * W as f64).round() as usize;
             format!(
                 "{}{} {:>3}% {}",
-                accent(&"█".repeat(filled)),
-                dim(&"░".repeat(W - filled)),
+                accent(&"━".repeat(filled)),
+                dim(&"─".repeat(W - filled)),
                 (frac * 100.0) as u32,
                 dim(&format!("{}/{}", fmt::bytes(p.written), fmt::bytes(t)))
             )

@@ -1,7 +1,8 @@
-//! Colours and text styles. A soft palette in the spirit of Charm's Lip
-//! Gloss: a bright accent (the site's `branding.accent` when it has one),
-//! muted greys for secondary text, and one colour each for good, warning
-//! and bad. `NO_COLOR` and `--no-color` turn colour off everywhere.
+//! Colours and text styles, after DESIGN.md §6 (a palette in the spirit of
+//! Charm's Lip Gloss): violet is the accent, pink is kept for highlights
+//! such as "new" counts, muted greys carry secondary text, and there is one
+//! colour each for good, warning and bad. `NO_COLOR` and `--no-color` turn
+//! colour off everywhere; every state is also told by a mark or a word.
 
 use std::io::IsTerminal;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -24,6 +25,8 @@ pub fn color_on() -> bool {
 pub mod rgb {
     pub const PINK: (u8, u8, u8) = (0xF2, 0x5D, 0x94);
     pub const PURPLE: (u8, u8, u8) = (0x7D, 0x56, 0xF4);
+    /// Light violet: selected text, and the site pill's background.
+    pub const LILAC: (u8, u8, u8) = (0xC9, 0xB8, 0xFF);
     pub const MINT: (u8, u8, u8) = (0x04, 0xB5, 0x75);
     pub const AMBER: (u8, u8, u8) = (0xF5, 0xA5, 0x24);
     pub const RED: (u8, u8, u8) = (0xFF, 0x5F, 0x5F);
@@ -34,11 +37,13 @@ pub mod rgb {
     pub const INK: (u8, u8, u8) = (0x1A, 0x17, 0x24);
 }
 
-/// Colours for the TUI. `accent` follows the site's branding.
+/// Colours for the TUI. A site's own `branding.accent` only colours its
+/// dot on the sites screen, so every portal looks like Pelickan.
 #[derive(Debug, Clone, Copy)]
 pub struct Theme {
     pub accent: Color,
     pub accent2: Color,
+    pub soft: Color,
     pub good: Color,
     pub warn: Color,
     pub bad: Color,
@@ -55,12 +60,13 @@ fn c((r, g, b): (u8, u8, u8)) -> Color {
 }
 
 impl Theme {
-    pub fn new(accent: Option<(u8, u8, u8)>) -> Theme {
+    pub fn new() -> Theme {
         let color = std::env::var_os("NO_COLOR").is_none() && COLOR.load(Ordering::Relaxed);
         if !color {
             return Theme {
                 accent: Color::Reset,
                 accent2: Color::Reset,
+                soft: Color::Reset,
                 good: Color::Reset,
                 warn: Color::Reset,
                 bad: Color::Reset,
@@ -73,8 +79,9 @@ impl Theme {
             };
         }
         Theme {
-            accent: c(accent.unwrap_or(rgb::PINK)),
-            accent2: c(rgb::PURPLE),
+            accent: c(rgb::PURPLE),
+            accent2: c(rgb::PINK),
+            soft: c(rgb::LILAC),
             good: c(rgb::MINT),
             warn: c(rgb::AMBER),
             bad: c(rgb::RED),
@@ -116,15 +123,47 @@ impl Theme {
             Style::default().add_modifier(Modifier::REVERSED | Modifier::BOLD)
         }
     }
+    /// The site's pill: dark text on light violet.
     pub fn pill2(&self) -> Style {
         if self.color {
             Style::default()
-                .fg(self.text)
-                .bg(self.accent2)
+                .fg(self.ink)
+                .bg(self.soft)
                 .add_modifier(Modifier::BOLD)
         } else {
             Style::default().add_modifier(Modifier::BOLD)
         }
+    }
+    /// The selected row: bold light violet on the surface colour.
+    pub fn selected(&self) -> Style {
+        if self.color {
+            Style::default()
+                .fg(self.soft)
+                .bg(self.surface)
+                .add_modifier(Modifier::BOLD)
+        } else {
+            Style::default().add_modifier(Modifier::BOLD)
+        }
+    }
+    /// Background of the selected row, for the cells around its text.
+    pub fn row(&self, selected: bool) -> Style {
+        if selected && self.color {
+            Style::default().bg(self.surface)
+        } else {
+            Style::default()
+        }
+    }
+    pub fn good(&self) -> Style {
+        Style::default().fg(self.good)
+    }
+    pub fn warn(&self) -> Style {
+        Style::default().fg(self.warn)
+    }
+    pub fn bad(&self) -> Style {
+        Style::default().fg(self.bad)
+    }
+    pub fn soft_text(&self) -> Style {
+        Style::default().fg(self.soft)
     }
     pub fn border(&self, focused: bool) -> Style {
         if focused {
@@ -157,7 +196,7 @@ pub fn dim(s: &str) -> String {
 }
 
 pub fn accent(s: &str) -> String {
-    paint(s, rgb::PINK)
+    paint(s, rgb::PURPLE)
 }
 
 pub fn good(s: &str) -> String {
@@ -171,6 +210,9 @@ pub fn warn(s: &str) -> String {
 pub fn bad(s: &str) -> String {
     paint(s, rgb::RED)
 }
+
+/// Sparkline levels, low to high.
+pub const SPARK: [&str; 8] = ["▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"];
 
 /// Spinner frames (braille dots, as in Bubble Tea's default spinner).
 pub const SPINNER: [&str; 10] = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
