@@ -16,6 +16,7 @@ use std::time::{Duration, Instant};
 use anyhow::Result;
 use pelickan_core::ckan::SearchResult;
 use pelickan_core::fetch::{self, FetchClient, Progress, SitePolicy};
+use pelickan_core::filter::FileFilter;
 use pelickan_core::queue::{JobState, Queue};
 use pelickan_core::store::{Dirs, Sessions, Store};
 use pelickan_core::{probe, Collection, Dataset, DatasetQuery, Site, Template};
@@ -60,6 +61,11 @@ pub enum Screen {
 pub enum InputKind {
     Search,
     AddSite,
+    /// Plan sheet: name globs to keep, globs to drop, extensions, destination.
+    PlanNames,
+    PlanExclude,
+    PlanExts,
+    PlanDest,
 }
 
 #[derive(Debug, Clone)]
@@ -89,11 +95,82 @@ pub enum Overlay {
 #[derive(Debug, Clone)]
 pub struct BulkPlan {
     pub what: String,
+    /// What will be queued: `all` after the filters, with collisions suffixed.
     pub jobs: Vec<FileJob>,
+    /// Every file the search matched, before the sheet's filters.
+    pub all: Vec<FileJob>,
+    pub opts: PlanOpts,
     pub datasets: u64,
     pub bytes: u64,
     pub unknown: usize,
     pub new_hosts: Vec<String>,
+    /// Hosts already allowed, so the sheet can recount new ones as it filters.
+    pub policy: Option<SitePolicy>,
+}
+
+/// What the person typed on the plan sheet. Empty means "no filter".
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct PlanOpts {
+    pub names: String,
+    pub exclude: String,
+    pub exts: String,
+    /// Destination pattern (`get --to`); empty keeps the template's layout.
+    pub to: String,
+}
+
+fn words(s: &str) -> Vec<String> {
+    s.split(|c: char| c.is_whitespace() || c == ',')
+        .filter(|w| !w.is_empty())
+        .map(str::to_string)
+        .collect()
+}
+
+impl PlanOpts {
+    pub fn filter(&self) -> FileFilter {
+        FileFilter::new(&words(&self.names), &words(&self.exclude), &words(&self.exts))
+    }
+}
+
+impl BulkPlan {
+    pub fn new(
+        what: String,
+        all: Vec<FileJob>,
+        datasets: u64,
+        opts: PlanOpts,
+        policy: SitePolicy,
+    ) -> BulkPlan {
+        let mut p = BulkPlan {
+            what,
+            jobs: vec![],
+            all,
+            opts,
+            datasets,
+            bytes: 0,
+            unknown: 0,
+            new_hosts: vec![],
+            policy: Some(policy),
+        };
+        p.apply();
+        p
+    }
+
+    /// Recompute what would be queued from the sheet's filters.
+    pub fn apply(&mut self) {
+        let f = self.opts.filter();
+        let mut jobs: Vec<FileJob> = self.all.iter().filter(|j| f.matches(&j.label)).cloned().collect();
+        if !self.opts.to.trim().is_empty() {
+            let mut taken = std::collections::HashSet::new();
+            for j in &mut jobs {
+                j.dest = pelickan_core::paths::unique_path(std::mem::take(&mut j.dest), &mut taken);
+            }
+        }
+        self.bytes = jobs.iter().filter_map(|j| j.size.map(|s| s.bytes())).sum();
+        self.unknown = jobs.iter().filter(|j| j.size.is_none()).count();
+        if let Some(p) = &self.policy {
+            self.new_hosts = ops::new_hosts(p, &jobs);
+        }
+        self.jobs = jobs;
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -176,6 +253,10 @@ pub struct App {
     /// The stored download queue (`queue.db`); None if it cannot be opened.
     pub queue: Option<Queue>,
     req_plan: u64,
+    /// The plan sheet's filters and destination, kept while it re-plans.
+    plan_opts: PlanOpts,
+    /// The sheet shown before a re-plan, put back if the new one finds nothing.
+    prev_plan: Option<BulkPlan>,
     plan_task: Option<tokio::task::JoinHandle<()>>,
     pub dl_sel: usize,
     pub toast: Option<(String, ToastKind, Instant)>,
@@ -297,6 +378,8 @@ impl App {
             req_plan: 0,
             plan_task: None,
             dl_sel: 0,
+            plan_opts: PlanOpts::default(),
+            prev_plan: None,
             toast: None,
             tick: 0,
             speed_hist: VecDeque::new(),
@@ -585,7 +668,11 @@ impl App {
         if let Some(h) = self.plan_task.take() {
             h.abort();
         }
+        if let Some(Overlay::ConfirmBulk(p)) = self.overlay.take() {
+            self.prev_plan = Some(*p);
+        }
         self.overlay = Some(Overlay::Planning { page: 0, pages: 0 });
+        let to = self.plan_opts.to.trim().to_string();
         let root = self.dirs.downloads.join(ops::site_dir(&site.template));
         let (col, text, filters) = (
             self.collection.clone(),
@@ -599,7 +686,7 @@ impl App {
                 text: (!text.trim().is_empty()).then_some(text.as_str()),
                 filters,
                 since: None,
-                to: None,
+                to: (!to.is_empty()).then_some(to.as_str()),
             };
             let ptx = tx.clone();
             let r = ops::plan_bulk(&site, &root, &q, u64::MAX, &|_| true, |p, n| {
@@ -773,13 +860,14 @@ impl App {
                     return;
                 }
                 self.overlay = None;
+                let prev = self.prev_plan.take();
                 let (jobs, datasets) = match r {
                     Ok(x) => x,
-                    Err(e) => return self.toast(e, ToastKind::Bad),
+                    Err(e) => return self.keep_sheet(prev, e),
                 };
                 let Some(site) = self.site.clone() else { return };
                 if jobs.is_empty() {
-                    return self.toast("Nothing to get in these matches", ToastKind::Info);
+                    return self.keep_sheet(prev, "Nothing to get in these matches".into());
                 }
                 let policy = SitePolicy::from_template(&site.template, &self.approved_hosts());
                 let what = match (&self.collection, self.query.trim()) {
@@ -788,14 +876,10 @@ impl App {
                     (None, "") => "every dataset".to_string(),
                     (None, q) => format!("“{q}”"),
                 };
-                self.overlay = Some(Overlay::ConfirmBulk(Box::new(BulkPlan {
-                    what,
-                    datasets,
-                    bytes: jobs.iter().filter_map(|j| j.size.map(|s| s.bytes())).sum(),
-                    unknown: jobs.iter().filter(|j| j.size.is_none()).count(),
-                    new_hosts: ops::new_hosts(&policy, &jobs),
-                    jobs,
-                })));
+                let opts = self.plan_opts.clone();
+                self.overlay = Some(Overlay::ConfirmBulk(Box::new(BulkPlan::new(
+                    what, jobs, datasets, opts, policy,
+                ))));
             }
             Msg::Planned(..) => {}
             Msg::Finished(i, o) => {
@@ -832,6 +916,29 @@ impl App {
                 }
             }
         }
+    }
+
+    /// A re-plan found nothing or failed: say so, and put the old sheet back.
+    fn keep_sheet(&mut self, prev: Option<BulkPlan>, why: String) {
+        if let Some(p) = prev {
+            self.plan_opts = p.opts.clone();
+            self.overlay = Some(Overlay::ConfirmBulk(Box::new(p)));
+        }
+        self.toast(why, ToastKind::Warn);
+    }
+
+    /// Open the one-line editor for a plan sheet field.
+    fn edit_plan_field(&mut self, kind: InputKind) {
+        let Some(Overlay::ConfirmBulk(p)) = &self.overlay else {
+            return;
+        };
+        let cur = match kind {
+            InputKind::PlanNames => p.opts.names.clone(),
+            InputKind::PlanExclude => p.opts.exclude.clone(),
+            InputKind::PlanExts => p.opts.exts.clone(),
+            _ => p.opts.to.clone(),
+        };
+        self.input = Some((kind, cur));
     }
 
     fn retry_failed(&mut self) {
@@ -895,7 +1002,11 @@ impl App {
     /// "Get everything here": every match on a list, every file on a dataset.
     fn get_everything(&mut self) {
         match self.screen() {
-            Screen::Datasets if self.site.is_some() => self.plan_all(),
+            Screen::Datasets if self.site.is_some() => {
+                self.plan_opts = PlanOpts::default();
+                self.prev_plan = None;
+                self.plan_all();
+            }
             _ => self.get_here(true),
         }
     }
@@ -1050,11 +1161,18 @@ impl App {
                     }
                 }
                 Overlay::ConfirmBulk(plan) => match k.code {
-                    KeyCode::Char('y') | KeyCode::Char('Y') | KeyCode::Enter => {
+                    KeyCode::Char('n') => self.edit_plan_field(InputKind::PlanNames),
+                    KeyCode::Char('e') => self.edit_plan_field(InputKind::PlanExclude),
+                    KeyCode::Char('t') => self.edit_plan_field(InputKind::PlanExts),
+                    KeyCode::Char('d') => self.edit_plan_field(InputKind::PlanDest),
+                    KeyCode::Char('y') | KeyCode::Enter => {
+                        if plan.jobs.is_empty() {
+                            return self.toast("The filters leave no files", ToastKind::Warn);
+                        }
                         self.overlay = None;
                         self.queue(plan.jobs);
                     }
-                    KeyCode::Char('n') | KeyCode::Char('N') | KeyCode::Esc | KeyCode::Char('q') => {
+                    KeyCode::Esc | KeyCode::Char('q') => {
                         self.overlay = None;
                         self.toast("Nothing queued", ToastKind::Info);
                     }
@@ -1161,6 +1279,27 @@ impl App {
                     let r = probe::probe(&text).await.map(Box::new).map_err(|e| e.to_string());
                     let _ = tx.send(Msg::Probed(r));
                 });
+            }
+            InputKind::PlanNames | InputKind::PlanExclude | InputKind::PlanExts | InputKind::PlanDest => {
+                let Some(Overlay::ConfirmBulk(p)) = &mut self.overlay else {
+                    return;
+                };
+                match kind {
+                    InputKind::PlanNames => p.opts.names = text,
+                    InputKind::PlanExclude => p.opts.exclude = text,
+                    InputKind::PlanExts => p.opts.exts = text,
+                    _ => {
+                        if p.opts.to.trim() == text.trim() {
+                            return;
+                        }
+                        p.opts.to = text;
+                        self.plan_opts = p.opts.clone();
+                        // The pattern changes every path: walk the pages again.
+                        return self.plan_all();
+                    }
+                }
+                p.apply();
+                self.plan_opts = p.opts.clone();
             }
             InputKind::Search => {
                 if self.site.is_none() {
@@ -1497,10 +1636,13 @@ mod tests {
                 Overlay::ConfirmBulk(Box::new(BulkPlan {
                     what: "“annual report”".into(),
                     jobs: vec![],
+                    all: vec![],
+                    opts: PlanOpts::default(),
                     datasets: 864,
                     bytes: 3 << 30,
                     unknown: 2,
                     new_hosts: vec!["files.example.org".into()],
+                    policy: None,
                 })),
             ] {
                 app.overlay = Some(o);
@@ -1593,23 +1735,73 @@ mod tests {
         let mut app = App::blank(&g, tx).unwrap();
         let t = pelickan_core::registry::bundled("au.qld.gsq-reports").unwrap();
         app.site = Some(Arc::new(Site::new(t)));
-        let plan = BulkPlan {
-            what: "“report”".into(),
-            jobs: vec![job(dir.path(), "a.pdf"), job(dir.path(), "b.pdf")],
-            datasets: 2,
-            bytes: 0,
-            unknown: 2,
-            new_hosts: vec![],
-        };
+        let jobs = vec![job(dir.path(), "a.pdf"), job(dir.path(), "b.pdf")];
+        let plan = BulkPlan::new(
+            "“report”".into(),
+            jobs,
+            2,
+            PlanOpts::default(),
+            SitePolicy::from_template(
+                &pelickan_core::registry::bundled("au.qld.gsq-reports").unwrap(),
+                &[],
+            ),
+        );
         let key = |c| KeyEvent::new(KeyCode::Char(c), KeyModifiers::NONE);
         app.overlay = Some(Overlay::ConfirmBulk(Box::new(plan.clone())));
-        app.on_key(key('n'));
+        app.on_key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
         assert!(app.overlay.is_none() && app.downloads.is_empty());
         assert!(app.queue.as_ref().unwrap().list(None, &[]).unwrap().is_empty());
         app.overlay = Some(Overlay::ConfirmBulk(Box::new(plan)));
         app.on_key(key('y'));
         assert_eq!(app.downloads.len(), 2);
         assert_eq!(app.queue.as_ref().unwrap().list(None, &[]).unwrap().len(), 2);
+    }
+
+    #[tokio::test]
+    async fn plan_sheet_filters_live_and_queues_the_kept_files() {
+        let dir = tempfile::tempdir().unwrap();
+        let g = globals(dir.path());
+        let (tx, _rx) = mpsc::unbounded_channel();
+        let mut app = App::blank(&g, tx).unwrap();
+        let t = pelickan_core::registry::bundled("au.qld.gsq-reports").unwrap();
+        app.site = Some(Arc::new(Site::new(t.clone())));
+        let plan = BulkPlan::new(
+            "“report”".into(),
+            vec![
+                job(dir.path(), "a.pdf"),
+                job(dir.path(), "b.csv"),
+                job(dir.path(), "c.pdf"),
+            ],
+            3,
+            PlanOpts::default(),
+            SitePolicy::from_template(&t, &[]),
+        );
+        app.overlay = Some(Overlay::ConfirmBulk(Box::new(plan)));
+        let key = |c| KeyEvent::new(KeyCode::Char(c), KeyModifiers::NONE);
+        app.on_key(key('t'));
+        for c in "pdf".chars() {
+            app.on_key(key(c));
+        }
+        app.on_key(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
+        let Some(Overlay::ConfirmBulk(p)) = &app.overlay else {
+            panic!("sheet closed")
+        };
+        assert_eq!((p.jobs.len(), p.all.len()), (2, 3));
+        assert!(render(&mut app, 100, 30).contains("2 files of 3"));
+        // Filters that leave nothing do not queue.
+        app.on_key(key('e'));
+        for c in "*".chars() {
+            app.on_key(key(c));
+        }
+        app.on_key(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
+        app.on_key(key('y'));
+        assert!(app.downloads.is_empty() && app.overlay.is_some());
+        // Clearing the exclusion queues the two PDFs.
+        app.on_key(key('e'));
+        app.on_key(KeyEvent::new(KeyCode::Backspace, KeyModifiers::NONE));
+        app.on_key(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
+        app.on_key(key('y'));
+        assert_eq!(app.downloads.len(), 2);
     }
 
     #[tokio::test]

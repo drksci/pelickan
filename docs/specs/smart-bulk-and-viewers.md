@@ -142,7 +142,7 @@ People should always be able to tell what is happening under the hood without a 
 
 ## F. UX summary
 
-**TUI.** `a` opens Activity ([section J](#j-activity-screen)); `w` watches the current search. `g` gets, as today. On a search result list, `G` opens the plan screen; there `n` edits name patterns, `t` the extensions, `d` the destination, `c` the conversion, `↵` starts. Each line shows live counts ("212 files → 61 after filters"). `v` opens the viewer for the current file; `m` prints and opens the map link. Same plan screen for CLI `--dry-run`.
+**TUI.** `a` opens Activity ([section J](#j-activity-screen)); `w` watches the current search. `g` gets, as today. On a search result list, `G` opens the plan screen; there `n` edits name patterns, `e` the leave-out patterns, `t` the extensions, `d` the destination, `c` the conversion (task 8), `↵` starts. Name, leave-out and type edits recount in memory; a new destination walks the pages again (the paths change), and the old sheet comes back if that finds nothing. Each line shows live counts ("212 files → 61 after filters"). `v` opens the viewer for the current file; `m` prints and opens the map link. Same plan screen for CLI `--dry-run`.
 
 **App.** The plan is a sheet with four sections (Which files, Where, What format, Summary) and a live file list under it, grouped by series. Chips for common types (Documents, Tables, Images, Maps), a text field for name patterns with a "matches 61 of 212" hint, a folder picker plus a destination pattern field with a preview of the first three paths. The viewer is a split pane on desktop and a full screen on phones; swiping pages through results.
 
@@ -174,7 +174,7 @@ Model and effort follow [working rules](../HANDOVER.md): Sonnet by default, Haik
 |---|---|---|
 | 1 | **Filename and type filters**: `filter.rs`, `--name`, `--exclude`, `--ext`, plan shows counts. *Built with this spec.* | Sonnet, low |
 | 2 | **Destination template**: `file.stem`, `file.ext`, `resource.format`; `--to`; collision suffix. *Built with this spec.* | Sonnet, medium |
-| 3 | TUI plan screen with the same filters and destination (waits for the `G` thread) | Sonnet, medium |
+| 3 | TUI plan sheet with the same filters and destination. *Built (`b` on a search).* | Sonnet, medium |
 | 4 | `geo.rs`: extent from `spatial`, map links, `show --map`; TUI `m` | Haiku, low |
 | 5 | Viewer trait; table viewer (CSV/TSV) in TUI and a `pelickan preview` command | Sonnet, medium |
 | 6 | More placeholders and filters (`dataset.title`, `dataset.year`, `resource.index`, `lower`, `upper`); `--latest`, `--max-size` | Sonnet, low |
