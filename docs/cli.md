@@ -165,7 +165,7 @@ Rules: `↵` does the main thing on every screen; `esc` always goes back; arrows
 | `↑↓` `jk`, `PgUp` `PgDn` `Home` `End` | Move |
 | `/` | Search the site, or within the list |
 | `g` | Get the selected file, the ticked files or the selected dataset |
-| `b` | Get everything: all files of the dataset, or every match of the search (asks first) |
+| `b` | Get everything: all files of the dataset, or every match of the search. On a search it opens the plan sheet: `n` names, `e` leave out, `t` types, `d` destination pattern, each with a live count and size; `↵` queues, `esc` cancels |
 | `␣` `a` | Tick a file, tick all (dataset page); `␣` toggles a filter |
 | `tab` | List and filter pane |
 | `]` `[` | Next and previous page (`n` `p` still work) |

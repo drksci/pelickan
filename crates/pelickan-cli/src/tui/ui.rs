@@ -806,6 +806,22 @@ fn draw_input(f: &mut Frame, app: &App, area: Rect, kind: InputKind, buf: &str) 
             "Add a portal".to_string(),
             "Paste a CKAN portal address, e.g. demo.ckan.org • ↵ add • esc cancel",
         ),
+        InputKind::PlanNames => (
+            "Keep files named".to_string(),
+            "Globs, e.g. *annual* *journal* • empty keeps all • ↵ set",
+        ),
+        InputKind::PlanExclude => (
+            "Leave out files named".to_string(),
+            "Globs, e.g. *draft* • wins over the names above • ↵ set",
+        ),
+        InputKind::PlanExts => (
+            "Keep these types".to_string(),
+            "Extensions, e.g. pdf csv • empty keeps all • ↵ set",
+        ),
+        InputKind::PlanDest => (
+            "Save into".to_string(),
+            "e.g. {dataset.name}/ or /data/mines/ • empty = usual • ↵ set",
+        ),
     };
     let r = centered(area, 72, 5);
     f.render_widget(Clear, r);
@@ -1253,46 +1269,73 @@ fn draw_planning(f: &mut Frame, app: &App, area: Rect, page: u64, pages: u64) {
 
 fn draw_confirm_bulk(f: &mut Frame, app: &App, area: Rect, p: &super::BulkPlan) {
     let t = &app.theme;
-    let r = centered(area, 72, 11 + p.new_hosts.len().min(2) as u16);
+    let r = centered(area, 78, 15 + p.new_hosts.len().min(2) as u16);
     f.render_widget(Clear, r);
-    let block = panel(t, "Get every match?", true).padding(Padding::new(2, 2, 1, 0));
+    let block = panel(t, "Plan: get every match", true).padding(Padding::new(2, 2, 1, 0));
     let inner = block.inner(r);
     f.render_widget(block, r);
+    let w = inner.width as usize;
     let n = p.jobs.len() as u64;
+    let total = p.all.len() as u64;
     let size = if p.unknown > 0 {
         format!("{} + {} of unknown size", fmt::bytes(p.bytes), p.unknown)
     } else {
         fmt::bytes(p.bytes)
     };
-    let mut lines = vec![
-        Line::from(Span::styled(
-            fmt::truncate(&p.what, inner.width as usize),
-            t.bold_accent(),
-        )),
-        Line::raw(""),
+    // One editable line: key, label, value (or its default in faint).
+    let field = |key: &'static str, label: &'static str, val: &str, empty: &'static str| {
+        let (text, style) = if val.trim().is_empty() {
+            (empty.to_string(), t.faint())
+        } else {
+            (val.trim().to_string(), t.text())
+        };
         Line::from(vec![
-            Span::styled(
-                format!("{} file{}", fmt::count(n), if n == 1 { "" } else { "s" }),
-                t.title(),
-            ),
-            Span::styled(
-                format!(
-                    " from {} dataset{} · {size}",
-                    fmt::count(p.datasets),
-                    if p.datasets == 1 { "" } else { "s" }
-                ),
-                t.text(),
-            ),
-        ]),
-        Line::from(Span::styled(
-            format!("into {}", app.dirs.downloads.display()),
-            t.faint(),
-        )),
-        Line::from(Span::styled(
-            "Queued first, so a restart carries on where it stopped.",
-            t.dim(),
-        )),
+            Span::styled(key, t.accent()),
+            Span::styled(format!("  {label:<14}"), t.dim()),
+            Span::styled(fmt::truncate(&text, w.saturating_sub(20)), style),
+        ])
+    };
+    let mut lines = vec![
+        Line::from(Span::styled(fmt::truncate(&p.what, w), t.bold_accent())),
+        Line::raw(""),
+        field("n", "Names", &p.opts.names, "all files"),
+        field("e", "Leave out", &p.opts.exclude, "nothing"),
+        field("t", "Types", &p.opts.exts, "all types"),
+        field("d", "Save into", &p.opts.to, "the portal's usual folders"),
+        Line::from(Span::styled("─".repeat(w), t.faint())),
     ];
+    let count_style = if n == 0 { t.warn() } else { t.title() };
+    let mut count = vec![Span::styled(
+        format!("{} file{}", fmt::count(n), if n == 1 { "" } else { "s" }),
+        count_style,
+    )];
+    if n != total {
+        count.push(Span::styled(format!(" of {}", fmt::count(total)), t.dim()));
+    }
+    count.push(Span::styled(
+        format!(
+            " from {} dataset{} · {size}",
+            fmt::count(p.datasets),
+            if p.datasets == 1 { "" } else { "s" }
+        ),
+        t.text(),
+    ));
+    lines.push(Line::from(count));
+    // Where the first file goes, so a pattern can be checked by eye.
+    match p.jobs.first() {
+        Some(j) => lines.push(Line::from(Span::styled(
+            format!("e.g. {}", j.dest.display()),
+            t.faint(),
+        ))),
+        None => lines.push(Line::from(Span::styled(
+            "These filters leave no files. Change them, or esc.",
+            t.warn(),
+        ))),
+    }
+    lines.push(Line::from(Span::styled(
+        "Queued first, so a restart carries on where it stopped.",
+        t.dim(),
+    )));
     for h in p.new_hosts.iter().take(2) {
         lines.push(Line::from(Span::styled(
             format!("! files on {h}: you will be asked about it next"),
@@ -1300,7 +1343,10 @@ fn draw_confirm_bulk(f: &mut Frame, app: &App, area: Rect, p: &super::BulkPlan) 
         )));
     }
     lines.push(Line::raw(""));
-    lines.push(key_hints(t, &[("y", "queue them all"), ("n", "cancel")]));
+    lines.push(key_hints(
+        t,
+        &[("↵", "queue them"), ("n e t d", "edit"), ("esc", "cancel")],
+    ));
     f.render_widget(Paragraph::new(lines), inner);
 }
 
