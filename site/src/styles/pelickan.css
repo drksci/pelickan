@@ -201,3 +201,10 @@ nav.sidebar a { border-radius: 6px; }
 .pk-pane.phone img { width: auto; max-width: 15rem; max-height: 30rem; border: 1px solid #d4d4d8 !important; border-radius: 22px !important; box-shadow: 0 14px 30px -16px rgb(0 0 0 / 0.4); }
 @media (prefers-reduced-motion: no-preference) { .pk-pane { animation: pk-in 0.18s ease-out; } }
 @keyframes pk-in { from { opacity: 0; transform: translateY(2px); } }
+
+/* Never scroll the page sideways: grid children may shrink, code scrolls inside its box, images fit. */
+.pk-step > *, .pk-step-media, .pk-step-text, .pk-steps > * { min-width: 0; }
+.sl-markdown-content pre, .pk-step pre { max-width: 100%; overflow-x: auto; }
+.sl-markdown-content :not(pre) > code { overflow-wrap: anywhere; }
+.sl-markdown-content img, .pk-step img, .pk-pane img { max-width: 100%; height: auto; }
+.pk-step-media pre { margin-top: 1rem; }

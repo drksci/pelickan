@@ -789,7 +789,7 @@ async fn run_jobs(
             let mut cb = |p: Progress| {
                 if tty && last.elapsed().as_millis() > 120 {
                     last = std::time::Instant::now();
-                    eprint!("\r\x1b[2K  {} {}", bar(p), dim(&fmt::truncate(&label, 50)));
+                    eprint!("\r\x1b[2K  {} {}", bar(p), dim(&fmt::truncate_middle(&label, 50)));
                 }
             };
             let outcome = ops::run_job(&client, &policy, session.as_ref(), &job, &mut cb).await;
@@ -814,7 +814,11 @@ async fn run_jobs(
                 serde_json::to_string(&outcome_json(&job, &outcome)).expect("json")
             );
         } else {
-            ctx.say(outcome_line(&job, &outcome));
+            ctx.say(outcome_line(
+                &job,
+                &outcome,
+                &ops::portal_page(site, &job.dataset_name),
+            ));
         }
         match outcome {
             Outcome::Done { .. } | Outcome::AlreadyThere => {}
@@ -895,8 +899,11 @@ async fn queue_cmd(ctx: &Ctx, action: QueueAction) -> Result<u8> {
                     "  {}  {}  {}  {}",
                     pad(&state_word(j.state), 10),
                     pad(&dim(&j.site_id), 18),
-                    fmt::truncate(&j.label, 50),
-                    j.error.as_deref().map(dim).unwrap_or_default()
+                    fmt::truncate_middle(&j.label, 50),
+                    j.error
+                        .as_deref()
+                        .map(|e| dim(&fetch::redact_urls(e)))
+                        .unwrap_or_default()
                 ));
             }
             if !all && jobs.len() > 40 {
@@ -976,8 +983,8 @@ fn bar(p: Progress) -> String {
     }
 }
 
-fn outcome_line(job: &FileJob, o: &Outcome) -> String {
-    let name = fmt::truncate(&job.label, 60);
+fn outcome_line(job: &FileJob, o: &Outcome, page: &str) -> String {
+    let name = fmt::truncate_middle(&job.label, 60);
     match o {
         Outcome::Done { bytes, resumed_from } => format!(
             "{} {}  {}{}",
@@ -1005,9 +1012,7 @@ fn outcome_line(job: &FileJob, o: &Outcome) -> String {
                 "{} {}  {}",
                 bad("✗"),
                 name,
-                bad(&format!(
-                    "not available through the API (HTTP {status}); view it on the portal"
-                ))
+                bad(&ops::unavailable_text(*status, page))
             )
         }
         Outcome::NoLink => format!("{} {}  {}", bad("✗"), name, bad("no link")),
