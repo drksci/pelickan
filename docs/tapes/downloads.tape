@@ -17,7 +17,7 @@ Enter
 Sleep 5s
 Enter
 Sleep 5s
-Type "G"
+Type "b"
 Sleep 1.5s
 Type "y"
 Sleep 2s

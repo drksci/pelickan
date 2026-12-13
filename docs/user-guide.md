@@ -28,7 +28,7 @@ The home screen lists the portal's collections with how many datasets each holds
 
 ## 5. Get files
 
-`g` gets: the selected file, the ticked files, or (from a list) the whole dataset. `G` gets every file of the dataset. Files land in your download folder in a tidy layout, such as `gsq/<report type>/<report id>/<file>`, and interrupted downloads resume.
+`g` gets: the selected file, the ticked files, or (from a list) the whole dataset. `b` gets every file of the dataset (from a list, every match). `:` opens a command palette with every action. Files land in your download folder in a tidy layout, such as `gsq/<report type>/<report id>/<file>`, and interrupted downloads resume.
 
 ![Downloads](images/tui-downloads.png)
 
@@ -45,7 +45,7 @@ The home screen lists the portal's collections with how many datasets each holds
 | `tab` | Move between the list and the filters |
 | `␣` | Tick a file, or toggle a filter |
 | `a` | Tick all files; on the site picker, add a portal |
-| `g` / `G` | Get the selection / every file of the dataset |
+| `g` / `b` | Get the selection / everything (every file, or every match) |
 | `n` `p` | Next and previous page |
 | `t` | Downloads |
 | `r` | Refresh; in downloads, retry |
