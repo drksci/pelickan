@@ -99,7 +99,7 @@ Every feature Pelickan is specified to have, and where it lives. "App" means the
 | Feature | Where |
 |---|---|
 | Get one file, ticked files (`Space` ticks, `g` gets), a whole dataset, or a whole collection | App, TUI; `pelickan get` |
-| Get a series: every dataset in a search result or a filtered list in one go ("Get all 214"), with the same preflight and file-type filter | Dataset list and search results; `pelickan get --search <query>` |
+| Get a series: every dataset in a search or collection in one go, with a dry-run plan, a stored queue that resumes, and `--formats` to take only PDFs | Dataset list and search results; `pelickan get --query <text> --formats pdf`, `pelickan queue run` |
 | **Get** on a dataset fetches its primary files (`files.primary`), pre-ticked; **Get all** fetches everything; named presets from `files.presets` | Dataset page |
 | Noise files collapsed under "Other files" (`files.hide`) | Dataset page |
 | Small gets start at once with an Undo toast; large ones go through the preflight | All |

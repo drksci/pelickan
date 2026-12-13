@@ -21,7 +21,7 @@ Stories that shaped Pelickan, written from the point of view of the person doing
 5. **Ask across the documents (optional).** With an AI provider connected, "Which years does the journal report gold output for the Alpha mine, and how much?" comes back as a table with a page citation for every number, so each figure can be checked against the scan.
 6. **Take it with them.** Export the hits as CSV, or the whole library index, to carry on in a spreadsheet.
 
-**Features it needs.** Get a search result or collection as a series ([Getting files](features.md#getting-files)); text extraction, OCR and full-text search of downloaded files, and Ask over them ([Library](features.md#library-full-text-search-of-what-you-got)). Status: browsing and search work in the terminal today; series gets, the library and OCR are on the [roadmap](roadmap.md).
+**Features it needs.** Get a search result or collection as a series ([Getting files](features.md#getting-files), built in the terminal); text extraction, OCR and full-text search of downloaded files, and Ask over them ([Library](features.md#library-full-text-search-of-what-you-got)). Status: browsing, search and series gets (`pelickan get --query … --formats pdf`, with a resumable queue) work in the terminal today; the library and OCR are on the [roadmap](roadmap.md).
 
 ## Keep a mirror of a collection current
 

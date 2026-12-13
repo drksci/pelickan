@@ -102,6 +102,15 @@ pub enum Command {
         /// Get every dataset in this collection instead.
         #[arg(long, value_name = "SLUG")]
         collection: Option<String>,
+        /// Get every dataset that matches this search (with or without --collection).
+        #[arg(long, value_name = "TEXT")]
+        query: Option<String>,
+        /// With a search: filter as field=value (repeatable), e.g. res_format=PDF.
+        #[arg(long = "filter", value_name = "FIELD=VALUE")]
+        filters: Vec<String>,
+        /// With a search: only datasets modified since this date (YYYY-MM-DD).
+        #[arg(long)]
+        since: Option<String>,
         /// Only these formats, e.g. pdf,las.
         #[arg(long, value_delimiter = ',')]
         formats: Vec<String>,
@@ -111,9 +120,14 @@ pub enum Command {
         /// Files at a time (capped by the site's limit).
         #[arg(long, default_value_t = 2)]
         parallel: usize,
-        /// With --collection: at most this many datasets.
+        /// With a collection or search: at most this many datasets.
         #[arg(long)]
         limit: Option<u64>,
+    },
+    /// The stored download queue: what is waiting, resuming it, clearing it.
+    Queue {
+        #[command(subcommand)]
+        action: Option<QueueAction>,
     },
     /// Hold, show or forget a portal session you cleared in your browser.
     Session {
@@ -170,6 +184,27 @@ pub enum SitesAction {
 }
 
 #[derive(Subcommand, Debug)]
+pub enum QueueAction {
+    /// Show what is queued, failed or waiting for you (the default).
+    List {
+        /// Show every file, not the first 40.
+        #[arg(long)]
+        all: bool,
+    },
+    /// Get everything still waiting, picking up where a stopped run left off.
+    Run {
+        /// Files at a time (capped by each site's limit).
+        #[arg(long, default_value_t = 2)]
+        parallel: usize,
+    },
+    /// Forget finished files; with --all, forget everything.
+    Clear {
+        #[arg(long)]
+        all: bool,
+    },
+}
+
+#[derive(Subcommand, Debug)]
 pub enum SessionAction {
     /// Whether a session is held for a site.
     Status { site: Option<String> },
@@ -193,6 +228,14 @@ pub enum TemplateAction {
 }
 
 fn main() -> ExitCode {
+    // `pelickan queue | head` should end quietly, not with a panic message.
+    let default_hook = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        if info.to_string().contains("Broken pipe") {
+            std::process::exit(0);
+        }
+        default_hook(info);
+    }));
     let cli = Cli::parse();
     style::init_color(cli.global.no_color);
     let rt = tokio::runtime::Builder::new_multi_thread()

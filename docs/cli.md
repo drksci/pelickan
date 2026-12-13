@@ -60,13 +60,15 @@ Text preview: PDF text with page numbers, aligned tables, LAS headers and curves
 
 ### `pelickan get <target>`
 
-Target is a file (`<dataset>/<file>`), a dataset or a collection (`--collection <slug>`). A dataset target fetches its primary files (`files.primary`); `--all` fetches every file and `--preset "Logs (LAS)"` uses a template preset. Runs the preflight: count, total size where known, free space, any new hosts. `--formats pdf,las` limits by format, `--dry-run` prints the plan, `--parallel N`, `--limit-rate 2M`. Interrupted gets resume on the next run.
+Target is a file (`<dataset>/<file>`), a dataset, a collection (`--collection <slug>`) or a search (`--query <text>`, with optional `--filter field=value` and `--since YYYY-MM-DD`; it can be combined with `--collection`). A collection or search gets every file of every match, paging through the results at the site's page size: `pelickan get --site gsq --query "annual report" --formats pdf --dry-run` prints the plan (datasets, files, size, new hosts), and the same without `--dry-run` queues all of it. `--limit N` stops after N datasets. `--filter` narrows which datasets match; `--formats` narrows which files are taken from them. A dataset target fetches its primary files (`files.primary`); `--all` fetches every file and `--preset "Logs (LAS)"` uses a template preset. Runs the preflight: count, total size where known, free space, any new hosts. `--formats pdf,las` limits by format, `--dry-run` prints the plan, `--parallel N`, `--limit-rate 2M`. Interrupted gets resume on the next run.
+
+Every get writes its plan to a stored queue (`queue.db` in the data folder, SQLite) before it starts, and records how each file ends. If a long get is stopped, `pelickan queue run` picks up what is left without planning it again.
+
+### `pelickan queue [list | run | clear]`
+
+`queue` (or `queue list`) shows counts by state and the files that are not done: `queued`, `failed`, `needs you` (the portal wants a person) and `new host` (a host you have not allowed; run `pelickan get` on it to be asked). `queue run` gets everything still waiting, site by site, with `--parallel N`. `queue clear` forgets finished files, `queue clear --all` everything. `--site` limits any of them to one site.
 
 A file whose portal asks for a person ([File fetch](architecture.md#file-fetch)) uses the desktop app's session for that site, or one set with `pelickan session set`. With neither, the get stops at that file with exit code 7. `--browser` instead opens each such file in the system browser and watches the download folder.
-
-### `pelickan get --search <query>`
-
-Planned ([Library](features.md#library-full-text-search-of-what-you-got)). Gets every dataset in a site search, a series, with the usual preflight. Combine with `--collection <c>`, `--format pdf` and `--since <date>`. `--dry-run` prints the preflight and exits.
 
 ### `pelickan text [path]`
 

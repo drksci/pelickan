@@ -53,7 +53,7 @@ Then run `pelickan`. Prefer a plain download? Every build is on the [releases pa
 |---|---|
 | **Browse any CKAN portal** *(Built)* | Collections, datasets and files with counts, filters and search, in the portal's own words. Paste any CKAN address and it works. |
 | **Get files** *(Built)* | One file, a dataset or a collection, with resume and a prompt before it fetches from a host the portal does not list. |
-| **Get a whole series** *(Planned)* | Every result of a search in one step, with a preflight showing size and free space. |
+| **Get a whole series** *(Built, terminal)* | Every result of a search in one step: a dry-run plan, then a queue that resumes if it is stopped. |
 | **Search every page you got** *(Planned)* | Downloaded PDFs and scans go into a local full-text library, with on-device OCR for old scans. |
 | **Watch and mirror** *(Planned)* | Be told what is new in a collection, and keep a folder in sync with only what changed. |
 | **Ask, optionally** *(Planned)* | Connect OpenRouter, an API key or a local model to ask in plain language and get cited answers. Nothing is sent to an AI provider unless you connect one. |
@@ -64,7 +64,7 @@ Then run `pelickan`. Prefer a plain download? Every build is on the [releases pa
 
 A local researcher is piecing together the production history of old mines in one district. The figures are in two series on a state geological survey's portal: every issue of the government mining journal and every annual report of the old mines department, a couple of hundred scanned documents. Today that means opening each page, saving each file and searching each PDF one at a time, and the oldest scans cannot be searched at all.
 
-With Pelickan they search the portal once, press **Get all**, and leave it. The files land in one tidy folder, the scans are read on their own computer, and a search for a mine's name lists every page that mentions it. The [full story](docs/use-cases.md#compile-a-historic-record-from-a-report-series) says which parts exist today: browsing and search do; series gets and the library are on the [roadmap](docs/roadmap.md).
+With Pelickan they search the portal once, press **Get all**, and leave it. The files land in one tidy folder, the scans are read on their own computer, and a search for a mine's name lists every page that mentions it. The [full story](docs/use-cases.md#compile-a-historic-record-from-a-report-series) says which parts exist today: browsing, search and series gets work in the terminal today; the searchable library and OCR are on the [roadmap](docs/roadmap.md).
 
 ## The terminal app, built
 
