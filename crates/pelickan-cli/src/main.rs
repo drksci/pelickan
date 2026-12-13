@@ -75,6 +75,12 @@ pub enum Command {
         #[arg(long)]
         limit: Option<usize>,
     },
+    /// What is on this portal: dataset count, top organisations and formats.
+    Stats {
+        /// Ask the portal again instead of using today's saved overview.
+        #[arg(long)]
+        refresh: bool,
+    },
     /// Search the whole site on the server.
     Search {
         /// Search words (Solr syntax works too).

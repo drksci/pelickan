@@ -101,9 +101,18 @@ pub async fn run(g: Global, cmd: Command) -> Result<u8> {
                         " with no template"
                     }
                 );
+                let site = Site::new(t.clone());
                 store.install(t, if bundled { "registry" } else { "probe" });
                 store.save()?;
                 g.site = Some(id);
+                // First connect: a few lines on what is here (best effort).
+                if !g.quiet && !g.json {
+                    if let Ok(st) = pelickan_core::stats::get(&site, &dirs.data).await {
+                        for l in st.lines() {
+                            eprintln!("  {}", dim(&l));
+                        }
+                    }
+                }
             }
         }
     }
@@ -111,6 +120,7 @@ pub async fn run(g: Global, cmd: Command) -> Result<u8> {
     match cmd {
         Command::Sites { action } => sites(&ctx, action.unwrap_or(SitesAction::List)).await,
         Command::List { sort, limit } => list(&ctx, &sort, limit).await,
+        Command::Stats { refresh } => stats(&ctx, refresh).await,
         Command::Search { query, opts } => {
             let q = query.join(" ");
             datasets(&ctx, None, (!q.trim().is_empty()).then_some(q.as_str()), &opts).await
@@ -298,6 +308,31 @@ fn confirm(question: &str, default_yes: bool) -> Result<bool> {
     } else {
         a == "y" || a == "yes"
     })
+}
+
+/// The overview, from today's saved copy unless `refresh`.
+async fn load_stats(ctx: &Ctx, site: &Site, refresh: bool) -> Result<pelickan_core::stats::PortalStats> {
+    let st = if refresh {
+        pelickan_core::stats::fetch(site, &ctx.dirs.data).await?
+    } else {
+        pelickan_core::stats::get(site, &ctx.dirs.data).await?
+    };
+    Ok(st)
+}
+
+async fn stats(ctx: &Ctx, refresh: bool) -> Result<u8> {
+    let store = ctx.store()?;
+    let (site, _) = ctx.site(&store)?;
+    let st = load_stats(ctx, &site, refresh).await?;
+    if ctx.g.json {
+        ctx.out_json(json!(st));
+        return Ok(0);
+    }
+    ctx.say(bold(&site.template.name));
+    for l in st.lines() {
+        ctx.say(format!("  {l}"));
+    }
+    Ok(0)
 }
 
 // ── list / search / packages / show ──────────────────────────────────────
