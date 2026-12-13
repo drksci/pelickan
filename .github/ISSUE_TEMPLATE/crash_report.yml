@@ -1,0 +1,21 @@
+name: Crash report
+description: Pelickan closed unexpectedly (normally filled in by the app)
+title: "[Crash] "
+labels: [bug, crash]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Pelickan prepared this anonymous report after it closed unexpectedly. It has no file paths, URLs, portal keys or download names. Please read it before you submit; issues are public.
+  - type: textarea
+    id: report
+    attributes:
+      label: Crash details
+      description: Added by the app. Add what you were doing if you can.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "Pelickan 0.1.0 (tui), linux x86_64"
