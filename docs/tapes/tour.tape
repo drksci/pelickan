@@ -11,28 +11,30 @@ Enter
 Sleep 2s
 Show
 
-# Site picker
-Sleep 2s
-Screenshot docs/images/tui-sites.png
-
-# Report types (the first load from a fresh cache takes a few seconds)
-Enter
-Sleep 9s
+# With one site installed the app opens straight into it: report types on GSQ
+Sleep 12s
 Screenshot docs/images/tui-collections.png
 Sleep 1s
 
-# The Queensland Government Mining Journal series
-Down@120ms 12
-Sleep 1s
+# Back to the site picker
+Escape
+Sleep 1.5s
+Screenshot docs/images/tui-sites.png
 Enter
-Sleep 7s
+Sleep 4s
+
+# The Queensland Government Mining Journal series
+Down@150ms 12
+Sleep 1.5s
+Enter
+Sleep 10s
 Screenshot docs/images/tui-datasets.png
 
 # One issue
 Down 2
-Sleep 600ms
+Sleep 800ms
 Enter
-Sleep 6s
+Sleep 8s
 Screenshot docs/images/tui-dataset.png
 Sleep 1s
 

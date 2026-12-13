@@ -115,55 +115,43 @@ const releases = `https://github.com/${repo}/releases`;
 		gap: 1.5rem;
 		grid-template-columns: minmax(0, 1fr);
 		margin: 2rem 0;
-		padding: 1.5rem;
-		border: 1px solid var(--sl-color-gray-5);
-		border-top: 4px solid var(--pk-yellow);
-		border-radius: 14px;
-		background: var(--sl-color-gray-6);
+		padding: 1.25rem;
+		border: 1px solid var(--sl-color-hairline);
+		border-radius: 10px;
 	}
 	@media (min-width: 52rem) {
-		.pk-download { grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); align-items: center; }
+		.pk-download { grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); align-items: center; }
 	}
 	.pk-dl-button {
 		display: flex;
 		flex-direction: column;
-		gap: 0.15rem;
-		padding: 1rem 1.4rem;
-		border-radius: 12px;
-		background: var(--pk-yellow);
-		color: var(--pk-ink) !important;
+		gap: 0.1rem;
+		padding: 0.8rem 1rem;
+		border-radius: 6px;
+		background: var(--sl-color-white);
+		color: var(--sl-color-black) !important;
 		text-decoration: none !important;
-		box-shadow: 0 6px 0 #c99a12;
-		transition: transform 0.08s, box-shadow 0.08s;
+		transition: opacity 0.15s;
 	}
-	.pk-dl-button:hover { transform: translateY(2px); box-shadow: 0 4px 0 #c99a12; }
-	.pk-dl-button:active { transform: translateY(6px); box-shadow: 0 0 0 #c99a12; }
-	.pk-dl-os { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
-	.pk-dl-sub { font-size: 0.8rem; opacity: 0.75; }
-	.pk-dl-other { margin: 1rem 0 0; font-size: 0.85rem; color: var(--sl-color-gray-3); display: flex; flex-wrap: wrap; gap: 0.2rem 0.8rem; }
+	.pk-dl-button:hover { opacity: 0.88; }
+	.pk-dl-os { font-size: 1.05rem; font-weight: 600; letter-spacing: -0.01em; }
+	.pk-dl-sub { font-size: 0.75rem; opacity: 0.7; }
+	.pk-dl-other { margin: 0.9rem 0 0; font-size: 0.8rem; color: var(--sl-color-gray-3); display: flex; flex-wrap: wrap; gap: 0.2rem 0.8rem; }
+	.pk-dl-other a { color: var(--sl-color-gray-2); }
 	.pk-dl-tabs { display: flex; gap: 0.25rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
 	.pk-dl-tabs button {
-		line-height: 1.4;
-		font: inherit; font-size: 0.8rem; cursor: pointer;
-		padding: 0.25rem 0.7rem; border-radius: 999px;
-		border: 1px solid var(--sl-color-gray-5); background: transparent; color: var(--sl-color-gray-2);
+		font: inherit; font-size: 0.78rem; line-height: 1.4; cursor: pointer;
+		padding: 0.2rem 0.65rem; border-radius: 6px; border: 0; background: transparent; color: var(--sl-color-gray-3);
 	}
-	.pk-dl-tabs button[aria-selected='true'] { background: var(--pk-ink); border-color: var(--pk-ink); color: #fff; }
-	:global(:root:not([data-theme='light'])) .pk-dl-tabs button[aria-selected='true'] { background: var(--pk-yellow); border-color: var(--pk-yellow); color: var(--pk-ink); }
-	.pk-dl-cmd {
-		display: flex; gap: 0.5rem; align-items: stretch;
-		background: #0e0e0e; border-radius: 10px; overflow: hidden;
-	}
+	.pk-dl-tabs button[aria-selected='true'] { background: var(--sl-color-gray-6); color: var(--sl-color-white); box-shadow: inset 0 -2px 0 var(--pk-yellow); }
+	.pk-dl-cmd { display: flex; align-items: stretch; background: #09090b; border: 1px solid #27272a; border-radius: 8px; overflow: hidden; }
 	.pk-dl-cmd[hidden] { display: none; }
 	.pk-dl-cmd code {
-		flex: 1; padding: 0.8rem 1rem; color: #f5f5f0; background: none; border: 0;
-		font-family: var(--sl-font-mono); font-size: 0.78rem; overflow-x: auto; white-space: nowrap;
+		flex: 1; padding: 0.7rem 0.9rem; color: #fafafa; background: none; border: 0;
+		font-family: var(--sl-font-mono); font-size: 0.74rem; overflow-x: auto; white-space: nowrap;
 	}
-	.pk-dl-cmd code::before { content: '$ '; color: var(--pk-yellow); }
-	.pk-copy {
-		font: inherit; font-size: 0.75rem; cursor: pointer; border: 0; padding: 0 1rem;
-		background: #1c1b19; color: #f5f5f0;
-	}
-	.pk-copy:hover { background: var(--pk-yellow); color: var(--pk-ink); }
-	.pk-dl-note { margin: 0.6rem 0 0; font-size: 0.85rem; color: var(--sl-color-gray-3); }
+	.pk-dl-cmd code::before { content: '$ '; color: #71717a; }
+	.pk-copy { font: inherit; font-size: 0.72rem; cursor: pointer; border: 0; border-left: 1px solid #27272a; padding: 0 0.9rem; background: transparent; color: #a1a1aa; }
+	.pk-copy:hover { color: #fafafa; background: #18181b; }
+	.pk-dl-note { margin: 0.6rem 0 0; font-size: 0.8rem; color: var(--sl-color-gray-3); }
 </style>

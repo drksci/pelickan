@@ -19,8 +19,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/drksci/pelickan/releases/latest"><img src="https://img.shields.io/github/v/release/drksci/pelickan?include_prereleases&label=download&color=FFC72C&labelColor=111111&style=for-the-badge" alt="Download the latest release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-FFC72C?labelColor=111111&style=for-the-badge" alt="MIT licence"></a>
+  <a href="https://github.com/drksci/pelickan/releases/latest"><img src="https://img.shields.io/github/v/release/drksci/pelickan?include_prereleases&label=download&color=FFC72C&labelColor=18181B&style=flat-square" alt="Download the latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-FFC72C?labelColor=18181B&style=flat-square" alt="MIT licence"></a>
 </p>
 
 <p align="center">
