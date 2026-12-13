@@ -53,6 +53,8 @@ Features that are not on every form:
 7. **Get.** "Get" on a file, a ticked set of files, a whole dataset, or a whole collection. Anything large asks first and shows size, free space and where it will go.
 8. **Keep current.** "Watch" a collection to be told about new and changed datasets. "Keep in sync" turns a watched collection into a mirror that only fetches what changed.
 
+These eight steps are the path for someone who knows nothing about the portal. Most people know something: an ID, a link, a place, a series. The search box (the smart box) takes those directly, the file most people want is pre-ticked, and **Continue** and **Start here** shorten the path for returning and first-time users. The personas, their click budgets and the anticipation rules are in [Personas and pleasure paths](design/personas.md).
+
 An optional ninth step, [Ask](#ask-optional-ai-assistance), lets a connected AI model do steps 4 to 6 on the user's behalf and propose step 7.
 
 ## Desktop screens

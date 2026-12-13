@@ -62,6 +62,32 @@ Connecting is optional and shown only when the person opens Ask: OpenRouter sign
 |---|---|---|
 | ![Ask connect, desktop](screens/desktop/09-ask-connect.png) | ![Ask answer, desktop](screens/desktop/10-ask-answer.png) | ![Ask, phone](screens/mobile/08-ask.png) |
 
+## Shortcuts and pleasure paths
+
+The screens above show the long way round. These show the short ones for people who already know something: an ID, a link, a place, a series. The reasoning, personas and click budgets are in [Personas and pleasure paths](personas.md).
+
+**Returning or first-time user: Continue and Start here.** Last dataset, unfinished gets and news in watched searches, then featured searches the template chose.
+
+| Desktop | Phone |
+|---|---|
+| ![Site home with Continue and Start here](screens/desktop/11-site-home-start.png) | ![Phone home](screens/mobile/09-home-start.png) |
+
+**Smart box.** An identifier, link or DOI resolves to the dataset, with the interpretation shown as a chip the person can change.
+
+| Desktop | Phone |
+|---|---|
+| ![Smart box, desktop](screens/desktop/12-smart-box.png) | ![Smart box, phone](screens/mobile/10-smart-box.png) |
+
+**Dataset page, shortcut version.** The main file is pre-ticked and labelled, noise files are collapsed, and **Cite**, **Copy source line** and **Copy as code** are one click.
+
+![Dataset page with primary file](screens/desktop/13-dataset-primary.png)
+
+**Watch a search, and the basket.** A search with an area and a format becomes a watch; ticks across datasets collect in one basket with a preset and one **Get**.
+
+![Saved search and basket](screens/desktop/14-saved-search-basket.png)
+
+Generated examples invent some data (counts, thumbnails, the "LAS near Roma" area). The mockups also add a "Files / About" tab pair to the top bar of the last screen; follow DESIGN.md's top bar.
+
 ## Terminal
 
 Mockups of the Ratatui TUI in the Bubble Tea / Lip Gloss style from [DESIGN.md](DESIGN.md#6-terminal-ratatui-theme), at 120 × 36. They are a visual target for the TUI in PR #4, not a pixel spec.
@@ -95,6 +121,7 @@ Where the mockups stray from DESIGN.md or a real terminal, follow DESIGN.md:
 
 ## Notes for the app build
 
+- The app screens use the minimal, shadcn/ui-style system in [DESIGN.md](DESIGN.md). A few generated details still break its rules and should be built to the rules, not the picture: the tinted "+12" new pills (new is a yellow dot beside muted text), the tinted portal-check banner and the yellow swipe action on the phone home (a bordered row with an orange dot; a black or ghost action).
 - "New" badges come out pink-red in some screens and the portal-check banner comes out yellow. Per DESIGN.md, new is a yellow pill with black text and the portal check is orange.
 - The top bar differs between screens because each was generated on its own. Use the one in DESIGN.md: site switcher, search, Ask, Downloads with a count, help.
 - Stitch invented some example data (basins, operators, other report types). Use the template's labels and real portal data.

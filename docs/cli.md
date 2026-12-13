@@ -38,6 +38,14 @@ Collections for the site, with counts. `--sort count|name`, `--limit N`.
 
 Server search with `package_search`. Filters as `--filter field=value` (repeatable), `--bbox minx,miny,maxx,maxy`, `--since YYYY-MM-DD`, `--sort`, `--limit`, `--page`. `--local` searches the offline index instead and prints how much of the site it covers.
 
+### `pelickan open <link-or-id>`
+
+The smart box on the command line. Takes a portal link, an identifier matching the template's `identifiers` (`CR122290`), or a DOI, and prints the dataset as `show` does. With no single match it lists the best ones. `--get` then runs the preflight for the primary files.
+
+### `pelickan cite <dataset>`
+
+Prints a citation. `--format bibtex|ris|csl-json|text` (default from the template's `citation.formats`). `--copy` puts it on the clipboard.
+
 ### `pelickan packages <collection>`
 
 Datasets in a collection: same paging, sort and filter options as `search`.
@@ -52,7 +60,7 @@ Text preview: PDF text with page numbers, aligned tables, LAS headers and curves
 
 ### `pelickan get <target>`
 
-Target is a file (`<dataset>/<file>`), a dataset, a collection (`--collection <slug>`) or a search (`--query <text>`, with optional `--filter field=value` and `--since YYYY-MM-DD`; it can be combined with `--collection`). A collection or search gets every file of every match, paging through the results at the site's page size: `pelickan get --site gsq --query "annual report" --formats pdf --dry-run` prints the plan (datasets, files, size, new hosts), and the same without `--dry-run` queues all of it. `--limit N` stops after N datasets. `--filter` narrows which datasets match; `--formats` narrows which files are taken from them. Runs the preflight: count, total size where known, free space, any new hosts. `--formats pdf,las` limits by format, `--dry-run` prints the plan, `--parallel N`, `--limit-rate 2M`. Interrupted gets resume on the next run.
+Target is a file (`<dataset>/<file>`), a dataset, a collection (`--collection <slug>`) or a search (`--query <text>`, with optional `--filter field=value` and `--since YYYY-MM-DD`; it can be combined with `--collection`). A collection or search gets every file of every match, paging through the results at the site's page size: `pelickan get --site gsq --query "annual report" --formats pdf --dry-run` prints the plan (datasets, files, size, new hosts), and the same without `--dry-run` queues all of it. `--limit N` stops after N datasets. `--filter` narrows which datasets match; `--formats` narrows which files are taken from them. A dataset target fetches its primary files (`files.primary`); `--all` fetches every file and `--preset "Logs (LAS)"` uses a template preset. Runs the preflight: count, total size where known, free space, any new hosts. `--formats pdf,las` limits by format, `--dry-run` prints the plan, `--parallel N`, `--limit-rate 2M`. Interrupted gets resume on the next run.
 
 Every get writes its plan to a stored queue (`queue.db` in the data folder, SQLite) before it starts, and records how each file ends. If a long get is stopped, `pelickan queue run` picks up what is left without planning it again.
 
@@ -74,7 +82,7 @@ Pelickan never fetches or solves the check itself. A session is sent only to the
 
 ### `pelickan watch <collection>` / `pelickan unwatch <collection>`
 
-Watch a collection for new or changed datasets. `--mirror` also keeps its files in sync.
+Watch a collection for new or changed datasets. `--mirror` also keeps its files in sync. `pelickan watch --search <query>` (with the same filters as `search`, or `--bbox`) watches a saved search instead.
 
 ### `pelickan sync`
 

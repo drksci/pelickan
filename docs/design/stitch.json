@@ -6,151 +6,151 @@
   },
   "palette": "pelican",
   "designSystems": {
-    "gui": "assets/11090424923902354918",
+    "gui": "assets/12053797614548321976",
     "tui": "assets/5544766846398169534"
   },
   "screens": [
     {
       "slug": "desktop-01-site-picker",
-      "title": "Pelickan \u2014 First-Launch Site Picker (Pelican)",
+      "title": "Pelickan \u2014 First-Launch Site Picker (Minimal)",
       "deviceType": "DESKTOP",
-      "screen": "projects/12652747923012972028/screens/fcce66a561204f0bb2e3c90d08cce1d8",
+      "screen": "projects/12652747923012972028/screens/dd5f172c266045f499f31841864ca098",
       "png": "screens/desktop/01-site-picker.png",
       "html": "html/desktop/01-site-picker.html"
     },
     {
       "slug": "desktop-02-site-home",
-      "title": "Pelickan \u2014 GSQ Site Home (Pelican)",
+      "title": "Pelickan \u2014 GSQ Site Home (Minimal)",
       "deviceType": "DESKTOP",
-      "screen": "projects/12652747923012972028/screens/122e8e749357441b8430b166c856b299",
+      "screen": "projects/12652747923012972028/screens/a5aa12f0643c41529788ec5d2492ee79",
       "png": "screens/desktop/02-site-home.png",
       "html": "html/desktop/02-site-home.html"
     },
     {
       "slug": "desktop-03-dataset-list",
-      "title": "Pelickan \u2014 GSQ Search Results (Pelican)",
+      "title": "Pelickan \u2014 GSQ Search Results (Minimal)",
       "deviceType": "DESKTOP",
-      "screen": "projects/12652747923012972028/screens/9b1ecc3b94d44c578716da5018ca79f8",
+      "screen": "projects/12652747923012972028/screens/7a6ce81ca2744b2cae942333c50e6189",
       "png": "screens/desktop/03-dataset-list.png",
       "html": "html/desktop/03-dataset-list.html"
     },
     {
       "slug": "desktop-04-dataset-page",
-      "title": "Cameron 132 Well Completion Report (Pelican)",
+      "title": "Cameron 132 Well Completion Report (Minimal)",
       "deviceType": "DESKTOP",
-      "screen": "projects/12652747923012972028/screens/7d755ffc39064903b9f854d1c8d6ed1f",
+      "screen": "projects/12652747923012972028/screens/4af6948395ee4001ab14a0eb203832ed",
       "png": "screens/desktop/04-dataset-page.png",
       "html": "html/desktop/04-dataset-page.html"
     },
     {
       "slug": "desktop-05-preview",
-      "title": "Pelickan \u2014 File Preview (report-body.pdf)",
+      "title": "Pelickan \u2014 File Preview (report-body.pdf, Minimal)",
       "deviceType": "DESKTOP",
-      "screen": "projects/12652747923012972028/screens/3eb29e4ebdb64fb8b63e0fc49fc6652c",
+      "screen": "projects/12652747923012972028/screens/5083c9ecc1304bf6bcc276112b2a3839",
       "png": "screens/desktop/05-preview.png",
       "html": "html/desktop/05-preview.html"
     },
     {
       "slug": "desktop-06-downloads",
-      "title": "Pelickan \u2014 Downloads Drawer (Pelican)",
+      "title": "Pelickan \u2014 Downloads Drawer (Minimal)",
       "deviceType": "DESKTOP",
-      "screen": "projects/12652747923012972028/screens/ed5fa877cf8040179f8087ccb05d2832",
+      "screen": "projects/12652747923012972028/screens/70677cf5bc1e4e1e89fcf98eb38200a1",
       "png": "screens/desktop/06-downloads.png",
       "html": "html/desktop/06-downloads.html"
     },
     {
       "slug": "desktop-07-confirm-person",
-      "title": "Pelickan \u2014 Confirm with GSQ Modal (Pelican)",
+      "title": "Pelickan \u2014 Confirm with GSQ Modal (Minimal)",
       "deviceType": "DESKTOP",
-      "screen": "projects/12652747923012972028/screens/18ac7f02350e43dab5395cfefe38e041",
+      "screen": "projects/12652747923012972028/screens/db80d6884c504b338293157221b188a2",
       "png": "screens/desktop/07-confirm-person.png",
       "html": "html/desktop/07-confirm-person.html"
     },
     {
       "slug": "desktop-08-preflight",
-      "title": "Pelickan \u2014 Large Get Confirmation Dialog (Pelican)",
+      "title": "Pelickan \u2014 Large Get Confirmation Dialog (Minimal)",
       "deviceType": "DESKTOP",
-      "screen": "projects/12652747923012972028/screens/8fb98d363768469f9189d0960febbf32",
+      "screen": "projects/12652747923012972028/screens/cb03c3a70e4d4090b640d1a6db2af171",
       "png": "screens/desktop/08-preflight.png",
       "html": "html/desktop/08-preflight.html"
     },
     {
       "slug": "desktop-09-ask-connect",
-      "title": "Pelickan \u2014 Connect an AI Model (Pelican)",
+      "title": "Pelickan \u2014 Connect an AI Model (Minimal)",
       "deviceType": "DESKTOP",
-      "screen": "projects/12652747923012972028/screens/8ab6e165413d4d7b9df27fff37e38da8",
+      "screen": "projects/12652747923012972028/screens/47894f68e2d14efe9b61261d139a2192",
       "png": "screens/desktop/09-ask-connect.png",
       "html": "html/desktop/09-ask-connect.html"
     },
     {
       "slug": "desktop-10-ask-answer",
-      "title": "Pelickan \u2014 Ask Panel & Dataset List (Pelican)",
+      "title": "Pelickan \u2014 Ask Panel & Dataset List (Minimal)",
       "deviceType": "DESKTOP",
-      "screen": "projects/12652747923012972028/screens/f47b563891d446f2b864e90cce77c90d",
+      "screen": "projects/12652747923012972028/screens/68abbf03af4b40aa8cb2d12b0d11d3e7",
       "png": "screens/desktop/10-ask-answer.png",
       "html": "html/desktop/10-ask-answer.html"
     },
     {
       "slug": "mobile-01-site-picker",
-      "title": "Pelickan \u2014 Mobile Site Picker (Pelican)",
+      "title": "Pelickan \u2014 Mobile Site Picker (Minimal)",
       "deviceType": "MOBILE",
-      "screen": "projects/12652747923012972028/screens/aa459c468dfc4beea5a35c71d12a2583",
+      "screen": "projects/12652747923012972028/screens/b18f74bbc5c94f9692e8e3d2b36993b9",
       "png": "screens/mobile/01-site-picker.png",
       "html": "html/mobile/01-site-picker.html"
     },
     {
       "slug": "mobile-02-site-home",
-      "title": "Pelickan \u2014 Mobile GSQ Site Home (Pelican)",
+      "title": "Pelickan \u2014 Mobile GSQ Site Home (Minimal)",
       "deviceType": "MOBILE",
-      "screen": "projects/12652747923012972028/screens/42cf3d3afcb34b509d32eacd8a24065f",
+      "screen": "projects/12652747923012972028/screens/45d2e4e07aee483db446554ab3e9cebc",
       "png": "screens/mobile/02-site-home.png",
       "html": "html/mobile/02-site-home.html"
     },
     {
       "slug": "mobile-03-dataset-list",
-      "title": "Pelickan \u2014 Mobile GSQ Search Results (Pelican)",
+      "title": "Pelickan \u2014 Mobile GSQ Search Results (Minimal)",
       "deviceType": "MOBILE",
-      "screen": "projects/12652747923012972028/screens/5400f0b9280948b7a80a3d931651233c",
+      "screen": "projects/12652747923012972028/screens/1caa7ed23d0c44e781cce443f0fb71b4",
       "png": "screens/mobile/03-dataset-list.png",
       "html": "html/mobile/03-dataset-list.html"
     },
     {
       "slug": "mobile-04-filter-sheet",
-      "title": "Pelickan \u2014 Mobile Filter Bottom Sheet (Pelican)",
+      "title": "Pelickan \u2014 Mobile Filter Bottom Sheet (Minimal)",
       "deviceType": "MOBILE",
-      "screen": "projects/12652747923012972028/screens/2ca938932e934b57ae94e7b8a8458fd6",
+      "screen": "projects/12652747923012972028/screens/063a83267e154cf79adf786daafcf230",
       "png": "screens/mobile/04-filter-sheet.png",
       "html": "html/mobile/04-filter-sheet.html"
     },
     {
       "slug": "mobile-05-dataset-page",
-      "title": "Pelickan \u2014 Cameron 132 (Mobile, Pelican)",
+      "title": "Pelickan \u2014 Cameron 132 (Mobile, Minimal)",
       "deviceType": "MOBILE",
-      "screen": "projects/12652747923012972028/screens/5edbc71d718341d7af38571b0b20d51a",
+      "screen": "projects/12652747923012972028/screens/38a6b3504f4f408cbdc1214b5e0a17e2",
       "png": "screens/mobile/05-dataset-page.png",
       "html": "html/mobile/05-dataset-page.html"
     },
     {
       "slug": "mobile-06-get-sheet",
-      "title": "Pelickan \u2014 Mobile Large Get Sheet (Pelican)",
+      "title": "Pelickan \u2014 Mobile Large Get Sheet (Minimal)",
       "deviceType": "MOBILE",
-      "screen": "projects/12652747923012972028/screens/a6bb14e9f5e34bbf88c7a6f504da633a",
+      "screen": "projects/12652747923012972028/screens/0b9775dbc6cd4d3e8755fd4dfd88a9a7",
       "png": "screens/mobile/06-get-sheet.png",
       "html": "html/mobile/06-get-sheet.html"
     },
     {
       "slug": "mobile-07-downloads",
-      "title": "Pelickan \u2014 Mobile Downloads Tab (Pelican)",
+      "title": "Pelickan \u2014 Mobile Downloads Tab (Minimal)",
       "deviceType": "MOBILE",
-      "screen": "projects/12652747923012972028/screens/3399dccdb3624e6d95b448a32056d111",
+      "screen": "projects/12652747923012972028/screens/1729013a56b0484e8a6613c360c4e0da",
       "png": "screens/mobile/07-downloads.png",
       "html": "html/mobile/07-downloads.html"
     },
     {
       "slug": "mobile-08-ask",
-      "title": "Pelickan \u2014 Mobile Ask Tab (Pelican)",
+      "title": "Pelickan \u2014 Mobile Ask Tab (Minimal)",
       "deviceType": "MOBILE",
-      "screen": "projects/12652747923012972028/screens/8c3979c3a848411093f31502ae7cacf7",
+      "screen": "projects/12652747923012972028/screens/f01ceaf2d71842379050a68c6fb8de48",
       "png": "screens/mobile/08-ask.png",
       "html": "html/mobile/08-ask.html"
     },
@@ -201,6 +201,54 @@
       "screen": "projects/12652747923012972028/screens/ff31fcc20f9b4590830e4848e367cef9",
       "png": "screens/tui/06-ask.png",
       "html": "html/tui/06-ask.html"
+    },
+    {
+      "slug": "desktop-11-site-home-start",
+      "title": "Pelickan \u2014 GSQ Returning User Home (Minimal)",
+      "deviceType": "DESKTOP",
+      "screen": "projects/12652747923012972028/screens/2d036dd43e1549c4a326686ddbcf56ff",
+      "png": "screens/desktop/11-site-home-start.png",
+      "html": "html/desktop/11-site-home-start.html"
+    },
+    {
+      "slug": "desktop-12-smart-box",
+      "title": "Pelickan \u2014 Smart Search Dropdown (Minimal)",
+      "deviceType": "DESKTOP",
+      "screen": "projects/12652747923012972028/screens/b28367b1dc9f46c1b1511de756b8e793",
+      "png": "screens/desktop/12-smart-box.png",
+      "html": "html/desktop/12-smart-box.html"
+    },
+    {
+      "slug": "desktop-13-dataset-primary",
+      "title": "Cameron 132 Well Completion Report \u2014 Shortcuts & Preview (Minimal)",
+      "deviceType": "DESKTOP",
+      "screen": "projects/12652747923012972028/screens/35a4f410e43a4fb7991d33a75ad77c67",
+      "png": "screens/desktop/13-dataset-primary.png",
+      "html": "html/desktop/13-dataset-primary.html"
+    },
+    {
+      "slug": "desktop-14-saved-search-basket",
+      "title": "Pelickan \u2014 Search Results & Basket (Minimal)",
+      "deviceType": "DESKTOP",
+      "screen": "projects/12652747923012972028/screens/2a72090913884aadb3528a080ee28ada",
+      "png": "screens/desktop/14-saved-search-basket.png",
+      "html": "html/desktop/14-saved-search-basket.html"
+    },
+    {
+      "slug": "mobile-09-home-start",
+      "title": "Pelickan \u2014 Mobile Site Home (Returning, Minimal)",
+      "deviceType": "MOBILE",
+      "screen": "projects/12652747923012972028/screens/3abc888606cb41c3ae9fe189db5fc9dc",
+      "png": "screens/mobile/09-home-start.png",
+      "html": "html/mobile/09-home-start.html"
+    },
+    {
+      "slug": "mobile-10-smart-box",
+      "title": "Pelickan \u2014 Mobile Smart Search (Minimal)",
+      "deviceType": "MOBILE",
+      "screen": "projects/12652747923012972028/screens/d6bf88fc2d1649388c3e5a98a0798c6b",
+      "png": "screens/mobile/10-smart-box.png",
+      "html": "html/mobile/10-smart-box.html"
     }
   ]
 }
