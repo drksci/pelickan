@@ -2,7 +2,7 @@ name: Android test build
 
 # Builds an arm64 debug APK (signed with a stable debug keystore so testers can
 # update in place) and sends it to Firebase App Distribution. Tags also attach
-# the APK to a GitHub pre-release. See docs/android-releases.md for secrets.
+# the APK to the tag's GitHub release once the release workflow has created it. See docs/android-releases.md for secrets.
 
 on:
   push:
@@ -20,7 +20,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: write # only used to create the pre-release on tags
+  contents: write # only used to attach the APK to the tag's release
 
 env:
   NDK_VERSION: "27.2.12479018"
@@ -95,11 +95,19 @@ jobs:
           file: out/pelickan-debug.apk
           releaseNotes: "${{ github.ref_name }} @ ${{ github.sha }}"
 
-      - name: Attach to GitHub pre-release (tags only)
+      - name: Attach to the GitHub release (tags only)
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
-            || gh release create "$GITHUB_REF_NAME" --prerelease --title "$GITHUB_REF_NAME" --notes "Android test build"
-          gh release upload "$GITHUB_REF_NAME" out/*.apk --clobber
+          # The release workflow (cargo-dist) creates the release for a tag.
+          # Never create it here: a release made first makes that workflow fail.
+          # Wait for it, then attach the APK. The APK is a workflow artifact either way.
+          for i in $(seq 1 60); do
+            if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+              gh release upload "$GITHUB_REF_NAME" out/*.apk --clobber
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "::warning::No release for $GITHUB_REF_NAME after 30 minutes; APK left as a workflow artifact only."
