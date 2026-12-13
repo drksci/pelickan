@@ -26,6 +26,7 @@ export default defineConfig({
 				{
 					label: 'Start here',
 					items: [
+						{ label: 'Visual guide', link: '/tour/' },
 						{ label: 'Getting started', slug: 'guide/getting-started' },
 						{ label: 'User guide', slug: 'guide/user-guide' },
 						{ label: 'Use cases', slug: 'guide/use-cases' },
