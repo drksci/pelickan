@@ -42,7 +42,7 @@ The dataset page puts About, the map footprint and the file list together; on a 
 
 Anything large asks first, with size, free space and where it goes. The queue opens over any screen (`t` on desktop, a tab on a phone).
 
-When a portal wants a person to confirm before it hands out files (GSQ does), that site's files pause and an amber banner says so with the number of files waiting. **Confirm** opens a small window showing the portal's own check, with Pelickan's note that it never sees what is typed there. Once it passes, the window closes and every queued file carries on in the background, including files that Ask proposed. This is the session-reuse design from [Architecture](../architecture.md#file-fetch).
+When a portal wants a person to confirm before it hands out files (GSQ does), that site's files pause and an orange banner says so with the number of files waiting. **Confirm** opens a small window showing the portal's own check, with Pelickan's note that it never sees what is typed there. Once it passes, the window closes and every queued file carries on in the background, including files that Ask proposed. This is the session-reuse design from [Architecture](../architecture.md#file-fetch).
 
 | Desktop: before a large get | Phone: before a large get |
 |---|---|
@@ -83,19 +83,19 @@ Mockups of the Ratatui TUI in the Bubble Tea / Lip Gloss style from [DESIGN.md](
 What to take from the mockups:
 
 - The two-pane search screen: a `Filters` panel on the left with `[x]` checkboxes and counts, results on the right, and a `2 ticked · 14.8 MiB` status line.
-- The dataset screen: `About` and `Where` side by side (the braille map of Queensland with a pink dot), then `Files` with `✓` ticks, the zip's contents indented in dim, and `[got]` in mint.
+- The dataset screen: `About` and `Where` side by side (the braille map of Queensland with a yellow dot), then `Files` with `✓` ticks, the zip's contents indented in dim, and `[got]` in green.
 - The downloads overlay: a bordered warning box for the portal check with `c confirm in browser`, progress lines with braille spinner, bar, percent, bytes and time, and a session summary line.
-- The Ask pane as the right third, with the list dimmed on the left, citations in pink brackets, and `T tick these 3 files`.
+- The Ask pane as the right third, with the list dimmed on the left, citations in yellow brackets, and `T tick these 3 files`.
 
-Where the mockups stray from a real terminal, follow DESIGN.md instead:
+Where the mockups stray from DESIGN.md or a real terminal, follow DESIGN.md:
 
-- Panels are drawn with square corners in some screens; use rounded `╭ ╮ ╰ ╯`.
-- The portal-check box is drawn in pink; it should be amber, the one warning colour.
-- The downloads screen shows a mouse-style menu (`Sites Downloads Help` and icons) in the header and lets long titles wrap; keep the header to the pills and truncate titles with `…`.
+- The portal-check box is drawn in yellow; it should be orange (`warn`), so it can't be mistaken for the accent.
+- The downloads screen shows a mouse-style menu (`Sites Downloads Help`) in the header; keep the header to the pills.
 - The window chrome (traffic lights, title bar) is the terminal's, not Pelickan's.
 
 ## Notes for the app build
 
+- "New" badges come out pink-red in some screens and the portal-check banner comes out yellow. Per DESIGN.md, new is a yellow pill with black text and the portal check is orange.
 - The top bar differs between screens because each was generated on its own. Use the one in DESIGN.md: site switcher, search, Ask, Downloads with a count, help.
 - Stitch invented some example data (basins, operators, other report types). Use the template's labels and real portal data.
 - Fonts and Tailwind load from CDNs in the HTML exports. The app must bundle its fonts and CSS, because Pelickan makes no network requests except to portals and AI providers the person chose.

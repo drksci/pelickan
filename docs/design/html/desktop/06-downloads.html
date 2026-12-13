@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 
-<html class="light" lang="en"><head>
+<html lang="en"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Pelickan — Geological Survey of Queensland</title>
+<title>Pelickan — GSQ Downloads</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
@@ -16,57 +16,53 @@
       theme: {
         extend: {
           "colors": {
-            "surface-container-lowest": "#ffffff",
-            "tertiary-fixed": "#73ffb7",
-            "surface-dim": "#ddd5ff",
-            "outline": "#7d74a7",
-            "on-tertiary-fixed": "#004b2e",
-            "on-tertiary-fixed-variant": "#006b43",
-            "inverse-primary": "#997bff",
-            "tertiary-fixed-dim": "#63f0aa",
-            "secondary-fixed": "#ffd9e2",
-            "on-error-container": "#6e0523",
-            "on-secondary-fixed": "#800040",
-            "tertiary": "#006d45",
-            "on-primary": "#fdf7ff",
-            "on-error": "#fff7f7",
+            "error-container": "#ffdad6",
+            "tertiary": "#004523",
+            "error": "#ba1a1a",
+            "on-tertiary-container": "#ffffff",
+            "secondary-container": "#ffce54",
+            "surface-container-highest": "#e7e2da",
+            "outline": "#777777",
             "on-primary-fixed": "#ffffff",
-            "on-primary-container": "#000000",
-            "on-surface-variant": "#615989",
-            "error-dim": "#6b0221",
-            "primary-dim": "#5b2dd1",
-            "outline-variant": "#b5abe1",
-            "surface-variant": "#e6deff",
-            "inverse-on-surface": "#9f99b5",
-            "primary": "#673ddd",
-            "inverse-surface": "#0f0b20",
-            "background": "#fdf8ff",
-            "on-surface": "#332c59",
-            "surface-container-low": "#f7f1ff",
-            "primary-container": "#8861ff",
-            "surface-container": "#f1ebff",
-            "surface-container-highest": "#e6deff",
-            "on-secondary-container": "#9d1653",
-            "secondary-container": "#ffd9e2",
-            "primary-fixed": "#8861ff",
-            "secondary-dim": "#9f1854",
-            "error": "#a8364b",
-            "surface-tint": "#673ddd",
-            "tertiary-container": "#73ffb7",
-            "on-background": "#332c59",
-            "error-container": "#f97386",
-            "on-secondary-fixed-variant": "#aa235d",
-            "on-primary-fixed-variant": "#fcf6ff",
-            "tertiary-dim": "#00603c",
-            "surface-container-high": "#ebe4ff",
-            "secondary-fixed-dim": "#ffc5d4",
-            "surface": "#fdf8ff",
-            "primary-fixed-dim": "#7b53f1",
-            "surface-bright": "#fdf8ff",
-            "on-secondary": "#fff7f7",
-            "on-tertiary-container": "#00603c",
-            "secondary": "#af2760",
-            "on-tertiary": "#e7ffec"
+            "secondary-fixed-dim": "#d6a400",
+            "on-error-container": "#410002",
+            "primary-container": "#3c3b3b",
+            "surface-container-high": "#ede7e0",
+            "on-error": "#ffffff",
+            "primary": "#000000",
+            "surface-container-lowest": "#ffffff",
+            "surface-bright": "#fef9f1",
+            "on-tertiary-fixed-variant": "#85faac",
+            "on-primary-container": "#ffffff",
+            "surface-dim": "#ded9d2",
+            "primary-fixed": "#5f5e5e",
+            "surface-tint": "#5f5e5e",
+            "on-surface-variant": "#474747",
+            "on-primary-fixed-variant": "#e5e2e1",
+            "inverse-on-surface": "#f5f0e8",
+            "tertiary-fixed": "#006d3a",
+            "inverse-surface": "#32302b",
+            "on-tertiary-fixed": "#ffffff",
+            "on-tertiary": "#85faac",
+            "tertiary-container": "#008649",
+            "surface-container": "#f3ede5",
+            "secondary-fixed": "#f6bf22",
+            "tertiary-fixed-dim": "#00522a",
+            "background": "#fef9f1",
+            "on-secondary-fixed": "#251a00",
+            "outline-variant": "#c6c6c6",
+            "primary-fixed-dim": "#474646",
+            "on-surface": "#1d1b17",
+            "surface-variant": "#e7e2da",
+            "surface": "#fef9f1",
+            "on-background": "#1d1b17",
+            "on-secondary": "#ffffff",
+            "on-secondary-fixed-variant": "#4c3800",
+            "inverse-primary": "#c8c6c5",
+            "secondary": "#775a00",
+            "on-secondary-container": "#251a00",
+            "surface-container-low": "#f8f3eb",
+            "on-primary": "#e5e2e1"
           },
           "borderRadius": {
             "DEFAULT": "0.25rem",
@@ -88,8 +84,7 @@
   </script>
 <style>
     body {
-      font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
-      -webkit-font-smoothing: antialiased;
+      font-family: 'Geist', sans-serif;
     }
     .font-mono-label {
       font-family: 'JetBrains Mono', monospace;
@@ -103,277 +98,229 @@
     }
   </style>
 </head>
-<body class="bg-surface text-on-surface min-h-screen overflow-hidden select-none">
-<!-- Background: Dimmed GSQ Site Home -->
-<div class="relative w-full h-screen flex flex-col">
-<!-- TopNavBar (Shared Component) -->
-<header class="bg-surface dark:bg-inverse-surface docked full-width top-0 border-b border-outline-variant dark:border-outline z-10">
-<div class="flex justify-between items-center w-full px-6 h-12 max-w-7xl mx-auto">
-<div class="flex items-center gap-4">
-<a class="text-lg font-headline font-semibold text-on-surface dark:text-inverse-on-surface tracking-tight flex items-center gap-2" href="#">
-<span class="w-2.5 h-2.5 rounded-full bg-primary inline-block"></span>
-            Pelickan
-          </a>
-<span class="text-outline-variant">/</span>
-<span class="text-sm font-medium text-on-surface-variant">Geological Survey of Queensland</span>
-</div>
-<!-- Top-centre Search -->
-<div class="flex-1 max-w-md mx-8">
-<div class="relative flex items-center">
-<span class="material-symbols-outlined text-on-surface-variant text-base absolute left-3" data-icon="search">search</span>
-<input class="w-full h-8 pl-9 pr-8 text-xs bg-surface-container-low border border-outline-variant rounded-lg text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary" placeholder="Search GSQ reports, boreholes, surveys..." readonly="" type="text"/>
-<kbd class="font-label text-[10px] text-on-surface-variant bg-surface-container-lowest border border-outline-variant rounded px-1.5 py-0.5 absolute right-2">/</kbd>
+<body class="bg-surface-container-lowest text-on-surface antialiased min-h-screen overflow-x-hidden">
+<!-- TopNavBar -->
+<header class="bg-surface-container-low dark:bg-inverse-surface docked full-width top-0 sticky z-30">
+<div class="flex justify-between items-center w-full px-6 py-2 max-w-7xl mx-auto">
+<div class="flex items-center gap-6">
+<a class="flex items-center gap-2.5 text-lg font-bold font-headline text-primary dark:text-on-primary tracking-tight" href="#">
+<span class="w-5 h-5 rounded bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed text-xs font-bold">P</span>
+<span>Pelickan</span>
+</a>
+<div class="relative w-72">
+<span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+<input class="w-full pl-9 pr-8 py-1.5 text-sm bg-surface-container-lowest border border-outline-variant rounded-lg text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-secondary-fixed" placeholder="Search reports, IDs, formations..." type="text"/>
+<kbd class="font-label text-[11px] text-on-surface-variant bg-surface-container px-1.5 py-0.5 rounded border border-outline-variant absolute right-2 top-1/2 -translate-y-1/2">/</kbd>
 </div>
 </div>
-<nav class="flex items-center gap-4 text-xs">
-<a class="text-primary font-medium px-2 py-1 rounded" href="#">Collections</a>
-<a class="text-on-surface-variant hover:bg-surface-container hover:text-on-surface px-2 py-1 rounded transition-all duration-150" href="#">Downloads (8)</a>
+<nav class="hidden md:flex items-center gap-6 text-sm">
+<a class="text-on-surface-variant dark:text-inverse-on-surface hover:bg-surface-container dark:hover:bg-surface-container-highest hover:text-on-surface dark:hover:text-inverse-on-surface px-2 py-1 rounded transition-colors duration-150" href="#">GSQ</a>
+<a class="text-on-surface-variant dark:text-inverse-on-surface hover:bg-surface-container dark:hover:bg-surface-container-highest hover:text-on-surface dark:hover:text-inverse-on-surface px-2 py-1 rounded transition-colors duration-150" href="#">Ask</a>
+<a class="border-b-2 border-primary dark:border-on-primary text-primary dark:text-on-primary font-semibold pb-1 transition-colors duration-150" href="#">Downloads</a>
+<button aria-label="Help" class="text-on-surface-variant dark:text-inverse-on-surface hover:bg-surface-container dark:hover:bg-surface-container-highest hover:text-on-surface dark:hover:text-inverse-on-surface p-1 rounded transition-colors duration-150 flex items-center">
+<span class="material-symbols-outlined text-[20px]">help</span>
+</button>
 </nav>
 </div>
 </header>
-<!-- Main GSQ Content (Dimmed behind overlay) -->
-<main class="flex-1 max-w-7xl w-full mx-auto px-6 py-6 grid grid-cols-12 gap-8 overflow-hidden">
-<!-- Left Sidebar: Report Types -->
-<aside class="col-span-3 space-y-6">
+<!-- Main GSQ Site Home Background (Dimmed by Drawer Backdrop) -->
+<main class="max-w-7xl mx-auto px-6 pt-8 pb-20">
+<div class="mb-8">
+<div class="flex items-center gap-2 text-xs font-label text-on-surface-variant mb-2">
+<span>COLLECTIONS</span>
+<span>/</span>
+<span class="text-on-surface font-medium">GSQ</span>
+</div>
+<div class="flex items-baseline justify-between">
 <div>
-<h2 class="font-label text-[11px] uppercase tracking-wider text-on-surface-variant mb-3">Report type</h2>
-<div class="space-y-2 text-xs">
-<label class="flex items-center justify-between py-1">
-<span class="flex items-center gap-2 text-on-surface font-medium">
-<input checked="" class="rounded border-outline-variant text-primary focus:ring-primary" readonly="" type="checkbox"/>
-                Well completion report
-              </span>
-<span class="font-label text-on-surface-variant">14,208</span>
-</label>
-<label class="flex items-center justify-between py-1">
-<span class="flex items-center gap-2 text-on-surface-variant">
-<input class="rounded border-outline-variant text-primary focus:ring-primary" readonly="" type="checkbox"/>
-                Geophysical survey
-              </span>
-<span class="font-label text-on-surface-variant">3,841</span>
-</label>
-<label class="flex items-center justify-between py-1">
-<span class="flex items-center gap-2 text-on-surface-variant">
-<input class="rounded border-outline-variant text-primary focus:ring-primary" readonly="" type="checkbox"/>
-                Annual technical report
-              </span>
-<span class="font-label text-on-surface-variant">9,112</span>
-</label>
-<label class="flex items-center justify-between py-1">
-<span class="flex items-center gap-2 text-on-surface-variant">
-<input class="rounded border-outline-variant text-primary focus:ring-primary" readonly="" type="checkbox"/>
-                Seismic interpretation
-              </span>
-<span class="font-label text-on-surface-variant">1,490</span>
-</label>
+<h1 class="text-2xl font-bold font-headline text-primary tracking-tight">Geological Survey of Queensland</h1>
+<p class="text-sm text-on-surface-variant mt-1">Open-file company reports, borehole logs, and geophysical surveys.</p>
+</div>
+<div class="text-right">
+<span class="font-label text-lg font-semibold text-primary">104,806</span>
+<span class="text-xs text-on-surface-variant block">reports indexed</span>
 </div>
 </div>
-<div>
-<h2 class="font-label text-[11px] uppercase tracking-wider text-on-surface-variant mb-3">File format</h2>
-<div class="flex flex-wrap gap-1.5">
-<span class="font-label text-[11px] px-2 py-1 rounded bg-surface-container text-on-surface border border-outline-variant">PDF</span>
-<span class="font-label text-[11px] px-2 py-1 rounded bg-surface-container text-on-surface border border-outline-variant">LAS</span>
-<span class="font-label text-[11px] px-2 py-1 rounded bg-surface-container text-on-surface border border-outline-variant">ZIP</span>
-<span class="font-label text-[11px] px-2 py-1 rounded bg-surface-container text-on-surface border border-outline-variant">TIF</span>
 </div>
-</div>
-</aside>
-<!-- Center: GSQ Reports Table -->
-<section class="col-span-9 space-y-4">
-<div class="flex items-center justify-between border-b border-outline-variant pb-3">
-<div>
-<h1 class="text-lg font-headline font-semibold text-on-surface">Geological Survey of Queensland</h1>
-<p class="text-xs text-on-surface-variant">28,651 open-data reports indexed</p>
-</div>
-</div>
+<!-- Report Types Table -->
 <div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+<div class="px-4 py-3 bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+<span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Report Types</span>
+<span class="font-label text-xs text-on-surface-variant">Updated 14m ago</span>
+</div>
 <table class="w-full text-left border-collapse">
 <thead>
-<tr class="border-b border-outline-variant bg-surface-container-low text-[11px] font-label text-on-surface-variant">
-<th class="py-2.5 px-4 font-medium">ID</th>
-<th class="py-2.5 px-4 font-medium">Report</th>
+<tr class="border-b border-outline-variant text-xs text-on-surface-variant bg-surface-container-low/50">
 <th class="py-2.5 px-4 font-medium">Type</th>
-<th class="py-2.5 px-4 font-medium">Files</th>
-<th class="py-2.5 px-4 font-medium text-right">Action</th>
+<th class="py-2.5 px-4 font-medium">Code</th>
+<th class="py-2.5 px-4 font-medium text-right">Reports</th>
+<th class="py-2.5 px-4 font-medium text-right">Latest</th>
 </tr>
 </thead>
-<tbody class="divide-y divide-outline-variant/60 text-xs">
-<tr class="hover:bg-surface-container-low/50">
-<td class="py-3 px-4 font-label text-on-surface-variant">CR122290</td>
-<td class="py-3 px-4 font-medium text-on-surface">Cameron 132</td>
-<td class="py-3 px-4 text-on-surface-variant">Well completion report</td>
-<td class="py-3 px-4 font-label text-on-surface-variant">6 files · 24.8 MiB</td>
-<td class="py-3 px-4 text-right">
-<span class="font-label text-[11px] text-primary">Get</span>
-</td>
+<tbody class="divide-y divide-outline-variant/60 text-sm">
+<tr class="hover:bg-surface-container-low/60">
+<td class="py-3 px-4 font-medium text-primary">Well completion report</td>
+<td class="py-3 px-4 font-label text-xs text-on-surface-variant">WCR</td>
+<td class="py-3 px-4 font-label text-xs text-right">28,412</td>
+<td class="py-3 px-4 font-label text-xs text-right text-on-surface-variant">2025-02-18</td>
 </tr>
-<tr class="hover:bg-surface-container-low/50">
-<td class="py-3 px-4 font-label text-on-surface-variant">CR121804</td>
-<td class="py-3 px-4 font-medium text-on-surface">Bowen Basin North Airborne</td>
-<td class="py-3 px-4 text-on-surface-variant">Geophysical survey</td>
-<td class="py-3 px-4 font-label text-on-surface-variant">12 files · 184 MiB</td>
-<td class="py-3 px-4 text-right">
-<span class="font-label text-[11px] text-primary">Get</span>
-</td>
+<tr class="hover:bg-surface-container-low/60">
+<td class="py-3 px-4 font-medium text-primary">Mining journal</td>
+<td class="py-3 px-4 font-label text-xs text-on-surface-variant">QMJ</td>
+<td class="py-3 px-4 font-label text-xs text-right">14,905</td>
+<td class="py-3 px-4 font-label text-xs text-right text-on-surface-variant">2025-02-11</td>
 </tr>
-<tr class="hover:bg-surface-container-low/50">
-<td class="py-3 px-4 font-label text-on-surface-variant">CR120942</td>
-<td class="py-3 px-4 font-medium text-on-surface">Roma Shelf 44</td>
-<td class="py-3 px-4 text-on-surface-variant">Well completion report</td>
-<td class="py-3 px-4 font-label text-on-surface-variant">4 files · 11.2 MiB</td>
-<td class="py-3 px-4 text-right">
-<span class="font-label text-[11px] text-primary">Get</span>
-</td>
+<tr class="hover:bg-surface-container-low/60">
+<td class="py-3 px-4 font-medium text-primary">Permit report, annual</td>
+<td class="py-3 px-4 font-label text-xs text-on-surface-variant">PRA</td>
+<td class="py-3 px-4 font-label text-xs text-right">31,204</td>
+<td class="py-3 px-4 font-label text-xs text-right text-on-surface-variant">2025-02-19</td>
 </tr>
-<tr class="hover:bg-surface-container-low/50">
-<td class="py-3 px-4 font-label text-on-surface-variant">CR119511</td>
-<td class="py-3 px-4 font-medium text-on-surface">Mount Isa Deep Crustal</td>
-<td class="py-3 px-4 text-on-surface-variant">Seismic interpretation</td>
-<td class="py-3 px-4 font-label text-on-surface-variant">9 files · 92.4 MiB</td>
-<td class="py-3 px-4 text-right">
-<span class="font-label text-[11px] text-primary">Get</span>
-</td>
+<tr class="hover:bg-surface-container-low/60">
+<td class="py-3 px-4 font-medium text-primary">Geophysical survey</td>
+<td class="py-3 px-4 font-label text-xs text-on-surface-variant">GEO</td>
+<td class="py-3 px-4 font-label text-xs text-right">11,640</td>
+<td class="py-3 px-4 font-label text-xs text-right text-on-surface-variant">2025-02-14</td>
+</tr>
+<tr class="hover:bg-surface-container-low/60">
+<td class="py-3 px-4 font-medium text-primary">Mineral exploration, final</td>
+<td class="py-3 px-4 font-label text-xs text-on-surface-variant">MEF</td>
+<td class="py-3 px-4 font-label text-xs text-right">18,645</td>
+<td class="py-3 px-4 font-label text-xs text-right text-on-surface-variant">2025-02-09</td>
 </tr>
 </tbody>
 </table>
 </div>
-</section>
 </main>
-<!-- Subtle Dark/Dimmed Backdrop Overlay -->
-<div class="fixed inset-0 bg-inverse-surface/35 backdrop-blur-[1px] z-20"></div>
-<!-- Right-Side Downloads Drawer (560px wide) -->
-<aside class="fixed top-0 right-0 h-screen w-[560px] bg-surface-container-lowest border-l border-outline-variant z-30 flex flex-col">
+<!-- Subtle Dimmed Backdrop Overlay -->
+<div class="fixed inset-0 bg-primary/20 backdrop-blur-[1px] z-40"></div>
+<!-- Right-side Downloads Drawer (560px wide) -->
+<aside class="fixed top-0 right-0 h-full w-[560px] bg-surface-container-lowest border-l border-outline-variant z-50 flex flex-col">
 <!-- 1. Drawer Header -->
-<div class="px-6 pt-5 pb-4 border-b border-outline-variant/60">
-<div class="flex items-center justify-between mb-2">
-<h2 class="text-base font-headline font-semibold text-on-surface tracking-tight">Downloads</h2>
-<button class="font-label text-[11px] text-on-surface-variant bg-surface-container-low hover:bg-surface-container border border-outline-variant rounded px-2 py-0.5 transition-colors">
-            esc
-          </button>
+<div class="px-6 pt-5 pb-4 border-b border-outline-variant">
+<div class="flex items-center justify-between">
+<h2 class="text-lg font-bold font-headline text-primary tracking-tight">Downloads</h2>
+<button class="font-label text-xs text-on-surface-variant bg-surface-container-low hover:bg-surface-container border border-outline-variant rounded px-2 py-1 transition-colors">
+          esc
+        </button>
 </div>
-<div class="flex items-center justify-between text-xs">
-<div class="font-label text-on-surface-variant">
-<span class="text-on-surface font-medium">2</span> running · <span class="text-on-surface font-medium">5</span> queued · <span class="text-error font-medium">1</span> failed
-          </div>
+<div class="flex items-center justify-between mt-2.5 text-xs">
+<span class="font-label text-on-surface-variant">2 running · 5 queued · 1 failed</span>
 <div class="flex items-center gap-2.5">
-<span class="font-label text-on-surface font-medium">12.4 MiB/s</span>
-<!-- Clean Inline SVG Sparkline -->
-<svg class="text-primary" fill="none" height="18" viewbox="0 0 64 18" width="64" xmlns="http://www.w3.org/2000/svg">
-<path d="M1 14L7 12L13 13L19 8L25 10L31 5L37 7L43 4L49 6L55 3L63 5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path>
-<path d="M1 14L7 12L13 13L19 8L25 10L31 5L37 7L43 4L49 6L55 3L63 5V17H1V14Z" fill="currentColor" fill-opacity="0.1"></path>
+<span class="font-label font-medium text-primary">12.4 MiB/s</span>
+<!-- Clean SVG Sparkline -->
+<svg aria-hidden="true" fill="none" height="16" viewbox="0 0 64 16" width="64" xmlns="http://www.w3.org/2000/svg">
+<polyline points="1,13 8,11 15,12 22,7 29,9 36,5 43,6 50,3 57,5 63,4" stroke="#d6a400" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></polyline>
 </svg>
 </div>
 </div>
 </div>
 <!-- Scrollable Drawer Body -->
 <div class="flex-1 overflow-y-auto px-6 py-4 space-y-6">
-<!-- 2. Amber Verification Banner -->
-<div class="rounded-lg p-3.5 border" style="background-color: rgba(245, 165, 36, 0.08); border-color: rgba(245, 165, 36, 0.4);">
+<!-- 2. Orange-tinted Banner -->
+<div class="bg-secondary-container/25 border border-secondary-fixed-dim/50 rounded-lg p-3.5">
 <div class="flex items-start justify-between gap-4">
 <div class="space-y-1">
-<p class="text-xs font-medium text-on-surface leading-relaxed">
-                GSQ wants to confirm you're a person before it hands out files. <span class="font-label">38</span> files waiting.
-              </p>
-<p class="text-[11px] text-on-surface-variant">
-                You do this once; the rest carries on in the background.
-              </p>
+<p class="text-sm font-medium text-on-surface leading-snug">
+              GSQ wants to confirm you're a person before it hands out files. 38 files waiting.
+            </p>
+<p class="text-xs text-on-surface-variant">
+              You do this once; the rest carries on in the background.
+            </p>
 </div>
-<button class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-on-primary-container transition-opacity hover:opacity-90" style="background-color: #F5A524;">
-              Confirm
-            </button>
+<button class="shrink-0 bg-secondary-fixed hover:bg-secondary-fixed-dim text-on-secondary-fixed text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors">
+            Confirm
+          </button>
 </div>
 </div>
-<!-- 3. Section: GETTING -->
-<section class="space-y-3">
-<h3 class="font-label text-[11px] font-semibold tracking-wider text-on-surface-variant uppercase">GETTING</h3>
-<div class="divide-y divide-outline-variant/50 border border-outline-variant rounded-lg bg-surface-container-lowest">
-<!-- Row 1: Active 68% -->
+<!-- 3. Section 'GETTING' -->
+<section>
+<h3 class="text-[11px] font-label font-semibold uppercase tracking-wider text-on-surface-variant mb-3">GETTING</h3>
+<div class="divide-y divide-outline-variant/60 border border-outline-variant rounded-lg bg-surface-container-lowest">
+<!-- Row 1: report-body.pdf -->
 <div class="p-3.5 space-y-2">
 <div class="flex items-center justify-between gap-2">
 <div class="flex items-center gap-2 min-w-0">
-<span class="font-label text-[10px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant border border-outline-variant/60">PDF</span>
-<span class="text-xs font-medium text-on-surface truncate">report-body.pdf</span>
-<span class="text-[11px] text-on-surface-variant truncate">CR122290 · Cameron 132</span>
+<span class="font-label text-[10px] font-semibold px-1.5 py-0.5 rounded bg-surface-container text-on-surface border border-outline-variant">PDF</span>
+<span class="text-sm font-medium text-primary truncate">report-body.pdf</span>
+<span class="font-label text-xs text-on-surface-variant truncate">CR122290 · Cameron 132</span>
 </div>
-<span class="font-label text-[11px] text-on-surface-variant shrink-0">2.9/4.2 MiB · 4 s left</span>
+<span class="font-label text-xs text-on-surface-variant shrink-0">2.9/4.2 MiB · 4 s left</span>
 </div>
-<div class="w-full h-1.5 bg-surface-container rounded-full overflow-hidden">
-<div class="h-full bg-primary rounded-full" style="width: 68%;"></div>
+<div class="w-full h-1.5 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-secondary-fixed rounded-full" style="width: 68%;"></div>
 </div>
 </div>
-<!-- Row 2: Paused 14% -->
-<div class="p-3.5 space-y-2 bg-surface-container-low/40">
-<div class="flex items-center justify-between gap-2">
+<!-- Row 2: geometry_shp.zip -->
+<div class="p-3.5 flex items-center justify-between gap-3">
 <div class="flex items-center gap-2 min-w-0">
-<span class="font-label text-[10px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant border border-outline-variant/60">ZIP</span>
-<span class="text-xs font-medium text-on-surface truncate">geometry_shp.zip</span>
-<span class="font-label text-[11px] text-on-surface-variant">14% · paused</span>
+<span class="font-label text-[10px] font-semibold px-1.5 py-0.5 rounded bg-surface-container text-on-surface border border-outline-variant">ZIP</span>
+<span class="text-sm font-medium text-primary truncate">geometry_shp.zip</span>
+<span class="font-label text-xs text-on-surface-variant">14% · paused</span>
 </div>
-<button class="px-2.5 py-1 rounded text-[11px] font-medium text-primary bg-surface-container-lowest border border-outline-variant hover:bg-surface-container transition-colors">
-                  Resume
-                </button>
+<button class="text-xs font-medium text-primary bg-surface-container-low hover:bg-surface-container border border-outline-variant px-2.5 py-1 rounded-lg transition-colors">
+              Resume
+            </button>
 </div>
-<div class="w-full h-1.5 bg-surface-container rounded-full overflow-hidden">
-<div class="h-full bg-outline-variant rounded-full" style="width: 14%;"></div>
-</div>
-</div>
-<!-- Row 3: Error HTTP 503 -->
-<div class="p-3.5 flex items-center justify-between gap-2">
+<!-- Row 3: survey-data.tif -->
+<div class="p-3.5 flex items-center justify-between gap-3">
 <div class="flex items-center gap-2 min-w-0">
-<span class="font-label text-[10px] px-1.5 py-0.5 rounded bg-error-container/20 text-error border border-error/30">TIF</span>
-<span class="text-xs font-medium text-on-surface truncate">survey-data.tif</span>
-<span class="font-label text-[11px] text-error">failed: HTTP 503</span>
+<span class="font-label text-[10px] font-semibold px-1.5 py-0.5 rounded bg-surface-container text-on-surface border border-outline-variant">TIF</span>
+<span class="text-sm font-medium text-primary truncate">survey-data.tif</span>
+<span class="font-label text-xs text-error">failed: HTTP 503</span>
 </div>
-<button class="px-2.5 py-1 rounded text-[11px] font-medium text-on-surface bg-surface-container-lowest border border-outline-variant hover:bg-surface-container transition-colors">
-                Retry
-              </button>
+<button class="text-xs font-medium text-primary bg-surface-container-low hover:bg-surface-container border border-outline-variant px-2.5 py-1 rounded-lg transition-colors">
+              Retry
+            </button>
 </div>
 </div>
-<!-- Queued Group: Waiting for GSQ -->
-<div class="pt-2 space-y-2">
-<div class="flex items-center gap-2">
-<span class="w-2 h-2 rounded-full inline-block" style="background-color: #F5A524;"></span>
+<!-- Sub-group: Waiting for GSQ -->
+<div class="mt-4">
+<div class="flex items-center gap-2 mb-2 px-1">
+<span class="w-2 h-2 rounded-full bg-secondary-fixed-dim"></span>
 <span class="text-xs font-medium text-on-surface-variant">Waiting for GSQ</span>
 </div>
-<div class="border border-outline-variant/70 rounded-lg divide-y divide-outline-variant/40 bg-surface-container-low/30">
-<div class="px-3.5 py-2 flex items-center justify-between text-xs">
+<div class="divide-y divide-outline-variant/50 border border-outline-variant rounded-lg bg-surface-container-low/50">
+<div class="px-3.5 py-2.5 flex items-center justify-between text-xs">
 <span class="font-label text-on-surface">cmrt-ldm.las</span>
-<span class="font-label text-[11px] text-on-surface-variant">1.8 MiB</span>
+<span class="font-label text-on-surface-variant">1.8 MiB</span>
 </div>
-<div class="px-3.5 py-2 flex items-center justify-between text-xs">
+<div class="px-3.5 py-2.5 flex items-center justify-between text-xs">
 <span class="font-label text-on-surface">well-summary.csv</span>
-<span class="font-label text-[11px] text-on-surface-variant">420 KiB</span>
+<span class="font-label text-on-surface-variant">420 KiB</span>
 </div>
-<div class="px-3.5 py-2 flex items-center justify-between text-xs">
+<div class="px-3.5 py-2.5 flex items-center justify-between text-xs">
 <span class="font-label text-on-surface">core-photos.zip</span>
-<span class="font-label text-[11px] text-on-surface-variant">18.4 MiB</span>
+<span class="font-label text-on-surface-variant">18.4 MiB</span>
 </div>
 </div>
 </div>
 </section>
-<!-- 4. Section: CHECKING -->
-<section class="space-y-2.5">
-<h3 class="font-label text-[11px] font-semibold tracking-wider text-on-surface-variant uppercase">CHECKING</h3>
-<div class="p-3 border border-outline-variant rounded-lg bg-surface-container-low/40 flex items-center gap-2.5">
-<span class="material-symbols-outlined text-primary text-base animate-spin-slow" data-icon="progress_activity">progress_activity</span>
-<span class="text-xs text-on-surface">Well completion report — <span class="font-label text-on-surface-variant">page 34 of 169</span></span>
+<!-- 4. Section 'CHECKING' -->
+<section>
+<h3 class="text-[11px] font-label font-semibold uppercase tracking-wider text-on-surface-variant mb-2.5">CHECKING</h3>
+<div class="px-3.5 py-3 border border-outline-variant rounded-lg bg-surface-container-low/50 flex items-center gap-2.5 text-sm text-on-surface">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant animate-spin-slow">progress_activity</span>
+<span>Well completion report — page 34 of 169</span>
 </div>
 </section>
 </div>
 <!-- 5. Drawer Footer -->
-<footer class="px-6 py-3.5 border-t border-outline-variant bg-surface-container-low/50 space-y-2.5">
-<div class="font-label text-[11px] text-on-surface-variant">
-          This session: <span class="text-on-surface">41 files</span> · <span class="text-on-surface">1.8 GiB</span> · peak <span class="text-on-surface">22 MiB/s</span>
-</div>
+<div class="px-6 py-3.5 border-t border-outline-variant bg-surface-container-low space-y-2.5">
 <div class="flex items-center justify-between">
-<div class="font-label text-[11px] text-on-surface-variant tracking-tight">
-            ␣ pause/resume   x cancel   r retry
-          </div>
-<button class="px-3 py-1.5 rounded-lg text-xs font-medium text-on-surface bg-surface-container-lowest border border-outline-variant hover:bg-surface-container transition-colors">
-            Open folder
-          </button>
+<span class="font-label text-xs text-on-surface-variant">This session: 41 files · 1.8 GiB · peak 22 MiB/s</span>
+<button class="text-xs font-medium text-on-primary bg-primary hover:bg-primary-container px-3 py-1.5 rounded-lg transition-colors">
+          Open folder
+        </button>
 </div>
-</footer>
+<div class="font-label text-[11px] text-on-surface-variant">
+        ␣ pause/resume  x cancel  r retry
+      </div>
+</div>
 </aside>
-</div>
+<!-- Global Footer -->
+<footer class="bg-surface-container-low dark:bg-inverse-surface fixed bottom-0 left-0 w-full z-30 flex justify-between items-center px-6 py-1.5 font-label text-xs text-on-surface-variant dark:text-inverse-on-surface">
+<span>↵ open  g get  ␣ tick</span>
+<a class="text-on-surface-variant dark:text-inverse-on-surface hover:bg-surface-container dark:hover:bg-surface-container-highest hover:text-on-surface dark:hover:text-inverse-on-surface px-1.5 py-0.5 rounded transition-colors duration-150" href="#">Help</a>
+</footer>
 </body></html>

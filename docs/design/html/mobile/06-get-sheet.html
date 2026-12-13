@@ -1,72 +1,66 @@
 <!DOCTYPE html>
 
-<html class="light" lang="en"><head>
+<html lang="en"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Pelickan — Get "Mining journal"</title>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<title>Pelickan — Get "Mining journal"?</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <script id="tailwind-config">
     tailwind.config = {
       darkMode: "class",
       theme: {
         extend: {
           "colors": {
-            "surface-container-high": "#ebe4ff",
-            "error-container": "#f97386",
-            "on-primary": "#fdf7ff",
-            "surface-container-highest": "#e6deff",
-            "surface-tint": "#673ddd",
-            "tertiary-container": "#73ffb7",
-            "on-tertiary": "#e7ffec",
-            "surface-variant": "#e6deff",
-            "on-tertiary-fixed-variant": "#006b43",
-            "secondary-container": "#ffd9e2",
-            "tertiary-fixed-dim": "#63f0aa",
-            "on-secondary-container": "#9d1653",
-            "secondary": "#af2760",
-            "primary-dim": "#5b2dd1",
-            "on-secondary": "#fff7f7",
-            "on-surface": "#332c59",
-            "tertiary": "#006d45",
+            "on-tertiary-fixed": "#ffffff",
+            "on-background": "#1d1b17",
+            "inverse-primary": "#c8c6c5",
+            "on-secondary-fixed": "#251a00",
+            "on-secondary-fixed-variant": "#4c3800",
+            "error-container": "#ffdad6",
+            "on-secondary": "#ffffff",
+            "surface-container-highest": "#e7e2da",
+            "on-primary-container": "#ffffff",
+            "primary": "#000000",
+            "primary-container": "#3c3b3b",
+            "on-primary-fixed-variant": "#e5e2e1",
+            "secondary-fixed-dim": "#d6a400",
+            "surface-container": "#f3ede5",
             "surface-container-lowest": "#ffffff",
-            "on-primary-container": "#000000",
-            "inverse-primary": "#997bff",
-            "background": "#fdf8ff",
-            "on-secondary-fixed": "#800040",
-            "on-tertiary-container": "#00603c",
-            "secondary-fixed": "#ffd9e2",
-            "inverse-surface": "#0f0b20",
-            "primary": "#673ddd",
-            "outline": "#7d74a7",
-            "secondary-dim": "#9f1854",
-            "surface-dim": "#ddd5ff",
-            "on-background": "#332c59",
-            "tertiary-fixed": "#73ffb7",
-            "primary-fixed-dim": "#7b53f1",
-            "on-surface-variant": "#615989",
-            "error-dim": "#6b0221",
-            "on-tertiary-fixed": "#004b2e",
-            "on-primary-fixed-variant": "#fcf6ff",
-            "surface-container": "#f1ebff",
-            "surface-container-low": "#f7f1ff",
-            "primary-container": "#8861ff",
-            "on-error-container": "#6e0523",
-            "tertiary-dim": "#00603c",
-            "on-error": "#fff7f7",
-            "primary-fixed": "#8861ff",
-            "surface": "#fdf8ff",
-            "on-secondary-fixed-variant": "#aa235d",
-            "inverse-on-surface": "#9f99b5",
-            "error": "#a8364b",
-            "outline-variant": "#b5abe1",
-            "surface-bright": "#fdf8ff",
+            "tertiary-fixed": "#006d3a",
+            "on-surface-variant": "#474747",
+            "secondary-fixed": "#f6bf22",
+            "surface-container-low": "#f8f3eb",
+            "inverse-on-surface": "#f5f0e8",
+            "on-error-container": "#410002",
+            "tertiary": "#004523",
             "on-primary-fixed": "#ffffff",
-            "secondary-fixed-dim": "#ffc5d4"
+            "primary-fixed-dim": "#474646",
+            "on-error": "#ffffff",
+            "surface-bright": "#fef9f1",
+            "surface-tint": "#5f5e5e",
+            "on-tertiary": "#85faac",
+            "inverse-surface": "#32302b",
+            "outline": "#777777",
+            "on-secondary-container": "#251a00",
+            "surface-container-high": "#ede7e0",
+            "secondary-container": "#ffce54",
+            "secondary": "#775a00",
+            "background": "#fef9f1",
+            "tertiary-container": "#008649",
+            "surface-dim": "#ded9d2",
+            "error": "#ba1a1a",
+            "surface-variant": "#e7e2da",
+            "on-primary": "#e5e2e1",
+            "on-tertiary-fixed-variant": "#85faac",
+            "tertiary-fixed-dim": "#00522a",
+            "outline-variant": "#c6c6c6",
+            "primary-fixed": "#5f5e5e",
+            "on-surface": "#1d1b17",
+            "on-tertiary-container": "#ffffff",
+            "surface": "#fef9f1"
           },
           "borderRadius": {
             "DEFAULT": "0.25rem",
@@ -97,10 +91,9 @@
 <style>
     body {
       font-family: 'Geist', sans-serif;
-      -webkit-font-smoothing: antialiased;
     }
-    .font-label {
-      font-family: 'JetBrains Mono', monospace;
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
     }
   </style>
 <style>
@@ -109,152 +102,207 @@
     }
   </style>
   </head>
-<body class="bg-surface-container-low text-on-surface min-h-screen flex items-center justify-center p-0 sm:p-6">
-<!-- Mobile Phone Viewport Container -->
-<div class="relative w-full max-w-[400px] h-[844px] bg-surface overflow-hidden sm:rounded-[2rem] sm:border sm:border-outline-variant/60 sm:shadow-xl flex flex-col">
-<!-- Background Screen: GSQ Report Types List (Dimmed & Blurred) -->
-<div class="absolute inset-0 flex flex-col bg-surface select-none pointer-events-none filter blur-[2px] opacity-65">
+<body class="bg-surface-container-high text-on-surface min-h-screen flex items-center justify-center p-0 sm:p-6">
+<!-- Mobile Device Frame -->
+<div class="relative w-full max-w-[412px] h-[860px] bg-surface overflow-hidden sm:rounded-xl sm:border sm:border-outline-variant flex flex-col">
+<!-- Background: GSQ Site Home Screen (Dimmed & Blurred behind sheet) -->
+<div aria-hidden="true" class="flex-1 flex flex-col h-full overflow-hidden select-none">
 <!-- TopAppBar -->
-<header class="flex justify-between items-center w-full px-4 h-14 bg-surface shrink-0">
-<div class="flex items-center gap-2.5">
-<span class="material-symbols-outlined text-primary text-[22px]" data-icon="layers">layers</span>
-<span class="font-headline text-xl font-bold tracking-tight text-on-surface">Pelickan</span>
+<header class="bg-surface dark:bg-inverse-surface flex justify-between items-center w-full px-4 h-14 shrink-0">
+<div class="flex items-center gap-2">
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]">explore</span>
+</button>
+<span class="font-headline text-lg font-bold tracking-tight text-on-surface dark:text-inverse-on-surface">GSQ ▾</span>
 </div>
-<button class="p-2 rounded-lg text-on-surface-variant" type="button">
-<span class="material-symbols-outlined text-[22px]" data-icon="search">search</span>
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low active:scale-95 transition-transform duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]">more_vert</span>
 </button>
 </header>
-<!-- Portal Context Header -->
-<div class="px-4 pt-3 pb-3">
-<div class="flex items-center gap-2 text-xs font-label text-on-surface-variant mb-1">
-<span>Portals</span>
-<span>›</span>
-<span class="text-primary font-medium">GSQ</span>
+<!-- GSQ Home Content -->
+<main class="flex-1 overflow-y-auto px-4 pt-2 pb-24 space-y-4">
+<!-- Search Bar -->
+<div class="flex items-center justify-between bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-2.5">
+<div class="flex items-center gap-2.5 text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">search</span>
+<span class="text-sm">Search GSQ collections &amp; reports…</span>
 </div>
-<h1 class="font-headline text-lg font-semibold text-on-surface tracking-tight">Geological Survey of Queensland</h1>
-<p class="text-xs text-on-surface-variant mt-0.5 font-label">14 report types · 48,210 reports</p>
+<span class="font-label text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant border border-outline-variant">/</span>
 </div>
-<!-- Report Types List -->
-<div class="px-4 space-y-2.5 overflow-hidden flex-1">
-<div class="bg-surface-container-lowest border border-outline-variant/50 rounded-lg p-3.5 flex items-center justify-between">
+<!-- Site Summary Strip -->
+<div class="flex items-center justify-between text-xs text-on-surface-variant px-0.5">
+<span>Geological Survey of Queensland</span>
+<span class="font-label">42,810 datasets</span>
+</div>
+<!-- Collection Cards -->
+<div class="space-y-2.5">
+<!-- Selected / Highlighted Collection Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-3.5 space-y-2">
+<div class="flex items-start justify-between gap-2">
 <div>
-<div class="text-sm font-medium text-on-surface">Well completion report</div>
-<div class="text-xs font-label text-on-surface-variant mt-0.5">12,480 reports · 38,910 files</div>
+<div class="flex items-center gap-2">
+<h2 class="font-headline font-semibold text-base text-on-surface">Mining journal</h2>
+<span class="font-label text-[10px] font-medium px-1.5 py-0.5 rounded bg-secondary-container text-on-secondary-container">NEW</span>
 </div>
-<span class="text-xs font-label text-on-surface-variant bg-surface-container px-2 py-1 rounded">LAS, PDF</span>
+<p class="font-label text-xs text-on-surface-variant mt-0.5">1,930 reports · 5,412 files · 22 GiB</p>
 </div>
-<div class="bg-surface-container-lowest border border-primary/40 rounded-lg p-3.5 flex items-center justify-between">
+<span class="px-2.5 py-1 rounded-lg bg-primary text-on-primary text-xs font-medium">Get</span>
+</div>
+<div class="flex items-center gap-1.5 pt-1">
+<span class="font-label text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant border border-outline-variant">PDF</span>
+<span class="font-label text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant border border-outline-variant">XLSX</span>
+<span class="font-label text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant border border-outline-variant">ZIP</span>
+</div>
+</div>
+<!-- Other Collection Card 1 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-3.5 space-y-2">
+<div class="flex items-start justify-between gap-2">
 <div>
-<div class="text-sm font-medium text-on-surface">Mining journal</div>
-<div class="text-xs font-label text-on-surface-variant mt-0.5">1,930 reports · 5,412 files</div>
+<h2 class="font-headline font-semibold text-base text-on-surface">Borehole logs &amp;LAS</h2>
+<p class="font-label text-xs text-on-surface-variant mt-0.5">8,412 reports · 14,200 files · 9.4 GiB</p>
 </div>
-<span class="text-xs font-label text-primary bg-surface-container px-2 py-1 rounded">22 GiB</span>
+<span class="px-2.5 py-1 rounded-lg border border-outline-variant text-on-surface text-xs font-medium">Get</span>
 </div>
-<div class="bg-surface-container-lowest border border-outline-variant/50 rounded-lg p-3.5 flex items-center justify-between">
+<div class="flex items-center gap-1.5 pt-1">
+<span class="font-label text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant border border-outline-variant">LAS</span>
+<span class="font-label text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant border border-outline-variant">PDF</span>
+</div>
+</div>
+<!-- Other Collection Card 2 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-3.5 space-y-2">
+<div class="flex items-start justify-between gap-2">
 <div>
-<div class="text-sm font-medium text-on-surface">Permit report, annual</div>
-<div class="text-xs font-label text-on-surface-variant mt-0.5">8,640 reports · 21,105 files</div>
+<h2 class="font-headline font-semibold text-base text-on-surface">Geochemistry assays</h2>
+<p class="font-label text-xs text-on-surface-variant mt-0.5">3,104 reports · 6,890 files · 4.1 GiB</p>
 </div>
-<span class="text-xs font-label text-on-surface-variant bg-surface-container px-2 py-1 rounded">PDF, XLSX</span>
+<span class="px-2.5 py-1 rounded-lg border border-outline-variant text-on-surface text-xs font-medium">Get</span>
 </div>
-<div class="bg-surface-container-lowest border border-outline-variant/50 rounded-lg p-3.5 flex items-center justify-between">
+<div class="flex items-center gap-1.5 pt-1">
+<span class="font-label text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant border border-outline-variant">XLSX</span>
+<span class="font-label text-[11px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant border border-outline-variant">CSV</span>
+</div>
+</div>
+<!-- Other Collection Card 3 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-3.5 space-y-2">
+<div class="flex items-start justify-between gap-2">
 <div>
-<div class="text-sm font-medium text-on-surface">Seismic survey</div>
-<div class="text-xs font-label text-on-surface-variant mt-0.5">1,120 reports · 4,890 files</div>
+<h2 class="font-headline font-semibold text-base text-on-surface">Tenure &amp; permits</h2>
+<p class="font-label text-xs text-on-surface-variant mt-0.5">940 reports · 1,820 files · 1.2 GiB</p>
 </div>
-<span class="text-xs font-label text-on-surface-variant bg-surface-container px-2 py-1 rounded">ZIP, PDF</span>
-</div>
-<div class="bg-surface-container-lowest border border-outline-variant/50 rounded-lg p-3.5 flex items-center justify-between">
-<div>
-<div class="text-sm font-medium text-on-surface">Geochemical data</div>
-<div class="text-xs font-label text-on-surface-variant mt-0.5">3,410 reports · 9,200 files</div>
-</div>
-<span class="text-xs font-label text-on-surface-variant bg-surface-container px-2 py-1 rounded">XLSX</span>
+<span class="px-2.5 py-1 rounded-lg border border-outline-variant text-on-surface text-xs font-medium">Get</span>
 </div>
 </div>
 </div>
-<!-- Dimmed Scrim -->
-<div class="absolute inset-0 bg-inverse-surface/35 backdrop-blur-[1px] z-10"></div>
-<!-- Foreground: 'Get' Confirmation Bottom Sheet -->
-<div class="relative z-20 mt-auto w-full bg-surface-container-lowest rounded-t-2xl shadow-2xl border-t border-outline-variant/40 px-5 pt-3 pb-7 flex flex-col">
-<!-- Subtle Drag Handle -->
-<div class="w-9 h-1 bg-outline-variant/60 rounded-full mx-auto mb-5"></div>
-<!-- Title & Subtitle -->
-<div class="mb-4">
-<h2 class="font-headline text-xl font-semibold tracking-tight text-on-surface">
+</main>
+<!-- BottomNavBar -->
+<nav class="bg-surface-container-low dark:bg-inverse-surface w-full z-10 flex justify-around items-center px-2 py-2 shrink-0">
+<a class="flex flex-col items-center justify-center bg-secondary-container dark:bg-secondary text-on-secondary-container dark:text-on-secondary rounded-lg px-3 py-1.5 font-semibold hover:bg-surface-container active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">explore</span>
+<span class="font-body text-xs font-medium mt-0.5">Browse</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-3 py-1.5 hover:bg-surface-container active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">chat</span>
+<span class="font-body text-xs font-medium mt-0.5">Ask</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-3 py-1.5 hover:bg-surface-container active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">download</span>
+<span class="font-body text-xs font-medium mt-0.5">Downloads</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-3 py-1.5 hover:bg-surface-container active:scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">public</span>
+<span class="font-body text-xs font-medium mt-0.5">Sites</span>
+</a>
+</nav>
+</div>
+<!-- Dimmed & Blurred Backdrop -->
+<div class="absolute inset-0 z-30 bg-primary/40 backdrop-blur-sm transition-opacity duration-200" id="sheet-backdrop"></div>
+<!-- 'Get' Confirmation Bottom Sheet -->
+<section aria-labelledby="sheet-title" aria-modal="true" class="absolute bottom-0 left-0 right-0 z-40 bg-surface-container-lowest rounded-t-xl border-t border-outline-variant px-5 pt-3 pb-6 flex flex-col gap-4 transition-transform duration-200" id="get-bottom-sheet" role="dialog">
+<!-- Top Drag Handle -->
+<div class="w-full flex justify-center pb-1">
+<div class="w-9 h-1 rounded-full bg-outline-variant"></div>
+</div>
+<!-- Header: Title & Subtitle -->
+<div class="space-y-1">
+<h1 class="font-headline text-xl font-bold tracking-tight text-on-surface" id="sheet-title">
           Get "Mining journal"?
-        </h2>
-<p class="font-label text-xs text-on-surface-variant mt-1">
+        </h1>
+<p class="font-label text-xs text-on-surface-variant">
           1,930 reports · 5,412 files
         </p>
 </div>
-<!-- Storage Card -->
-<div class="bg-surface-container-low border border-outline-variant/50 rounded-lg p-3.5 mb-4">
-<div class="flex items-baseline justify-between gap-2 mb-2">
-<span class="text-sm font-medium text-on-surface">
-<span class="font-label font-semibold">22 GiB</span> · this phone has <span class="font-label">41 GiB</span> free
+<!-- Storage Summary Card -->
+<div class="bg-surface-container-low border border-outline-variant rounded-lg p-3.5 space-y-2.5">
+<div class="flex items-center justify-between">
+<span class="font-label text-xs font-medium text-on-surface">
+            22 GiB · this phone has 41 GiB free
           </span>
 </div>
-<!-- Horizontal Storage Bar (22 / 41 ≈ 53.66%) -->
-<div class="w-full h-2 bg-surface-container-high rounded-full overflow-hidden mb-2.5">
-<div class="h-full bg-primary rounded-full" style="width: 53.66%;"></div>
+<!-- Horizontal Storage Progress Bar (thin yellow fill on light grey track) -->
+<div class="w-full h-1.5 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-secondary-container rounded-full" style="width: 53.6%;"></div>
 </div>
-<div class="flex items-center gap-1.5 text-xs font-label text-on-surface-variant">
-<span class="material-symbols-outlined text-[15px] text-on-surface-variant" data-icon="folder">folder</span>
-<span>Saves to Pelickan › GSQ</span>
+<!-- Save Destination -->
+<div class="flex items-center gap-2 pt-0.5 text-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">folder</span>
+<span>Saves to <span class="font-medium text-on-surface">Pelickan › GSQ</span></span>
 </div>
 </div>
-<!-- Toggles Section -->
-<div class="divide-y divide-outline-variant/40 border-y border-outline-variant/40 mb-4">
-<!-- Toggle 1: Wi-Fi only (ON) -->
-<div class="py-3 flex items-center justify-between gap-3">
-<label class="text-sm font-medium text-on-surface cursor-pointer select-none" for="toggle-wifi">
+<!-- Three Toggle Rows -->
+<div class="divide-y divide-outline-variant border-y border-outline-variant">
+<!-- 1. Wi-Fi only (toggled ON) -->
+<div class="flex items-center justify-between py-3">
+<label class="text-sm font-medium text-on-surface cursor-pointer" for="toggle-wifi">
             Wi-Fi only
           </label>
-<button aria-checked="true" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-primary transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary/40" id="toggle-wifi" onclick="toggleSwitch(this)" role="switch" type="button">
-<span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-on-primary shadow-sm transition duration-150 translate-x-5"></span>
+<button aria-checked="true" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border border-transparent bg-primary transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-secondary-container" id="toggle-wifi" onclick="toggleSwitch(this)" role="switch" type="button">
+<span class="pointer-events-none inline-block h-5 w-5 translate-x-5 transform rounded-full bg-surface-container-lowest transition duration-150 mt-[1px] ml-[1px]"></span>
 </button>
 </div>
-<!-- Toggle 2: Only files under [100 MiB] (OFF) -->
-<div class="py-3 flex items-center justify-between gap-3">
+<!-- 2. Only files under [100 MiB] (toggled OFF) -->
+<div class="flex items-center justify-between py-3 gap-3">
 <div class="flex items-center gap-2 flex-wrap">
-<label class="text-sm font-medium text-on-surface cursor-pointer select-none" for="toggle-size">
+<label class="text-sm font-medium text-on-surface cursor-pointer" for="toggle-size">
               Only files under
             </label>
-<input aria-label="Maximum file size" class="font-label text-xs text-on-surface bg-surface-container border border-outline-variant/70 rounded-md px-2 py-0.5 w-[74px] text-center focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" type="text" value="100 MiB"/>
+<button class="font-label text-xs px-2 py-0.5 rounded bg-surface-container text-on-surface border border-outline-variant hover:bg-surface-container-high transition-colors" type="button">
+              100 MiB
+            </button>
 </div>
-<button aria-checked="false" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-surface-container-highest transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary/40" id="toggle-size" onclick="toggleSwitch(this)" role="switch" type="button">
-<span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface-container-lowest shadow-sm transition duration-150 translate-x-0"></span>
+<button aria-checked="false" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border border-outline-variant bg-surface-container-highest transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-secondary-container" id="toggle-size" onclick="toggleSwitch(this)" role="switch" type="button">
+<span class="pointer-events-none inline-block h-5 w-5 translate-x-0 transform rounded-full bg-surface-container-lowest transition duration-150 mt-[1px] ml-[1px]"></span>
 </button>
 </div>
-<!-- Toggle 3: Only types [PDF, XLSX] (OFF) -->
-<div class="py-3 flex items-center justify-between gap-3">
+<!-- 3. Only types [PDF, XLSX] (toggled OFF) -->
+<div class="flex items-center justify-between py-3 gap-3">
 <div class="flex items-center gap-2 flex-wrap">
-<label class="text-sm font-medium text-on-surface cursor-pointer select-none" for="toggle-types">
+<label class="text-sm font-medium text-on-surface cursor-pointer" for="toggle-types">
               Only types
             </label>
-<input aria-label="Allowed file types" class="font-label text-xs text-on-surface bg-surface-container border border-outline-variant/70 rounded-md px-2 py-0.5 w-[86px] text-center focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" type="text" value="PDF, XLSX"/>
+<button class="font-label text-xs px-2 py-0.5 rounded bg-surface-container text-on-surface border border-outline-variant hover:bg-surface-container-high transition-colors" type="button">
+              PDF, XLSX
+            </button>
 </div>
-<button aria-checked="false" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-surface-container-highest transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-primary/40" id="toggle-types" onclick="toggleSwitch(this)" role="switch" type="button">
-<span class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-surface-container-lowest shadow-sm transition duration-150 translate-x-0"></span>
+<button aria-checked="false" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border border-outline-variant bg-surface-container-highest transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-secondary-container" id="toggle-types" onclick="toggleSwitch(this)" role="switch" type="button">
+<span class="pointer-events-none inline-block h-5 w-5 translate-x-0 transform rounded-full bg-surface-container-lowest transition duration-150 mt-[1px] ml-[1px]"></span>
 </button>
 </div>
 </div>
-<!-- Subtle Info Note -->
-<p class="text-xs text-on-surface-variant leading-relaxed mb-5">
+<!-- Subtle Note -->
+<p class="text-xs text-on-surface-variant leading-relaxed">
         Large gets pause when Pelickan is closed for long.
-        <a class="text-primary underline underline-offset-2 hover:text-primary-dim font-medium" href="#" onclick="return false;">Details</a>
+        <a class="text-on-surface underline underline-offset-2 font-medium hover:text-primary" href="#">Details</a>
 </p>
-<!-- Bottom Action Buttons -->
-<div class="grid grid-cols-2 gap-3">
-<button class="w-full py-2.5 px-4 rounded-lg border border-outline-variant text-on-surface font-medium text-sm hover:bg-surface-container active:scale-95 transition-all duration-150" type="button">
+<!-- Bottom Action Bar -->
+<div class="grid grid-cols-2 gap-3 pt-1">
+<button class="w-full py-2.5 px-4 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-sm font-medium hover:bg-surface-container-low active:scale-95 transition-transform duration-150" type="button">
           Cancel
         </button>
-<button class="w-full py-2.5 px-4 rounded-lg bg-primary text-on-primary font-medium text-sm hover:bg-primary-dim active:scale-95 transition-all duration-150 shadow-sm" type="button">
+<button class="w-full py-2.5 px-4 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container active:scale-95 transition-transform duration-150" type="button">
           Get 22 GiB
         </button>
 </div>
-</div>
+</section>
 </div>
 <script>
     function toggleSwitch(btn) {
@@ -264,15 +312,15 @@
 
       const knob = btn.querySelector('span');
       if (nextState) {
-        btn.classList.remove('bg-surface-container-highest');
-        btn.classList.add('bg-primary');
-        knob.classList.remove('translate-x-0', 'bg-surface-container-lowest');
-        knob.classList.add('translate-x-5', 'bg-on-primary');
+        btn.classList.remove('bg-surface-container-highest', 'border-outline-variant');
+        btn.classList.add('bg-primary', 'border-transparent');
+        knob.classList.remove('translate-x-0');
+        knob.classList.add('translate-x-5');
       } else {
-        btn.classList.remove('bg-primary');
-        btn.classList.add('bg-surface-container-highest');
-        knob.classList.remove('translate-x-5', 'bg-on-primary');
-        knob.classList.add('translate-x-0', 'bg-surface-container-lowest');
+        btn.classList.remove('bg-primary', 'border-transparent');
+        btn.classList.add('bg-surface-container-highest', 'border-outline-variant');
+        knob.classList.remove('translate-x-5');
+        knob.classList.add('translate-x-0');
       }
     }
   </script>
