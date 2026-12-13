@@ -31,6 +31,8 @@ pelickan list --site gsq           # report types with counts
 pelickan search --site data native title
 pelickan show cr169600             # fields and files
 pelickan get cr169600/1            # download a file (resumes if interrupted)
+pelickan get --site gsq --query "annual report" --formats pdf --dry-run   # plan a whole series
+pelickan queue run                 # pick up a stopped bulk get
 pelickan sites add demo.ckan.org   # any CKAN portal by its address
 ```
 

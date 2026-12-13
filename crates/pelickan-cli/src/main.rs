@@ -102,6 +102,15 @@ pub enum Command {
         /// Get every dataset in this collection instead.
         #[arg(long, value_name = "SLUG")]
         collection: Option<String>,
+        /// Get every dataset that matches this search (with or without --collection).
+        #[arg(long, value_name = "TEXT")]
+        query: Option<String>,
+        /// With a search: filter as field=value (repeatable), e.g. res_format=PDF.
+        #[arg(long = "filter", value_name = "FIELD=VALUE")]
+        filters: Vec<String>,
+        /// With a search: only datasets modified since this date (YYYY-MM-DD).
+        #[arg(long)]
+        since: Option<String>,
         /// Only these formats, e.g. pdf,las.
         #[arg(long, value_delimiter = ',')]
         formats: Vec<String>,
@@ -111,7 +120,7 @@ pub enum Command {
         /// Files at a time (capped by the site's limit).
         #[arg(long, default_value_t = 2)]
         parallel: usize,
-        /// With --collection: at most this many datasets.
+        /// With a collection or search: at most this many datasets.
         #[arg(long)]
         limit: Option<u64>,
     },
