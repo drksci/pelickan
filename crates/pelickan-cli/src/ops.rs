@@ -102,6 +102,59 @@ pub fn plan_dataset(
         .collect()
 }
 
+/// What a bulk plan walks: a collection, a search, filters, a date.
+#[derive(Default)]
+pub struct BulkQuery<'a> {
+    pub collection: Option<&'a pelickan_core::Collection>,
+    pub text: Option<&'a str>,
+    pub filters: Vec<(String, String)>,
+    pub since: Option<&'a str>,
+}
+
+/// Plan every file of every dataset a query matches, page by page. At most
+/// `max` datasets are walked. `progress(page, pages)` runs before each
+/// page. Returns the jobs and how many datasets were walked.
+pub async fn plan_bulk(
+    site: &Site,
+    root: &Path,
+    q: &BulkQuery<'_>,
+    max: u64,
+    pick: &(dyn Fn(&Resource) -> bool + Sync),
+    mut progress: impl FnMut(u64, u64),
+) -> Result<(Vec<FileJob>, u64), pelickan_core::CkanError> {
+    let slug = q.collection.map(|c| c.slug.clone());
+    let rows = site.template.page_size();
+    let mut jobs = Vec::new();
+    let mut seen = 0u64;
+    let mut page = 0;
+    loop {
+        let r = site
+            .datasets(&pelickan_core::DatasetQuery {
+                collection: q.collection,
+                text: q.text,
+                filters: q.filters.clone(),
+                since: q.since,
+                page,
+                rows: Some(rows),
+                ..Default::default()
+            })
+            .await?;
+        progress(page + 1, r.count.div_ceil(rows as u64).max(1));
+        for d in &r.results {
+            if seen >= max {
+                break;
+            }
+            jobs.extend(plan_dataset(site, root, slug.as_deref(), d, |_, r| pick(r)));
+            seen += 1;
+        }
+        page += 1;
+        if r.results.is_empty() || seen >= max || page * rows as u64 >= r.count {
+            break;
+        }
+    }
+    Ok((jobs, seen))
+}
+
 /// Hosts a plan would contact that the site does not allow yet.
 pub fn new_hosts(policy: &SitePolicy, jobs: &[FileJob]) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
