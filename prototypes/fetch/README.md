@@ -17,6 +17,22 @@ cargo test
 
 Seven tests against local mocks shaped like a plain portal (data.gov.au) and like GSQ (challenge on `/download/`, redirect to a signed storage link, 403 on the raw S3 `url`): direct download, challenge reported, cookie kept off the storage host, unlisted redirect refused, refusal reported, resume, and re-resolve after expiry.
 
+## Live results, 13 December 2026
+
+Run from a cloud environment (a datacentre address) with the prototype's own user agent, after the seven mock tests passed there too.
+
+| Test | Result |
+|---|---|
+| data.gov.au small upload (`bridges.geojson`, 82 KB) | Saved on the first hop, ETag recorded |
+| data.gov.au 64 MB zip, stopped after 3 s, then rerun | Rerun resumed from 902,032 bytes, final 63,899,163 bytes matched `Content-Length`, `unzip -t` clean |
+| Same zip with a 1 MB `.part` and a stale ETag | Server ignored the range (`If-Range` mismatch, 200), prototype restarted from 0, file identical to the first |
+| data.gov.au `Range: bytes=100-199` | 206, 100 bytes; with a wrong `If-Range`, 200 |
+| GSQ API `status_show`, `resource_show` | 200 |
+| GSQ resource `url` (raw S3) | 403 |
+| GSQ report `download_url` (two reports) | 202, empty body, `x-amzn-waf-action: challenge`. Prototype reported `Challenge { kind: AwsWaf }` and stopped, as designed |
+
+So data.gov.au works end to end with no session, and GSQ's `/download/` hop challenges a plain non-browser client, at least from a datacentre address. Nothing was tried to get past the check. The session test below still needs a person at a desktop.
+
 ## Trying it on GSQ
 
 From a machine that can reach GSQ:

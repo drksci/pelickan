@@ -78,7 +78,7 @@ Marked **not verified** in the docs; listed here so none is forgotten:
 
 - GSQ's unversioned `/api/action/` path returns 403 to non-browser clients. Always use `/api/3/action/`.
 - GSQ's resource `url` (S3) is refused to everyone, browsers too. Use `download_url`, which redirects to a signed S3 link valid for an hour. Borehole files have no `download_url` and are portal-only.
-- The cloud environment used on 13 December 2026 could not reach GSQ, data.gov.au or demo.ckan.org; portal checks were run in a desktop browser instead.
+- The first cloud environment used on 13 December 2026 could not reach GSQ, data.gov.au or demo.ckan.org, so the first portal checks ran in a desktop browser. A new cloud environment set up later that day reaches GSQ and data.gov.au: the fetch prototype downloaded and resumed real data.gov.au files there, and was challenged on GSQ's `/download/` hop ([Fetch prototype](../prototypes/fetch/README.md#live-results-13-december-2026)).
 - GSQ has one organisation and one group, so collections must come from the `georesource_report_type` facet.
 - GSQ resource `size` is null; the size is a string like `6.25 MB` in `resource:size`.
 - GSQ resource ids are not UUIDs (`geo-doc1295812-cr121031`).

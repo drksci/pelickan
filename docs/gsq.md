@@ -22,7 +22,7 @@ All observations below were made on 13 December 2026 with the user agent `Pelick
 | Borehole files (`gsq-private` bucket) | **No `download_url` at all.** The portal offers them only through its own download cart (`/data/download-cart/check-out`). Not reachable through the API |
 | DataStore | `datastore_active` false on every resource sampled |
 
-Sampled on 13 December 2026: two recent datasets of each of report, borehole, map-collection, geochemistry, seismic, magnetic, radiometric, gravity and dataset, up to three files each. The browser tests ran in a desktop browser with cookies left off the requests. The cloud environment used for this round could not reach GSQ, so the non-browser rows are from the first round the same morning and were not repeated.
+Sampled on 13 December 2026: two recent datasets of each of report, borehole, map-collection, geochemistry, seismic, magnetic, radiometric, gravity and dataset, up to three files each. The browser tests ran in a desktop browser with cookies left off the requests. The non-browser rows were first seen in the morning round and repeated later that day from a new cloud environment (a datacentre address) with the fetch prototype's own user agent: the API answered 200, the raw S3 `url` gave 403, and two report `download_url` links gave 202 with `x-amzn-waf-action: challenge`, which the prototype reported as a challenge and stopped. So an honest non-browser client gets the challenge, not the redirect. That run was from a datacentre address, so a home connection might be treated differently; nothing was tried to get past the check.
 
 **What this means.** GSQ's files come from one route: the portal's `/download/` link, which hands out a signed S3 link valid for an hour. Only that first hop is behind the firewall; the bytes themselves come from S3 and support resume. So Pelickan needs a person to clear GSQ's check once in a visible window, and then reuses that session only to get signed links ([Architecture](architecture.md#file-fetch)). The template says so in `files.link` and `files.session` ([Site templates](templates.md#worked-example-for-gsq)). Nothing in the core is specific to GSQ.
 
@@ -111,6 +111,7 @@ The template uses `download_url` (`files.link: "download_url"`), not `url`, and 
 ## Still to check
 
 - Whether cookie reuse from the core's HTTP client passes the firewall, or the visible window has to resolve each link (prototype on a desktop, see [HANDOVER](HANDOVER.md#next-steps-in-order)).
+- Whether a non-browser request from a home connection is also challenged (a datacentre address was, on 13 December 2026).
 - How long a cleared session lasts before GSQ asks again.
 - Whether borehole files can be reached any way other than the portal's download cart.
 - Field lists for the non-report dataset types.
