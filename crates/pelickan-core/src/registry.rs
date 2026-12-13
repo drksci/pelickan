@@ -40,6 +40,22 @@ pub const BUNDLED: &[(&str, &str)] = &[
         "au.gov.data/1.0.0.pelickan.json",
         include_str!("../../../templates/au.gov.data/1.0.0.pelickan.json"),
     ),
+    (
+        "org.humdata.hdx/1.0.0.pelickan.json",
+        include_str!("../../../templates/org.humdata.hdx/1.0.0.pelickan.json"),
+    ),
+    (
+        "africa.open/1.0.0.pelickan.json",
+        include_str!("../../../templates/africa.open/1.0.0.pelickan.json"),
+    ),
+    (
+        "dk.opendata/1.0.0.pelickan.json",
+        include_str!("../../../templates/dk.opendata/1.0.0.pelickan.json"),
+    ),
+    (
+        "ca.gc.open/1.0.0.pelickan.json",
+        include_str!("../../../templates/ca.gc.open/1.0.0.pelickan.json"),
+    ),
 ];
 
 pub fn index() -> Index {
@@ -52,6 +68,22 @@ pub fn bundled(id: &str) -> Option<Template> {
     let entry = idx.templates.iter().find(|e| e.id == id)?;
     let src = BUNDLED.iter().find(|(p, _)| *p == entry.path)?.1;
     Template::from_json(src).ok()
+}
+
+/// The bundled template for the portal a probed template describes: same host
+/// (one template per portal). This is how a pasted address gets the polish.
+pub fn for_site(probed: &Template) -> Option<Template> {
+    let host = |t: &Template| {
+        url::Url::parse(t.site_url())
+            .ok()
+            .and_then(|u| u.host_str().map(str::to_ascii_lowercase))
+    };
+    let want = host(probed)?;
+    index()
+        .templates
+        .iter()
+        .filter_map(|e| bundled(&e.id))
+        .find(|t| host(t).as_deref() == Some(&want))
 }
 
 /// Bundled templates flagged `builtIn`.

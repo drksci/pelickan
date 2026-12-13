@@ -1,0 +1,35 @@
+---
+title: "Portals in action"
+description: "Real jobs on real CKAN portals, with Pelickan. The portals from the CKAN showcase, which ones work and why some do not."
+tableOfContents: false
+---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Pelickan works with any CKAN portal. These are the ones listed on the [CKAN showcase](https://ckan.org/showcase), each tried live on 13 December 2026 from a cloud machine with Pelickan's honest user agent. Four have a template and a walk-through of a real dataset, and one shows what happens with a portal Pelickan has never seen.
+
+<CardGrid>
+	<LinkCard title="Any CKAN portal" description="Paste an address, or a dataset link. No template needed." href="/pelickan/portals/any-portal/" />
+	<LinkCard title="Humanitarian Data Exchange" description="Flood response: Pakistan boundaries in a few keystrokes." href="/pelickan/portals/hdx/" />
+	<LinkCard title="openAFRICA" description="Health facility lists for Kenya, and what happens at a browser check." href="/pelickan/portals/openafrica/" />
+	<LinkCard title="Open Data DK" description="Copenhagen bicycle and car traffic counts." href="/pelickan/portals/opendata-dk/" />
+	<LinkCard title="Open Government Canada" description="Parks Canada fire-cycle tables, with their data dictionary." href="/pelickan/portals/open-canada/" />
+</CardGrid>
+
+## All eleven showcase portals
+
+| Portal | Result | Notes |
+|---|---|---|
+| Australian Government, [data.gov.au](https://data.gov.au) | Template | Built in since the first release. Files straight from the portal |
+| Government of Canada, [open.canada.ca](https://open.canada.ca/data) | Template `ca.gc.open` | CKAN under `/data/`. Files from Azure storage |
+| openAFRICA, [open.africa](https://open.africa) | Template `africa.open` | The old address redirects here. Searching works. File downloads sit behind a Cloudflare person-check, so Pelickan asks you once |
+| Open Data Denmark, [opendata.dk](https://www.opendata.dk) | Template `dk.opendata` | The CKAN API is at `admin.opendata.dk` |
+| Humanitarian Data Exchange, [data.humdata.org](https://data.humdata.org) | Template `org.humdata.hdx` | Files redirect to HDX's own storage bucket |
+| Helsinki Region Infoshare, [hri.fi](https://hri.fi) | Skipped | The server answers 403 to the Pelickan user agent, though a generic one gets through. Pelickan always says who it is, so it will not pretend otherwise. Worth asking HRI to allow it |
+| United States, [data.gov](https://www.data.gov) | Skipped | The CKAN action API is no longer served at the catalog address: `package_search` returns 404 |
+| Singapore, [data.gov.sg](https://data.gov.sg) | Skipped | Not CKAN any more. It has its own API |
+| Energi Data Service, [energidataservice.dk](https://www.energidataservice.dk) | Skipped | Its own API, no CKAN action API |
+| National Grid ESO | Skipped | The data portal's host name was unreachable from the cloud environment, so nothing could be checked. Try again from another network |
+| LEGO | Skipped | An internal proof of concept, with no public portal |
+
+Pelickan also works on any CKAN portal that is not listed here: `pelickan sites add https://your-portal.example`.

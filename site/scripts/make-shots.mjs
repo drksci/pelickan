@@ -57,4 +57,21 @@ const tiles = [
 for (const [name, src, left, top, width, height] of tiles) {
   await sharp(src).extract({ left, top, width, height }).webp(webp).toFile(join(out, `${name}.webp`));
 }
+// Portal walk-throughs (docs/tapes/portal-*.tape), trimmed like the other TUI captures.
+for (const [k, steps] of Object.entries({
+  hdx: ['search', 'dataset', 'get'],
+  openafrica: ['search', 'dataset', 'get'],
+  'opendata-dk': ['home', 'dataset', 'get'],
+  'open-canada': ['home', 'dataset', 'get'],
+  any: ['paste', 'home', 'search', 'host'],
+})) {
+  for (const n of steps) {
+    await sharp(join(docs, `images/portal-${k}-${n}.png`)).extract({ left: 0, top: 36, width: 1280, height: 724 }).webp(webp).toFile(join(out, `portal-${k}-${n}.webp`));
+  }
+}
+
+// Social card for link previews: 1200x630, the TUI on black with the name.
+const card = await sharp(join(docs, 'images/portal-hdx-dataset.png')).extract({ left: 0, top: 36, width: 1280, height: 724 }).resize({ width: 640 }).png().toBuffer();
+const title = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="#0E0E0E"/><rect x="0" y="0" width="12" height="630" fill="#FFC72C"/><text x="64" y="150" font-family="Geist, Helvetica, Arial, sans-serif" font-size="76" font-weight="700" fill="#F5F5F0">Pelickan</text><text x="64" y="222" font-family="Geist, Helvetica, Arial, sans-serif" font-size="36" fill="#FFC72C">Open data, scooped up.</text><text x="64" y="290" font-family="Geist, Helvetica, Arial, sans-serif" font-size="26" fill="#C9C6BF">Find, preview and bulk-download</text><text x="64" y="326" font-family="Geist, Helvetica, Arial, sans-serif" font-size="26" fill="#C9C6BF">open data from CKAN portals.</text></svg>`);
+await sharp(title).composite([{ input: card, left: 520, top: 200 }]).png().toFile(join(site, 'public/og.png'));
 console.log('shots written to', out);

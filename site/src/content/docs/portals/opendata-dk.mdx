@@ -1,0 +1,44 @@
+---
+title: "Open Data DK: Copenhagen traffic counts"
+description: "Find Copenhagen bicycle and car traffic counts on Open Data DK with Pelickan, in a portal whose notes are in Danish."
+tableOfContents: false
+---
+
+import Shot from '../../../components/Shot.astro';
+import Step from '../../../components/Step.astro';
+
+**The scenario.** Mikkel is a planning student writing about how much Copenhagen's streets are used by bicycles compared with cars. He reads a little Danish and would like the data, not a map viewer.
+
+**The dataset, found live on 13 December 2026:** *Trafiktal* from Københavns Kommune on [Open Data DK](https://www.opendata.dk): counting locations with the average traffic over a full day for bikes, cars and mopeds. Four files: GeoJSON, CSV (201 KiB), a shapefile and a spreadsheet explaining the columns in Danish and English.
+
+<div class="pk-steps">
+
+<Step n="1" title="Start from the municipalities">
+<Shot src="portal-opendata-dk-home.webp" title="Open Data DK · municipalities" alt="List of twenty Danish municipalities and regions with dataset counts" />
+<Fragment slot="text">The portal is shared by 20 municipalities and regions. Pelickan calls them that, and shows how much each one publishes. Copenhagen has 213 datasets.</Fragment>
+</Step>
+
+<Step n="2" title="Open the dataset">
+<Shot src="portal-opendata-dk-dataset.webp" title="Open Data DK · dataset" alt="The Trafiktal dataset with its description in Danish and English and four files" />
+<Fragment slot="text">The description is bilingual, and the file list shows sizes before anything is downloaded.</Fragment>
+</Step>
+
+<Step n="3" title="Get the table">
+<Shot src="portal-opendata-dk-get.webp" title="Open Data DK · downloaded" alt="Activity panel showing the GeoJSON downloaded" />
+<Fragment slot="text">The files live on Copenhagen's own map server, so the template lists that host and Pelickan fetches without a prompt.</Fragment>
+</Step>
+
+</div>
+
+## On the command line
+
+```sh
+pelickan --site dk.opendata search "trafiktal"
+pelickan --site dk.opendata get trafiktal --formats csv -y
+```
+
+That saved `trafiktal.csv` under `dk.opendata/city-of-copenhagen/trafiktal/`.
+
+**Good to know.** The CKAN API of this portal is at `admin.opendata.dk`; `www.opendata.dk` is the front page. Pelickan's template points at the right one, and shows titles as the publisher wrote them, often in Danish.
+
+Template: [`dk.opendata`](https://github.com/drksci/pelickan/blob/main/templates/dk.opendata/1.0.0.pelickan.json). Not affiliated with Open Data DK.

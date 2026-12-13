@@ -1,0 +1,45 @@
+---
+title: "Humanitarian Data Exchange: boundaries for a flood response"
+description: "Find and download Pakistan administrative boundaries from the Humanitarian Data Exchange (HDX) with Pelickan."
+tableOfContents: false
+---
+
+import Shot from '../../../components/Shot.astro';
+import Step from '../../../components/Step.astro';
+
+**The scenario.** Dara is a GIS analyst at a relief agency. Floods are in the news and a briefing map is due this afternoon. The map needs province, district and tehsil outlines, and Dara does not want to fight a website to get them.
+
+**The dataset, found live on 13 December 2026:** *Pakistan - Subnational Administrative Boundaries* (`cod-ab-pak`), published by OCHA's field information services section on [HDX](https://data.humdata.org). Four files, from a 119 KiB spreadsheet to a 15.1 MiB shapefile.
+
+<div class="pk-steps">
+
+<Step n="1" title="Open HDX and search">
+<Shot src="portal-hdx-search.webp" title="HDX · search" alt="Search results for Pakistan subnational administrative boundaries on the Humanitarian Data Exchange" />
+<Fragment slot="text">Press <kbd>/</kbd> and type what you want in plain words. 612 datasets match, with file type and licence filters down the side. The Pakistan boundaries are first.</Fragment>
+</Step>
+
+<Step n="2" title="Look before you download">
+<Shot src="portal-hdx-dataset.webp" title="HDX · dataset" alt="The Pakistan boundaries dataset with its four files and sizes" />
+<Fragment slot="text">The page shows who published it, the licence (CC BY-IGO), what it covers and every file with its size, so a shapefile is not a surprise on a phone hotspot.</Fragment>
+</Step>
+
+<Step n="3" title="Get the file">
+<Shot src="portal-hdx-get.webp" title="HDX · downloaded" alt="Activity panel showing the boundary file downloaded" />
+<Fragment slot="text">Press <kbd>Enter</kbd> on a file, or <kbd>b</kbd> for all of them. HDX hands files to its own storage, and the template already allows that host, so there is no prompt.</Fragment>
+</Step>
+
+</div>
+
+## The same thing on the command line
+
+```sh
+pelickan --site org.humdata.hdx search "pakistan subnational administrative boundaries"
+pelickan --site org.humdata.hdx show cod-ab-pak
+pelickan --site org.humdata.hdx get cod-ab-pak --formats shp -y
+```
+
+The last command saved `pak_admin_boundaries.shp.zip` (15.1 MiB) under `org.humdata.hdx/<publisher>/cod-ab-pak/` in the download folder.
+
+**Good to know.** Some HDX datasets link to files on other sites (a Google Sheet, a partner's server). Pelickan asks once before using a host the template does not list, and `-y` never answers that question for you.
+
+Template: [`org.humdata.hdx`](https://github.com/drksci/pelickan/blob/main/templates/org.humdata.hdx/1.0.0.pelickan.json). Not affiliated with HDX or OCHA.

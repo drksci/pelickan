@@ -9,7 +9,7 @@ use pelickan_core::filter::FileFilter;
 use pelickan_core::queue::{JobState, Queue};
 use pelickan_core::store::{Dirs, Sessions, Store, StoreError};
 use pelickan_core::template::{self, SessionMode};
-use pelickan_core::{probe, registry, CkanError, Collection, Dataset, DatasetQuery, Site, Template};
+use pelickan_core::{probe, CkanError, Collection, Dataset, DatasetQuery, Site, Template};
 use serde_json::json;
 use tokio::sync::Semaphore;
 use url::Url;
@@ -82,6 +82,31 @@ impl Ctx {
 
 pub async fn run(g: Global, cmd: Command) -> Result<u8> {
     let dirs = Dirs::resolve(g.data_dir.clone(), g.download_dir.clone());
+    let mut g = g;
+    // `--site` may be a pasted address: find the portal's API, add it, carry on.
+    if !matches!(cmd, Command::Sites { .. } | Command::Template { .. }) {
+        if let Some(key) = g.site.clone() {
+            let mut store = Store::open(&dirs.data)?;
+            if store.find(&key).is_err() && (key.contains("://") || key.contains('.')) {
+                eprintln!("{} looking for a CKAN portal at {key}…", dim("·"));
+                let (t, bundled) = probe::resolve(&key).await?;
+                let id = t.id.clone();
+                eprintln!(
+                    "{} added {} ({id}){}",
+                    good("✓"),
+                    t.name,
+                    if bundled {
+                        " with its template"
+                    } else {
+                        " with no template"
+                    }
+                );
+                store.install(t, if bundled { "registry" } else { "probe" });
+                store.save()?;
+                g.site = Some(id);
+            }
+        }
+    }
     let ctx = Ctx { g, dirs };
     match cmd {
         Command::Sites { action } => sites(&ctx, action.unwrap_or(SitesAction::List)).await,
@@ -190,13 +215,9 @@ async fn sites(ctx: &Ctx, action: SitesAction) -> Result<u8> {
             } else {
                 let src =
                     source.ok_or_else(|| Exit(2, "give a portal URL, a template id, or --file".into()))?;
-                if let Some(t) = registry::bundled(&src) {
-                    (t, "registry")
-                } else {
-                    ctx.note(format!("{} probing {src}…", dim("·")));
-                    let t = probe::probe(&src).await?;
-                    (t, "probe")
-                }
+                ctx.note(format!("{} looking for a CKAN portal at {src}…", dim("·")));
+                let (t, bundled) = probe::resolve(&src).await?;
+                (t, if bundled { "registry" } else { "probe" })
             };
             let id = t.id.clone();
             let name = t.name.clone();

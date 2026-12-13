@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "id": "ca.gc.open",
+  "version": "1.0.0",
+  "name": "Open Government Canada",
+  "summary": "Federal, provincial and municipal open data from across Canada.",
+  "publisher": {
+    "name": "Pelickan contributors",
+    "official": false
+  },
+  "notice": "Not affiliated with the Government of Canada. Records are bilingual; Pelickan shows the English text. Licences vary; most use the Open Government Licence - Canada.",
+  "site": {
+    "url": "https://open.canada.ca",
+    "apiPath": "/data/api/3/action/"
+  },
+  "hosts": {
+    "api": [
+      "open.canada.ca"
+    ],
+    "files": [
+      "open.canada.ca",
+      "opencanada.blob.core.windows.net"
+    ]
+  },
+  "http": {
+    "pageSize": 50,
+    "maxConcurrent": 4,
+    "minIntervalMs": 150
+  },
+  "nouns": {
+    "collection": [
+      "organisation",
+      "organisations"
+    ],
+    "dataset": [
+      "dataset",
+      "datasets"
+    ],
+    "resource": [
+      "file",
+      "files"
+    ]
+  },
+  "collections": {
+    "source": "organizations",
+    "fallback": "all"
+  },
+  "datasets": {
+    "sort": "metadata_modified desc"
+  },
+  "facets": [
+    {
+      "field": "res_format",
+      "label": "File type"
+    },
+    {
+      "field": "tags",
+      "label": "Topic"
+    },
+    {
+      "field": "license_id",
+      "label": "Licence"
+    }
+  ],
+  "fields": [
+    {
+      "field": "organization",
+      "label": "Publisher"
+    },
+    {
+      "field": "license_title",
+      "label": "Licence"
+    }
+  ],
+  "files": {
+    "link": "url",
+    "session": "none"
+  },
+  "datastore": {
+    "preview": true
+  },
+  "citation": {
+    "type": "dataset",
+    "institution": "Open Government Canada",
+    "url": "{site.url}/dataset/{dataset.name}"
+  },
+  "branding": {
+    "accent": "#af3c43",
+    "tagline": "Open data from across Canada.",
+    "host": "open.canada.ca"
+  }
+}

@@ -1378,16 +1378,14 @@ impl App {
                 if text.is_empty() {
                     return;
                 }
-                if let Some(t) = pelickan_core::registry::bundled(&text) {
-                    let tx = self.tx.clone();
-                    let _ = tx.send(Msg::Probed(Ok(Box::new(t))));
-                    return;
-                }
                 self.probing = true;
                 self.toast(format!("Looking for a CKAN portal at {text}…"), ToastKind::Info);
                 let tx = self.tx.clone();
                 tokio::spawn(async move {
-                    let r = probe::probe(&text).await.map(Box::new).map_err(|e| e.to_string());
+                    let r = probe::resolve(&text)
+                        .await
+                        .map(|(t, _)| Box::new(t))
+                        .map_err(|e| e.to_string());
                     let _ = tx.send(Msg::Probed(r));
                 });
             }

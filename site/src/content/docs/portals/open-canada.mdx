@@ -1,0 +1,42 @@
+---
+title: "Open Government Canada: fire-cycle data from a national park"
+description: "Find and download Parks Canada fire-cycle tables from the Open Government portal with Pelickan."
+tableOfContents: false
+---
+
+import Shot from '../../../components/Shot.astro';
+import Step from '../../../components/Step.astro';
+
+**The scenario.** Priya is a data journalist writing about prescribed burns in Canada's national parks. She wants the numbers behind the story, in CSV, with the data dictionary beside them.
+
+**The dataset, found live on 13 December 2026:** *Fire Cycle-Area Burned - Grasslands*, published by Parks Canada on [open.canada.ca](https://open.canada.ca/data): a 3.3 KiB table and a 486 B data dictionary, under the Open Government Licence - Canada. The portal holds about 48,500 datasets; a search for the park-fire tables finds 126.
+
+<div class="pk-steps">
+
+<Step n="1" title="Open the portal">
+<Shot src="portal-open-canada-home.webp" title="Open Government Canada · organisations" alt="Organisations on the Open Government Canada portal with dataset counts" />
+<Fragment slot="text">The home screen lists the departments and agencies that publish, biggest first.</Fragment>
+</Step>
+
+<Step n="2" title="Open the table">
+<Shot src="portal-open-canada-dataset.webp" title="Open Government Canada · dataset" alt="The Fire Cycle Area Burned Grasslands dataset with two CSV files" />
+<Fragment slot="text">Two CSV files and a licence line. The data dictionary is listed with the data, so it does not get forgotten.</Fragment>
+</Step>
+
+<Step n="3" title="Get both files">
+<Shot src="portal-open-canada-get.webp" title="Open Government Canada · downloaded" alt="Activity panel showing the CSV downloaded" />
+<Fragment slot="text">The portal serves files from its own storage account. The template lists it, so the files arrive without a question.</Fragment>
+</Step>
+
+</div>
+
+## On the command line
+
+```sh
+pelickan --site ca.gc.open search "fire cycle area burned" --filter res_format=CSV
+pelickan --site ca.gc.open get 5306f34a-9a55-4c7e-8f3d-dc94e9e6c282 -y
+```
+
+Both files were saved under `ca.gc.open/pc/<dataset id>/`. Records here are bilingual; Pelickan shows the English text.
+
+Template: [`ca.gc.open`](https://github.com/drksci/pelickan/blob/main/templates/ca.gc.open/1.0.0.pelickan.json). Not affiliated with the Government of Canada.

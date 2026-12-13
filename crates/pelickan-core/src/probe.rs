@@ -81,25 +81,62 @@ pub fn id_for_host(host: &str) -> String {
     id
 }
 
+/// Action API mounts to try for a pasted path, most specific first.
+pub fn api_candidates(path: &str) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    let mut prefix = path.trim_end_matches('/').to_string();
+    loop {
+        if !prefix.is_empty() {
+            out.push(format!("{prefix}/api/3/action/"));
+        }
+        match prefix.rfind('/') {
+            Some(i) => prefix.truncate(i),
+            None => break,
+        }
+    }
+    for p in API_PATHS {
+        if !out.iter().any(|c| c == p) {
+            out.push(p.to_string());
+        }
+    }
+    out
+}
+
+/// What a person typed or pasted, to a template: a bundled template id, else
+/// a probe of the address. If the probed portal has a bundled template (same
+/// host and API path), that polished template is used instead of the plain one.
+/// Returns the template and whether it is a bundled one.
+pub async fn resolve(input: &str) -> Result<(Template, bool), ProbeError> {
+    if let Some(t) = crate::registry::bundled(input.trim()) {
+        return Ok((t, true));
+    }
+    let probed = probe(input).await?;
+    match crate::registry::for_site(&probed) {
+        Some(t) => Ok((t, true)),
+        None => Ok((probed, false)),
+    }
+}
+
 /// Probe `input` and return the generated template.
 pub async fn probe(input: &str) -> Result<Template, ProbeError> {
     let site = normalise_url(input)?;
-    let site_str = site.as_str().trim_end_matches('/').to_string();
     let host = site.host_str().unwrap_or_default().to_ascii_lowercase();
+    let origin = format!("https://{}", site.host_str().unwrap_or_default())
+        + &site.port().map(|p| format!(":{p}")).unwrap_or_default();
+    let site_str = origin.clone();
 
-    let candidates: Vec<&str> = if site.path().is_empty() || site.path() == "/" {
-        API_PATHS.to_vec()
-    } else {
-        vec![API_PATHS[0]]
-    };
+    // Where the Action API might be mounted: under each leading part of the pasted
+    // path first (`/data/en` → `/data/en`, `/data`), then at the root, then the
+    // well-known mounts. Pasting a dataset page, an API URL or just the host all work.
+    let candidates = api_candidates(site.path());
     let mut found: Option<(String, Client, Value)> = None;
     let mut last_err: Option<CkanError> = None;
     for path in &candidates {
-        let base = Url::parse(&format!("{site_str}{path}")).map_err(|e| ProbeError::BadUrl(e.to_string()))?;
+        let base = Url::parse(&format!("{origin}{path}")).map_err(|e| ProbeError::BadUrl(e.to_string()))?;
         let client = Client::new(base, 2, 0);
         match client.status_show().await {
             Ok(status) => {
-                found = Some((path.to_string(), client, status));
+                found = Some((path.clone(), client, status));
                 break;
             }
             Err(e @ (CkanError::Refused { .. } | CkanError::Challenge { .. })) => return Err(e.into()),
@@ -181,6 +218,14 @@ pub async fn probe(input: &str) -> Result<Template, ProbeError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn api_mounts_follow_the_pasted_path() {
+        assert_eq!(api_candidates("")[0], "/api/3/action/");
+        let c = api_candidates("/data/en");
+        assert_eq!(&c[..2], ["/data/en/api/3/action/", "/data/api/3/action/"]);
+        assert!(c.contains(&"/api/3/action/".to_string()));
+    }
 
     #[test]
     fn urls_normalise() {

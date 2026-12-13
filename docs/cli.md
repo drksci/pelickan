@@ -8,7 +8,7 @@ The `pelickan` executable is one file with no dependencies. With no arguments it
 
 | Option | Meaning |
 |---|---|
-| `--site <id\|url>` | Site to act on. Default: the last site used, or the only one installed |
+| `--site <id\|url>` | Site to act on: an installed id or name, or any CKAN address (a home page, a dataset page, an API link). An address Pelickan has not seen is probed and added on first use, with the portal's built-in template if there is one. Default: the last site used, or the only one installed |
 | `--json` | Machine-readable output on stdout, one JSON document per command (NDJSON for streaming commands such as `get` and `sync`) |
 | `--quiet`, `-q` | Errors only |
 | `--verbose`, `-v` | Repeat for more detail; `-vvv` logs every HTTP request (never tokens or keys) |

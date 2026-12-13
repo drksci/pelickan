@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://drksci.github.io/pelickan/sitemap-index.xml

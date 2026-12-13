@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "id": "africa.open",
+  "version": "1.0.0",
+  "name": "openAFRICA",
+  "summary": "Open data about Africa, volunteer-run by Code for Africa and partners.",
+  "publisher": {
+    "name": "Pelickan contributors",
+    "official": false
+  },
+  "notice": "Not affiliated with openAFRICA or Code for Africa. The portal asks a person to pass a browser check before it serves files; searching and browsing work as normal.",
+  "site": {
+    "url": "https://open.africa",
+    "apiPath": "/api/3/action/"
+  },
+  "hosts": {
+    "api": [
+      "open.africa"
+    ],
+    "files": [
+      "open.africa"
+    ]
+  },
+  "http": {
+    "pageSize": 50,
+    "maxConcurrent": 4,
+    "minIntervalMs": 150
+  },
+  "nouns": {
+    "collection": [
+      "organisation",
+      "organisations"
+    ],
+    "dataset": [
+      "dataset",
+      "datasets"
+    ],
+    "resource": [
+      "file",
+      "files"
+    ]
+  },
+  "collections": {
+    "source": "organizations",
+    "fallback": "all"
+  },
+  "datasets": {
+    "sort": "metadata_modified desc"
+  },
+  "facets": [
+    {
+      "field": "res_format",
+      "label": "File type"
+    },
+    {
+      "field": "tags",
+      "label": "Topic"
+    },
+    {
+      "field": "license_id",
+      "label": "Licence"
+    }
+  ],
+  "fields": [
+    {
+      "field": "organization",
+      "label": "Publisher"
+    },
+    {
+      "field": "license_title",
+      "label": "Licence"
+    }
+  ],
+  "files": {
+    "link": "url",
+    "session": "browser",
+    "unavailable": "openAFRICA checks that a person is present before it serves files. Open the dataset on the portal to download."
+  },
+  "datastore": {
+    "preview": true
+  },
+  "citation": {
+    "type": "dataset",
+    "institution": "openAFRICA",
+    "url": "{site.url}/dataset/{dataset.name}"
+  },
+  "branding": {
+    "accent": "#f39c12",
+    "tagline": "Africa's open data, volunteer driven.",
+    "host": "open.africa"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "id": "dk.opendata",
+  "version": "1.0.0",
+  "name": "Open Data DK",
+  "summary": "Open data from Danish municipalities and regions, on one shared portal.",
+  "publisher": {
+    "name": "Pelickan contributors",
+    "official": false
+  },
+  "notice": "Not affiliated with Open Data DK. Titles and notes are often in Danish; files come from each municipality's own servers.",
+  "site": {
+    "url": "https://admin.opendata.dk",
+    "apiPath": "/api/3/action/"
+  },
+  "hosts": {
+    "api": [
+      "admin.opendata.dk"
+    ],
+    "files": [
+      "admin.opendata.dk",
+      "wfs-kbhkort.kk.dk"
+    ]
+  },
+  "http": {
+    "pageSize": 50,
+    "maxConcurrent": 4,
+    "minIntervalMs": 150
+  },
+  "nouns": {
+    "collection": [
+      "municipality",
+      "municipalities"
+    ],
+    "dataset": [
+      "dataset",
+      "datasets"
+    ],
+    "resource": [
+      "file",
+      "files"
+    ]
+  },
+  "collections": {
+    "source": "organizations",
+    "fallback": "all"
+  },
+  "datasets": {
+    "sort": "metadata_modified desc"
+  },
+  "facets": [
+    {
+      "field": "res_format",
+      "label": "File type"
+    },
+    {
+      "field": "tags",
+      "label": "Topic"
+    },
+    {
+      "field": "license_id",
+      "label": "Licence"
+    }
+  ],
+  "fields": [
+    {
+      "field": "organization",
+      "label": "Publisher"
+    },
+    {
+      "field": "license_title",
+      "label": "Licence"
+    }
+  ],
+  "files": {
+    "link": "url",
+    "session": "none"
+  },
+  "datastore": {
+    "preview": true
+  },
+  "citation": {
+    "type": "dataset",
+    "institution": "Open Data DK",
+    "url": "{site.url}/dataset/{dataset.name}"
+  },
+  "branding": {
+    "accent": "#c8102e",
+    "tagline": "Open data from Danish municipalities and regions.",
+    "host": "opendata.dk"
+  }
+}
