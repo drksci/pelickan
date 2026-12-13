@@ -15,6 +15,7 @@ use std::time::{Duration, Instant};
 use anyhow::Result;
 use pelickan_core::ckan::SearchResult;
 use pelickan_core::fetch::{self, FetchClient, Progress, SitePolicy};
+use pelickan_core::queue::{JobState, Queue};
 use pelickan_core::store::{Dirs, Sessions, Store};
 use pelickan_core::{probe, Collection, Dataset, DatasetQuery, Site, Template};
 use ratatui::crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
@@ -69,6 +70,24 @@ pub enum Overlay {
         host: String,
         jobs: Vec<usize>,
     },
+    /// Walking every page of a search to plan a bulk get.
+    Planning {
+        page: u64,
+        pages: u64,
+    },
+    /// A bulk plan, waiting for a yes.
+    ConfirmBulk(Box<BulkPlan>),
+}
+
+/// Every file a search matches, ready to queue once the person agrees.
+#[derive(Debug, Clone)]
+pub struct BulkPlan {
+    pub what: String,
+    pub jobs: Vec<FileJob>,
+    pub datasets: u64,
+    pub bytes: u64,
+    pub unknown: usize,
+    pub new_hosts: Vec<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -98,6 +117,10 @@ pub struct Download {
     pub written: u64,
     pub total: Option<u64>,
     pub started: Option<Instant>,
+    /// The row in `queue.db`; survives a restart.
+    pub qid: Option<i64>,
+    /// Read back from the stored queue when the app started.
+    pub resumed: bool,
 }
 
 pub enum Msg {
@@ -109,6 +132,8 @@ pub enum Msg {
     Probed(Result<Box<Template>, String>),
     Progress(usize, Progress),
     Finished(usize, Outcome),
+    PlanProgress(u64, u64, u64),
+    Planned(u64, Result<(Vec<FileJob>, u64), String>),
 }
 
 /// Which pane has the keyboard on the dataset list.
@@ -142,6 +167,10 @@ pub struct App {
     pub input: Option<(InputKind, String)>,
     pub overlay: Option<Overlay>,
     pub downloads: Vec<Download>,
+    /// The stored download queue (`queue.db`); None if it cannot be opened.
+    pub queue: Option<Queue>,
+    req_plan: u64,
+    plan_task: Option<tokio::task::JoinHandle<()>>,
     pub dl_sel: usize,
     pub toast: Option<(String, ToastKind, Instant)>,
     pub tick: u64,
@@ -170,7 +199,63 @@ impl App {
                 app.open_site(i);
             }
         }
+        app.resume_stored();
         Ok(app)
+    }
+
+    /// Read the stored queue back: interrupted files start again (their
+    /// `.part` files resume), failed and waiting ones show in the panel
+    /// for `r`.
+    fn resume_stored(&mut self) {
+        let Some(q) = &self.queue else { return };
+        let Ok(jobs) = q.list(
+            None,
+            &[
+                JobState::Queued,
+                JobState::Failed,
+                JobState::NeedsPerson,
+                JobState::BlockedHost,
+            ],
+        ) else {
+            return;
+        };
+        let mut start = Vec::new();
+        for j in jobs {
+            let status = match j.state {
+                JobState::Queued => DlStatus::Queued,
+                JobState::Failed => DlStatus::Failed(j.error.clone().unwrap_or_else(|| "failed".into())),
+                JobState::NeedsPerson => DlStatus::NeedsPerson,
+                JobState::BlockedHost => DlStatus::NewHost(j.error.clone().unwrap_or_default()),
+                JobState::Done => continue,
+            };
+            if status == DlStatus::Queued {
+                start.push(self.downloads.len());
+            }
+            self.downloads.push(Download {
+                job: FileJob::from_queue(&j),
+                site_id: j.site_id.clone(),
+                status,
+                written: 0,
+                total: None,
+                started: None,
+                qid: Some(j.id),
+                resumed: true,
+            });
+        }
+        if self.downloads.is_empty() {
+            return;
+        }
+        let n = start.len();
+        let waiting = self.downloads.len() - n;
+        self.start(start);
+        let mut msg = format!(
+            "Resuming {n} download{} from last time",
+            if n == 1 { "" } else { "s" }
+        );
+        if waiting > 0 {
+            msg.push_str(&format!(" · {waiting} need attention (t, then r)"));
+        }
+        self.toast(msg, ToastKind::Info);
     }
 
     /// An app on the site picker with nothing loading.
@@ -178,7 +263,7 @@ impl App {
         let dirs = Dirs::resolve(g.data_dir.clone(), g.download_dir.clone());
         let store = Store::open(&dirs.data)?;
         let sessions = Sessions::new(&dirs.data);
-        let app = App {
+        let mut app = App {
             theme: Theme::new(),
             store,
             dirs,
@@ -202,6 +287,9 @@ impl App {
             input: None,
             overlay: None,
             downloads: Vec::new(),
+            queue: None,
+            req_plan: 0,
+            plan_task: None,
             dl_sel: 0,
             toast: None,
             tick: 0,
@@ -217,6 +305,13 @@ impl App {
             sems: HashMap::new(),
             quit: false,
         };
+        match Queue::open(&app.dirs.data) {
+            Ok(q) => app.queue = Some(q),
+            Err(e) => app.toast(
+                format!("{e}; downloads will not survive a restart"),
+                ToastKind::Warn,
+            ),
+        }
         Ok(app)
     }
 
@@ -351,8 +446,28 @@ impl App {
             return;
         }
         let n = jobs.len();
-        let start = self.downloads.len();
+        let mut idx: Vec<usize> = Vec::new();
         for job in jobs {
+            let qid = self
+                .queue
+                .as_ref()
+                .and_then(|q| q.enqueue(&job.to_queue(&site.template.id)).ok());
+            // The same file again: reuse its row, unless it is on its way.
+            let same = qid.and_then(|id| self.downloads.iter().position(|d| d.qid == Some(id)));
+            if let Some(i) = same {
+                if matches!(self.downloads[i].status, DlStatus::Running | DlStatus::Queued) {
+                    continue;
+                }
+                let d = &mut self.downloads[i];
+                d.job = job;
+                d.status = DlStatus::Queued;
+                d.written = 0;
+                d.total = None;
+                d.resumed = false;
+                idx.push(i);
+                continue;
+            }
+            idx.push(self.downloads.len());
             self.downloads.push(Download {
                 job,
                 site_id: site.template.id.clone(),
@@ -360,9 +475,14 @@ impl App {
                 written: 0,
                 total: None,
                 started: None,
+                qid,
+                resumed: false,
             });
         }
-        let idx: Vec<usize> = (start..self.downloads.len()).collect();
+        if idx.is_empty() {
+            self.toast("Already on its way", ToastKind::Info);
+            return;
+        }
         // Ask first about any host the site does not list.
         let policy = SitePolicy::from_template(&site.template, &self.approved_hosts());
         let jobs: Vec<FileJob> = idx.iter().map(|i| self.downloads[*i].job.clone()).collect();
@@ -380,39 +500,116 @@ impl App {
         );
     }
 
-    fn start(&mut self, idx: Vec<usize>) {
-        let Some(site) = self.site.clone() else { return };
-        let policy = Arc::new(SitePolicy::from_template(&site.template, &self.approved_hosts()));
-        let session = ops::session_for(&site, &self.sessions);
-        let sem = self
-            .sems
-            .entry(site.template.id.clone())
-            .or_insert_with(|| Arc::new(Semaphore::new(site.template.max_concurrent().min(3) as usize)))
-            .clone();
-        for i in idx {
-            let job = self.downloads[i].job.clone();
-            self.downloads[i].status = DlStatus::Queued;
-            let (tx, client, policy, session, sem) = (
-                self.tx.clone(),
-                self.client.clone(),
-                policy.clone(),
-                session.clone(),
-                sem.clone(),
-            );
-            tokio::spawn(async move {
-                let _permit = sem.acquire_owned().await.expect("open");
-                let ptx = tx.clone();
-                let mut last = Instant::now() - Duration::from_secs(1);
-                let mut cb = move |p: Progress| {
-                    if last.elapsed() > Duration::from_millis(100) || p.total == Some(p.written) {
-                        last = Instant::now();
-                        let _ = ptx.send(Msg::Progress(i, p));
-                    }
-                };
-                let o = ops::run_job(&client, &policy, session.as_ref(), &job, &mut cb).await;
-                let _ = tx.send(Msg::Finished(i, o));
-            });
+    /// The site with this id: the open one, or one built from its template.
+    fn site_by_id(&self, id: &str) -> Option<Arc<Site>> {
+        if let Some(s) = self.site.as_ref().filter(|s| s.template.id == id) {
+            return Some(s.clone());
         }
+        let i = self.store.sites().iter().find(|s| s.id() == id)?;
+        Some(Arc::new(Site::new(i.template.clone())))
+    }
+
+    fn start(&mut self, idx: Vec<usize>) {
+        // One batch per site: each has its own policy, session and limit.
+        let mut sites: Vec<String> = Vec::new();
+        for i in &idx {
+            if let Some(d) = self.downloads.get(*i) {
+                if !sites.contains(&d.site_id) {
+                    sites.push(d.site_id.clone());
+                }
+            }
+        }
+        for sid in sites {
+            let mine: Vec<usize> = idx
+                .iter()
+                .copied()
+                .filter(|i| self.downloads.get(*i).is_some_and(|d| d.site_id == sid))
+                .collect();
+            let Some(site) = self.site_by_id(&sid) else {
+                for i in mine {
+                    self.downloads[i].status = DlStatus::Failed("site is not installed".into());
+                }
+                continue;
+            };
+            let approved = self
+                .store
+                .sites()
+                .iter()
+                .find(|s| s.id() == sid)
+                .map(|s| s.approved_file_hosts.clone())
+                .unwrap_or_default();
+            let policy = Arc::new(SitePolicy::from_template(&site.template, &approved));
+            let session = ops::session_for(&site, &self.sessions);
+            let sem = self
+                .sems
+                .entry(sid.clone())
+                .or_insert_with(|| Arc::new(Semaphore::new(site.template.max_concurrent().min(3) as usize)))
+                .clone();
+            for i in mine {
+                let job = self.downloads[i].job.clone();
+                self.downloads[i].status = DlStatus::Queued;
+                let (tx, client, policy, session, sem) = (
+                    self.tx.clone(),
+                    self.client.clone(),
+                    policy.clone(),
+                    session.clone(),
+                    sem.clone(),
+                );
+                tokio::spawn(async move {
+                    let _permit = sem.acquire_owned().await.expect("open");
+                    let ptx = tx.clone();
+                    let mut last = Instant::now() - Duration::from_secs(1);
+                    let mut cb = move |p: Progress| {
+                        if last.elapsed() > Duration::from_millis(100) || p.total == Some(p.written) {
+                            last = Instant::now();
+                            let _ = ptx.send(Msg::Progress(i, p));
+                        }
+                    };
+                    let o = ops::run_job(&client, &policy, session.as_ref(), &job, &mut cb).await;
+                    let _ = tx.send(Msg::Finished(i, o));
+                });
+            }
+        }
+    }
+
+    /// Walk every page of the current search and plan every file.
+    fn plan_all(&mut self) {
+        let Some(site) = self.site.clone() else { return };
+        let id = Self::next_req(&mut self.req_plan);
+        if let Some(h) = self.plan_task.take() {
+            h.abort();
+        }
+        self.overlay = Some(Overlay::Planning { page: 0, pages: 0 });
+        let root = self.dirs.downloads.join(ops::site_dir(&site.template));
+        let (col, text, filters) = (
+            self.collection.clone(),
+            self.query.clone(),
+            self.filters.iter().cloned().collect::<Vec<_>>(),
+        );
+        let tx = self.tx.clone();
+        self.plan_task = Some(tokio::spawn(async move {
+            let q = ops::BulkQuery {
+                collection: col.as_ref(),
+                text: (!text.trim().is_empty()).then_some(text.as_str()),
+                filters,
+                since: None,
+                to: None,
+            };
+            let ptx = tx.clone();
+            let r = ops::plan_bulk(&site, &root, &q, u64::MAX, &|_| true, |p, n| {
+                let _ = ptx.send(Msg::PlanProgress(id, p, n));
+            })
+            .await
+            .map_err(|e| e.to_string());
+            let _ = tx.send(Msg::Planned(id, r));
+        }));
+    }
+
+    fn cancel_plan(&mut self) {
+        if let Some(h) = self.plan_task.take() {
+            h.abort();
+        }
+        self.req_plan += 1;
     }
 
     pub fn download_summary(&self) -> (usize, usize, usize, usize) {
@@ -558,10 +755,51 @@ impl App {
                     d.total = p.total;
                 }
             }
+            Msg::PlanProgress(id, page, pages) if id == self.req_plan => {
+                if let Some(Overlay::Planning { .. }) = self.overlay {
+                    self.overlay = Some(Overlay::Planning { page, pages });
+                }
+            }
+            Msg::PlanProgress(..) => {}
+            Msg::Planned(id, r) if id == self.req_plan => {
+                self.plan_task = None;
+                if !matches!(self.overlay, Some(Overlay::Planning { .. })) {
+                    return;
+                }
+                self.overlay = None;
+                let (jobs, datasets) = match r {
+                    Ok(x) => x,
+                    Err(e) => return self.toast(e, ToastKind::Bad),
+                };
+                let Some(site) = self.site.clone() else { return };
+                if jobs.is_empty() {
+                    return self.toast("Nothing to get in these matches", ToastKind::Info);
+                }
+                let policy = SitePolicy::from_template(&site.template, &self.approved_hosts());
+                let what = match (&self.collection, self.query.trim()) {
+                    (Some(c), "") => c.label.clone(),
+                    (Some(c), q) => format!("{} · “{q}”", c.label),
+                    (None, "") => "every dataset".to_string(),
+                    (None, q) => format!("“{q}”"),
+                };
+                self.overlay = Some(Overlay::ConfirmBulk(Box::new(BulkPlan {
+                    what,
+                    datasets,
+                    bytes: jobs.iter().filter_map(|j| j.size.map(|s| s.bytes())).sum(),
+                    unknown: jobs.iter().filter(|j| j.size.is_none()).count(),
+                    new_hosts: ops::new_hosts(&policy, &jobs),
+                    jobs,
+                })));
+            }
+            Msg::Planned(..) => {}
             Msg::Finished(i, o) => {
                 let Some(d) = self.downloads.get_mut(i) else {
                     return;
                 };
+                if let (Some(q), Some(id)) = (&self.queue, d.qid) {
+                    let (state, err) = ops::state_of(&o);
+                    let _ = q.set_state(id, state, err.as_deref());
+                }
                 d.status = match o {
                     Outcome::Done { bytes, .. } => {
                         d.written = bytes;
@@ -638,6 +876,24 @@ impl App {
                     }
                     _ => {}
                 },
+                Overlay::Planning { .. } => {
+                    if matches!(k.code, KeyCode::Esc | KeyCode::Char('q')) {
+                        self.cancel_plan();
+                        self.overlay = None;
+                        self.toast("Planning cancelled", ToastKind::Info);
+                    }
+                }
+                Overlay::ConfirmBulk(plan) => match k.code {
+                    KeyCode::Char('y') | KeyCode::Char('Y') | KeyCode::Enter => {
+                        self.overlay = None;
+                        self.queue(plan.jobs);
+                    }
+                    KeyCode::Char('n') | KeyCode::Char('N') | KeyCode::Esc | KeyCode::Char('q') => {
+                        self.overlay = None;
+                        self.toast("Nothing queued", ToastKind::Info);
+                    }
+                    _ => {}
+                },
                 Overlay::Help => {
                     if matches!(k.code, KeyCode::Esc | KeyCode::Char('?') | KeyCode::Char('q')) {
                         self.overlay = None;
@@ -654,8 +910,12 @@ impl App {
                             .downloads
                             .iter()
                             .enumerate()
-                            .filter(|(_, d)| matches!(d.status, DlStatus::Failed(_) | DlStatus::NeedsPerson))
-                            .filter(|(_, d)| Some(&d.site_id) == self.current_site_id().as_ref())
+                            .filter(|(_, d)| {
+                                matches!(
+                                    d.status,
+                                    DlStatus::Failed(_) | DlStatus::NeedsPerson | DlStatus::NewHost(_)
+                                )
+                            })
                             .map(|(i, _)| i)
                             .collect();
                         let n = retry.len();
@@ -674,6 +934,9 @@ impl App {
                             self.downloads.pop();
                         }
                         let n = before - self.downloads.len();
+                        if let Some(q) = &self.queue {
+                            let _ = q.clear(None, false);
+                        }
                         self.dl_sel = self.dl_sel.min(self.downloads.len().saturating_sub(1));
                         self.toast(format!("Cleared {n}"), ToastKind::Info);
                     }
@@ -708,6 +971,10 @@ impl App {
             }
             KeyCode::Char('g') => {
                 self.get_here(false);
+                return;
+            }
+            KeyCode::Char('G') if self.screen() == Screen::Datasets && self.site.is_some() => {
+                self.plan_all();
                 return;
             }
             KeyCode::Char('G') => {
@@ -1078,6 +1345,8 @@ mod tests {
                 written: 10,
                 total: Some(100),
                 started: Some(Instant::now()),
+                qid: None,
+                resumed: false,
             });
             for o in [
                 Overlay::Help,
@@ -1086,6 +1355,15 @@ mod tests {
                     host: "files.example.org".into(),
                     jobs: vec![0],
                 },
+                Overlay::Planning { page: 3, pages: 17 },
+                Overlay::ConfirmBulk(Box::new(BulkPlan {
+                    what: "“annual report”".into(),
+                    jobs: vec![],
+                    datasets: 864,
+                    bytes: 3 << 30,
+                    unknown: 2,
+                    new_hosts: vec!["files.example.org".into()],
+                })),
             ] {
                 app.overlay = Some(o);
                 render(&mut app, w, h);
@@ -1096,5 +1374,103 @@ mod tests {
             assert!(render(&mut app, w, h).contains("cameron"));
             app.input = None;
         }
+    }
+
+    fn globals(dir: &std::path::Path) -> Global {
+        Global {
+            site: None,
+            json: false,
+            quiet: false,
+            verbose: 0,
+            data_dir: Some(dir.join("data")),
+            download_dir: Some(dir.join("dl")),
+            no_color: true,
+            yes: false,
+        }
+    }
+
+    fn job(dir: &std::path::Path, name: &str) -> FileJob {
+        FileJob {
+            dataset_name: "cr1".into(),
+            label: name.into(),
+            link: None,
+            dest: dir.join(name),
+            size: None,
+        }
+    }
+
+    /// A stored queued file comes back after a restart, marked resumed, and
+    /// failed ones come back for `r`. Finished ones do not.
+    #[tokio::test]
+    async fn stored_queue_resumes_in_the_downloads_panel() {
+        let dir = tempfile::tempdir().unwrap();
+        let g = globals(dir.path());
+        let (tx, _rx) = mpsc::unbounded_channel();
+        let app = App::blank(&g, tx.clone()).unwrap();
+        let q = app.queue.as_ref().unwrap();
+        let site = "au.qld.gsq-reports";
+        q.enqueue(&job(dir.path(), "a.pdf").to_queue(site)).unwrap();
+        let b = q.enqueue(&job(dir.path(), "b.pdf").to_queue(site)).unwrap();
+        let c = q.enqueue(&job(dir.path(), "c.pdf").to_queue(site)).unwrap();
+        q.set_state(b, JobState::Failed, Some("HTTP 503")).unwrap();
+        q.set_state(c, JobState::Done, None).unwrap();
+        drop(app);
+
+        let mut app = App::blank(&g, tx).unwrap();
+        app.resume_stored();
+        assert_eq!(app.downloads.len(), 2, "done files are not listed");
+        assert!(app.downloads.iter().all(|d| d.resumed && d.qid.is_some()));
+        assert_eq!(app.downloads[0].job.label, "a.pdf");
+        assert_eq!(app.downloads[1].status, DlStatus::Failed("HTTP 503".into()));
+        render(&mut app, 100, 30);
+        app.overlay = Some(Overlay::Downloads);
+        let s = render(&mut app, 100, 30);
+        assert!(s.contains("a.pdf") && s.contains("b.pdf"), "{s}");
+    }
+
+    /// New gets are written to the queue before they run, and a repeat get
+    /// of the same file reuses its row.
+    #[tokio::test]
+    async fn new_gets_are_stored_first() {
+        let dir = tempfile::tempdir().unwrap();
+        let g = globals(dir.path());
+        let (tx, _rx) = mpsc::unbounded_channel();
+        let mut app = App::blank(&g, tx).unwrap();
+        let t = pelickan_core::registry::bundled("au.qld.gsq-reports").unwrap();
+        app.site = Some(Arc::new(Site::new(t)));
+        app.queue(vec![job(dir.path(), "a.pdf"), job(dir.path(), "b.pdf")]);
+        let stored = app.queue.as_ref().unwrap().list(None, &[]).unwrap();
+        assert_eq!(stored.len(), 2);
+        assert_eq!(app.downloads.len(), 2);
+        // Still queued or running: asking again adds nothing.
+        app.queue(vec![job(dir.path(), "a.pdf")]);
+        assert_eq!(app.downloads.len(), 2);
+    }
+
+    #[tokio::test]
+    async fn bulk_confirm_queues_only_on_yes() {
+        let dir = tempfile::tempdir().unwrap();
+        let g = globals(dir.path());
+        let (tx, _rx) = mpsc::unbounded_channel();
+        let mut app = App::blank(&g, tx).unwrap();
+        let t = pelickan_core::registry::bundled("au.qld.gsq-reports").unwrap();
+        app.site = Some(Arc::new(Site::new(t)));
+        let plan = BulkPlan {
+            what: "“report”".into(),
+            jobs: vec![job(dir.path(), "a.pdf"), job(dir.path(), "b.pdf")],
+            datasets: 2,
+            bytes: 0,
+            unknown: 2,
+            new_hosts: vec![],
+        };
+        let key = |c| KeyEvent::new(KeyCode::Char(c), KeyModifiers::NONE);
+        app.overlay = Some(Overlay::ConfirmBulk(Box::new(plan.clone())));
+        app.on_key(key('n'));
+        assert!(app.overlay.is_none() && app.downloads.is_empty());
+        assert!(app.queue.as_ref().unwrap().list(None, &[]).unwrap().is_empty());
+        app.overlay = Some(Overlay::ConfirmBulk(Box::new(plan)));
+        app.on_key(key('y'));
+        assert_eq!(app.downloads.len(), 2);
+        assert_eq!(app.queue.as_ref().unwrap().list(None, &[]).unwrap().len(), 2);
     }
 }

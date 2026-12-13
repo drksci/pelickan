@@ -1,0 +1,26 @@
+---
+// A picture in a quiet window frame, labelled as a live capture or as a design.
+// src is a file name in public/shots (made by scripts/make-shots.mjs).
+interface Props {
+	src: string;
+	alt: string;
+	title?: string;
+	kind?: 'live' | 'design';
+	dark?: boolean;
+	phone?: boolean;
+	fit?: boolean;
+	width?: number;
+	height?: number;
+}
+const { src, alt, title = '', kind = 'live', dark = kind === 'live', phone = false, fit = false, width, height } = Astro.props;
+const url = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/shots/${src}`;
+---
+
+<figure class:list={['pk-window', { dark, phone, fit }]}>
+	<div class="pk-bar" aria-hidden="true">
+		<span class="pk-dots"><i></i><i></i><i></i></span>
+		<span class="pk-wtitle">{title}</span>
+		<span class:list={['pk-tag', kind]}>{kind === 'live' ? 'Live capture' : 'Design'}</span>
+	</div>
+	<img src={url} alt={alt} loading="lazy" width={width} height={height} />
+</figure>

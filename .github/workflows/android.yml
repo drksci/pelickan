@@ -70,8 +70,9 @@ jobs:
         run: |
           # Android needs a strictly increasing versionCode for in-place updates.
           VC=$(( 1000 + GITHUB_RUN_NUMBER ))
-          npx --yes @tauri-apps/cli@2 android init --ci
-          npx --yes @tauri-apps/cli@2 android build --apk --debug --target aarch64 \
+          npm ci
+          npm run tauri -- android init --ci
+          npm run tauri -- android build --apk --debug --target aarch64 \
             --config "{\"bundle\":{\"android\":{\"versionCode\":$VC}}}"
           APK=$(find src-tauri/gen/android -name '*.apk' -path '*debug*' | head -n1)
           mkdir -p "$GITHUB_WORKSPACE/out"

@@ -31,19 +31,29 @@
 
 ## Install
 
-**macOS and Linux**
+Download for your system (each is one self-contained file, nothing else to install):
+
+| System | Download |
+|---|---|
+| macOS, Apple Silicon | [pelickan-aarch64-apple-darwin.tar.xz](https://github.com/drksci/pelickan/releases/latest/download/pelickan-aarch64-apple-darwin.tar.xz) |
+| macOS, Intel | [pelickan-x86_64-apple-darwin.tar.xz](https://github.com/drksci/pelickan/releases/latest/download/pelickan-x86_64-apple-darwin.tar.xz) |
+| Windows, 64-bit | [pelickan-x86_64-pc-windows-msvc.zip](https://github.com/drksci/pelickan/releases/latest/download/pelickan-x86_64-pc-windows-msvc.zip) |
+| Linux, x86-64 | [pelickan-x86_64-unknown-linux-gnu.tar.xz](https://github.com/drksci/pelickan/releases/latest/download/pelickan-x86_64-unknown-linux-gnu.tar.xz) |
+| Linux, ARM64 | [pelickan-aarch64-unknown-linux-gnu.tar.xz](https://github.com/drksci/pelickan/releases/latest/download/pelickan-aarch64-unknown-linux-gnu.tar.xz) |
+
+Or paste a one-liner. **macOS and Linux:**
 
 ```sh
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/drksci/pelickan/releases/latest/download/pelickan-installer.sh | sh
 ```
 
-**Windows (PowerShell)**
+**Windows (PowerShell):**
 
 ```powershell
 powershell -ExecutionPolicy Bypass -c "irm https://github.com/drksci/pelickan/releases/latest/download/pelickan-installer.ps1 | iex"
 ```
 
-Then run `pelickan`. Prefer a plain download? Every build is on the [releases page](https://github.com/drksci/pelickan/releases/latest): one self-contained file per system, nothing else to install.
+Then run `pelickan`. All builds are on the [releases page](https://github.com/drksci/pelickan/releases/latest).
 
 > Prefer to build it yourself? `cargo install --git https://github.com/drksci/pelickan pelickan` (Rust 1.88+).
 

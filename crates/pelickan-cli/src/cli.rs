@@ -574,7 +574,7 @@ async fn get(
     };
     let root = ctx.dirs.downloads.join(ops::site_dir(&site.template));
 
-    let mut jobs: Vec<FileJob> = Vec::new();
+    let jobs: Vec<FileJob>;
     let mut datasets_seen = 0u64;
     match (target, scope.is_bulk()) {
         (_, true) => {
@@ -583,7 +583,6 @@ async fn get(
                 None => None,
             };
             let filters = parse_filters(scope.filters)?;
-            let slug = col.as_ref().map(|c| c.slug.clone());
             let what = match (&col, scope.query) {
                 (Some(c), Some(q)) => format!("{} · “{q}”", c.label),
                 (Some(c), None) => c.label.clone(),
@@ -591,46 +590,25 @@ async fn get(
                 (None, None) => "matches".to_string(),
             };
             let max = limit.unwrap_or(u64::MAX);
-            let rows = site.template.page_size();
-            let mut page = 0;
-            loop {
-                let r = site
-                    .datasets(&DatasetQuery {
-                        collection: col.as_ref(),
-                        text: scope.query,
-                        filters: filters.clone(),
-                        since: scope.since,
-                        page,
-                        rows: Some(rows),
-                        ..Default::default()
-                    })
-                    .await?;
+            let q = ops::BulkQuery {
+                collection: col.as_ref(),
+                text: scope.query,
+                filters,
+                since: scope.since,
+                to,
+            };
+            let (j, seen) = ops::plan_bulk(&site, &root, &q, max, &fmt_ok, |page, pages| {
                 ctx.note(format!(
                     "{} checking {} · page {} of {}",
                     dim("·"),
                     what,
-                    page + 1,
-                    r.count.div_ceil(rows as u64).max(1)
+                    page,
+                    pages
                 ));
-                for d in &r.results {
-                    if datasets_seen >= max {
-                        break;
-                    }
-                    jobs.extend(ops::plan_dataset_to(
-                        &site,
-                        &root,
-                        slug.as_deref(),
-                        d,
-                        to,
-                        |_, r| fmt_ok(r),
-                    ));
-                    datasets_seen += 1;
-                }
-                page += 1;
-                if r.results.is_empty() || datasets_seen >= max || page * rows as u64 >= r.count {
-                    break;
-                }
-            }
+            })
+            .await?;
+            jobs = j;
+            datasets_seen = seen;
         }
         (Some(t), false) => {
             let (dkey, fkey) = match t.split_once('/') {

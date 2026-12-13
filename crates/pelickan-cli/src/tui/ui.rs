@@ -47,6 +47,8 @@ pub fn draw(f: &mut Frame, app: &mut App) {
         Some(Overlay::Help) => draw_help(f, app, area),
         Some(Overlay::Downloads) => draw_downloads(f, app, area),
         Some(Overlay::AllowHost { host, jobs }) => draw_allow_host(f, app, area, &host, jobs.len()),
+        Some(Overlay::Planning { page, pages }) => draw_planning(f, app, area, page, pages),
+        Some(Overlay::ConfirmBulk(plan)) => draw_confirm_bulk(f, app, area, &plan),
         None => {}
     }
     draw_toast(f, app, area);
@@ -207,6 +209,7 @@ fn draw_footer(f: &mut Frame, app: &App, area: Rect) {
                 vec![
                     ("↵", "open"),
                     ("g", "get"),
+                    ("G", "get every match"),
                     ("/", "search"),
                     ("tab", "filters"),
                     ("n/p", "page"),
@@ -821,7 +824,7 @@ fn draw_help(f: &mut Frame, app: &App, area: Rect) {
         ("PgUp PgDn Home End", "jump"),
         ("/", "search (site, or within a list)"),
         ("g", "get the file, the ticked files, or the dataset"),
-        ("G", "get every file of the dataset"),
+        ("G", "get every file of the dataset · on a list, every match"),
         ("␣", "tick a file, or toggle a filter"),
         ("a", "tick all files · add a portal (sites)"),
         ("tab", "move between list and filters"),
@@ -1068,7 +1071,14 @@ fn draw_downloads(f: &mut Frame, app: &App, area: Rect) {
             }
             DlStatus::Queued => {
                 spans.extend(progress_bar(t, Some(0.0), bar_w, 0));
-                spans.push(Span::styled("  queued", t.faint()));
+                spans.push(Span::styled(
+                    if d.resumed {
+                        "  queued · resumed"
+                    } else {
+                        "  queued"
+                    },
+                    t.faint(),
+                ));
             }
             DlStatus::Done { bytes } => spans.push(Span::styled(fmt::bytes(*bytes), t.dim())),
             DlStatus::Exists => spans.push(Span::styled("already on disk", t.dim())),
@@ -1141,6 +1151,84 @@ fn draw_allow_host(f: &mut Frame, app: &App, area: Rect, host: &str, n: usize) {
             Span::styled("skip", t.dim()),
         ]),
     ];
+    f.render_widget(Paragraph::new(lines), inner);
+}
+
+fn draw_planning(f: &mut Frame, app: &App, area: Rect, page: u64, pages: u64) {
+    let t = &app.theme;
+    let r = centered(area, 60, 7);
+    f.render_widget(Clear, r);
+    let block = panel(t, "Planning", true).padding(Padding::new(2, 2, 1, 0));
+    let inner = block.inner(r);
+    f.render_widget(block, r);
+    let at = if pages == 0 {
+        "asking the portal".to_string()
+    } else {
+        format!("page {page} of {pages}")
+    };
+    f.render_widget(
+        Paragraph::new(vec![
+            Line::from(vec![
+                Span::styled(format!("{} ", spinner(app)), t.accent()),
+                Span::styled(format!("Finding every file · {at}"), t.text()),
+            ]),
+            Line::raw(""),
+            key_hints(t, &[("esc", "cancel")]),
+        ]),
+        inner,
+    );
+}
+
+fn draw_confirm_bulk(f: &mut Frame, app: &App, area: Rect, p: &super::BulkPlan) {
+    let t = &app.theme;
+    let r = centered(area, 72, 11 + p.new_hosts.len().min(2) as u16);
+    f.render_widget(Clear, r);
+    let block = panel(t, "Get every match?", true).padding(Padding::new(2, 2, 1, 0));
+    let inner = block.inner(r);
+    f.render_widget(block, r);
+    let n = p.jobs.len() as u64;
+    let size = if p.unknown > 0 {
+        format!("{} + {} of unknown size", fmt::bytes(p.bytes), p.unknown)
+    } else {
+        fmt::bytes(p.bytes)
+    };
+    let mut lines = vec![
+        Line::from(Span::styled(
+            fmt::truncate(&p.what, inner.width as usize),
+            t.bold_accent(),
+        )),
+        Line::raw(""),
+        Line::from(vec![
+            Span::styled(
+                format!("{} file{}", fmt::count(n), if n == 1 { "" } else { "s" }),
+                t.title(),
+            ),
+            Span::styled(
+                format!(
+                    " from {} dataset{} · {size}",
+                    fmt::count(p.datasets),
+                    if p.datasets == 1 { "" } else { "s" }
+                ),
+                t.text(),
+            ),
+        ]),
+        Line::from(Span::styled(
+            format!("into {}", app.dirs.downloads.display()),
+            t.faint(),
+        )),
+        Line::from(Span::styled(
+            "Queued first, so a restart carries on where it stopped.",
+            t.dim(),
+        )),
+    ];
+    for h in p.new_hosts.iter().take(2) {
+        lines.push(Line::from(Span::styled(
+            format!("! files on {h}: you will be asked about it next"),
+            t.warn(),
+        )));
+    }
+    lines.push(Line::raw(""));
+    lines.push(key_hints(t, &[("y", "queue them all"), ("n", "cancel")]));
     f.render_widget(Paragraph::new(lines), inner);
 }
 

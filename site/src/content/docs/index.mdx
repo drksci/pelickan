@@ -8,83 +8,99 @@ hero:
     light: ../../assets/pelickan.svg
     dark: ../../assets/pelickan-dark.svg
     alt: A black and yellow pelican
-  tagline: Pelickan finds, previews and downloads files from open-data portals, for people who have never heard the word "CKAN" and for people who rarely leave a terminal.
+  tagline: Find, preview and download files from open-data portals. On desktop, phone and in the terminal.
   actions:
     - text: Download
       link: '#install'
       icon: down-caret
       variant: primary
-    - text: Get started
-      link: /pelickan/guide/getting-started/
+    - text: Visual guide
+      link: /pelickan/tour/
       variant: secondary
-    - text: See the screens
-      link: /pelickan/design/screens/
-      variant: minimal
     - text: GitHub
       link: https://github.com/drksci/pelickan
       icon: external
       variant: minimal
 ---
 
-import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 import Download from '../../components/Download.astro';
-
-export const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+import Shot from '../../components/Shot.astro';
+import Step from '../../components/Step.astro';
+import Feature from '../../components/Feature.astro';
 
 <Download />
 
-<img class="pk-shot" src={`${base}/media/images/pelickan-tour.gif`} alt="The Pelickan terminal app browsing the Geological Survey of Queensland portal: report types, the Queensland Government Mining Journal series, a dataset, and a site-wide search" />
-
-<p style="text-align:center"><span class="pk-label built">Built</span> The terminal app, browsing the live Geological Survey of Queensland portal.</p>
-
-## What it does
-
-<CardGrid>
-	<Card title="Browse any CKAN portal" icon="magnifier">
-		Collections, datasets and files with counts, filters and search, in the portal's own words. Paste any CKAN address and it works; a template adds polish.
-	</Card>
-	<Card title="Get one file or a whole series" icon="download">
-		A file, a dataset, a collection, or every result of a search. Preflight shows size and free space first; downloads resume and survive a closed laptop.
-	</Card>
-	<Card title="Search every page you got" icon="document">
-		Downloaded PDFs and scans go into a local full-text library, with OCR for old scans, so a few hundred reports search like a newspaper archive. <span class="pk-label">Planned</span>
-	</Card>
-	<Card title="Ask, if you want to" icon="comment-alt">
-		Connect OpenRouter, an API key or a local model to ask in plain language and get cited answers. Nothing goes to an AI provider unless you connect one. <span class="pk-label">Planned</span>
-	</Card>
-	<Card title="Everywhere you work" icon="laptop">
-		Windows, macOS, Linux, Android and iOS, plus a single-file terminal app that runs over SSH. One core, one cache, the same keys. <span class="pk-label">Terminal built</span>
-	</Card>
-	<Card title="Templates, not code" icon="puzzle">
-		Each portal's names, filters and quirks live in one small JSON file anyone can write and share. <a href={`${base}/templates/portals/`}>Supported portals</a>.
-	</Card>
-</CardGrid>
-
-## A report series, made searchable
-
-A local researcher is piecing together a century of production figures for the old mines in one district. The numbers are in two series on a state geological survey's portal: every issue of the government mining journal and every annual report of the old mines department, a couple of hundred scanned documents.
-
-With Pelickan they search the portal once, press **Get all**, and leave it. Every file lands in one tidy folder, the scans are OCR'd on their own computer, and a search for a mine's name lists every page in every document that mentions it, with a link to the page. [Read the full story](/pelickan/guide/use-cases/).
-
-## In the terminal, today
-
-<div class="pk-terminal">
-<span class="p">$</span> pelickan --site gsq list --limit 3<br/>
-Geological Survey of Queensland  57 report types<br/>
-&nbsp;&nbsp;Coal or Mineral Permit Report - Activity Report…   37,165<br/>
-&nbsp;&nbsp;Well or Bore Completion Report                     16,770<br/>
-&nbsp;&nbsp;Coal or Mineral Permit Report - Final (End of T…   11,031<br/>
-<span class="p">$</span> pelickan --site gsq search "mine production"<br/>
-<span class="d">35,475 reports  showing 1–20</span><br/>
-&nbsp;&nbsp;GSQ RECORD 1992/12: COMPILATION OF MINE PRODUCTION DATA FOR THE STANTHORPE MINING DISTRIC…<br/>
-&nbsp;&nbsp;<span class="d">cr040942  TIF DOCX JSON · 3 files</span>
+<div class="pk-big">
+<Shot src="tui-tour.gif" title="pelickan" alt="The Pelickan terminal app browsing the Geological Survey of Queensland portal: report types, the Queensland Government Mining Journal series, a dataset, and a site-wide search" />
 </div>
 
-<CardGrid>
-	<LinkCard title="Getting started" description="Build it, run it, first commands." href="/pelickan/guide/getting-started/" />
-	<LinkCard title="User guide" description="A tour of the terminal app, key by key." href="/pelickan/guide/user-guide/" />
-	<LinkCard title="Supported portals" description="Templates in the registry, and how to add yours." href="/pelickan/templates/portals/" />
-	<LinkCard title="CLI reference" description="Every command, option and exit code." href="/pelickan/reference/cli/" />
-</CardGrid>
+<p class="pk-cap">The terminal app today, browsing a live government portal.</p>
+
+<p class="pk-eyebrow">How it works</p>
+
+## Five steps, no jargon
+
+<p class="pk-lede">Pick a portal. Search. Look. Get. Get the lot.</p>
+
+<div class="pk-steps">
+
+<Step n="1" title="Pick a portal" keys="<kbd>↵</kbd> open · <kbd>a</kbd> add your own">
+<Shot slot="default" src="tui-sites.webp" title="pelickan · portals" alt="The portal picker listing the portals Pelickan knows" />
+<Fragment slot="text">Choose from the list, or paste any CKAN address. It remembers where you were.</Fragment>
+</Step>
+
+<Step n="2" title="Search" keys="<kbd>/</kbd> search · <kbd>tab</kbd> filters">
+<Shot src="tui-search.webp" title="pelickan · search" alt="Search results for department of mines annual reports, with file-type filters" />
+<Fragment slot="text">Search the whole portal. Narrow by file type with counts beside each.</Fragment>
+</Step>
+
+<Step n="3" title="Preview" keys="<kbd>↵</kbd> open · <kbd>␣</kbd> tick files">
+<Shot src="tui-dataset.webp" title="pelickan · report" alt="A mining journal issue with its details and four files" />
+<Fragment slot="text">See what a report is and what files it has, with sizes, before you download anything.</Fragment>
+</Step>
+
+<Step n="4" title="Get" keys="<kbd>g</kbd> get · <kbd>t</kbd> downloads">
+<Shot src="design-desktop-downloads.webp" kind="design" title="Pelickan · Downloads" alt="Design of the desktop downloads screen with progress for each file" />
+<Fragment slot="text">One key. Files land in a tidy folder, and an interrupted download picks up where it stopped.</Fragment>
+</Step>
+
+<Step n="5" title="Get a whole series" keys="<code>pelickan get --query</code>" planned="In the terminal app: planned">
+<Shot src="tui-datasets.webp" title="pelickan · mining journal" alt="1,266 issues of the Queensland Government Mining Journal in one list" />
+<Fragment slot="text">1,266 journal issues, one command. Preflight shows size and free space first; the queue survives a closed laptop.</Fragment>
+</Step>
+
+</div>
+
+<p class="pk-eyebrow">What you get</p>
+
+## Built for finding and keeping
+
+<div class="pk-features">
+<Feature title="Any CKAN portal" src="tile-list.webp" alt="A list of datasets with counts and file types">Paste an address and it works. A small template adds the portal's own words.</Feature>
+<Feature title="Filters that count" src="tile-filters.webp" alt="File type filters with counts">Narrow by file type, with the number beside each choice.</Feature>
+<Feature title="Resumable downloads" src="design-desktop-downloads.webp" kind="design" tag="Design" alt="Design of the downloads screen">Size and free space first. Stop, close the lid, carry on later.</Feature>
+<Feature title="Preview first" src="design-desktop-preview.webp" kind="design" tag="Design" alt="Design of a preview of a report">Look inside a file before you spend the bandwidth.</Feature>
+<Feature title="Ask, if you want" src="design-desktop-ask.webp" kind="design" tag="Planned" alt="Design of a cited answer">Connect a local model or your own key for cited answers. Nothing leaves your machine unless you connect one.</Feature>
+<Feature title="Search every page" src="design-desktop-dataset.webp" kind="design" tag="Planned" alt="Design of a dataset page">A local full-text library with OCR, so a few hundred scans search like an archive.</Feature>
+</div>
+
+<p class="pk-eyebrow">Everywhere</p>
+
+## One core, every screen
+
+<div class="pk-devices">
+<div><Shot src="design-desktop-home.webp" kind="design" title="Desktop" alt="Design of the desktop app home screen" /><p class="pk-cap">Desktop</p></div>
+<div><Shot src="design-phone-home.webp" kind="design" phone alt="Design of the phone app home screen" /><p class="pk-cap">Phone</p></div>
+<div><Shot src="design-phone-get.webp" kind="design" phone alt="Design of the phone get sheet" /><p class="pk-cap">Get sheet</p></div>
+</div>
+
+<p class="pk-cap">Windows, macOS, Linux, Android and iOS, plus a single-file terminal app that runs over SSH. The terminal app is built; the desktop and phone pictures are designs.</p>
+
+<div class="pk-cta">
+<a class="main" href="/pelickan/tour/">Visual guide</a>
+<a href="/pelickan/guide/getting-started/">Getting started</a>
+<a href="/pelickan/guide/use-cases/">A real use case</a>
+<a href="/pelickan/templates/portals/">Supported portals</a>
+</div>
 
 <p style="text-align:center;font-size:0.85rem;color:var(--sl-color-gray-3)">MIT licensed. Not affiliated with any portal operator. Data reached through Pelickan stays under each portal's own terms.</p>
