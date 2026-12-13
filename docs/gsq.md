@@ -1,4 +1,4 @@
-# GSQ portal reference
+# Geological Survey of Queensland
 
 The Geological Survey of Queensland (GSQ) open data portal is Pelickan's first target and built-in template. This page records what has been observed on the live portal, with dates, so the template and the client can be checked against it. Pelickan is not affiliated with GSQ.
 

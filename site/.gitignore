@@ -8,4 +8,5 @@ src/content/docs/templates/
 src/content/docs/design/*
 !src/content/docs/design/screens.mdx
 src/content/docs/project/
+src/content/docs/portals/gsq.md
 src/content/docs/guide/
