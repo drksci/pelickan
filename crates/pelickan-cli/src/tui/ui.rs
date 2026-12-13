@@ -241,7 +241,7 @@ fn window(sel: usize, h: usize, rows: usize, len: usize) -> usize {
     }
 }
 
-/// The selection gutter: a violet `▌` on the selected row.
+/// The selection gutter: a yellow `▌` on the selected row.
 fn marker<'a>(t: &Theme, selected: bool) -> Span<'a> {
     if selected {
         Span::styled("▌ ", t.accent().patch(t.row(true)))

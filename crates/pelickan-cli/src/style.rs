@@ -1,6 +1,6 @@
-//! Colours and text styles, after DESIGN.md §6 (a palette in the spirit of
-//! Charm's Lip Gloss): violet is the accent, pink is kept for highlights
-//! such as "new" counts, muted greys carry secondary text, and there is one
+//! Colours and text styles, after DESIGN.md §6: pelican colours (yellow,
+//! white and black) in the spirit of Charm's Lip Gloss. Yellow is the accent,
+//! pale yellow is kept for highlights such as "new" counts, muted greys carry secondary text, and there is one
 //! colour each for good, warning and bad. `NO_COLOR` and `--no-color` turn
 //! colour off everywhere; every state is also told by a mark or a word.
 
@@ -23,18 +23,20 @@ pub fn color_on() -> bool {
 
 /// The palette, as RGB.
 pub mod rgb {
-    pub const PINK: (u8, u8, u8) = (0xF2, 0x5D, 0x94);
-    pub const PURPLE: (u8, u8, u8) = (0x7D, 0x56, 0xF4);
-    /// Light violet: selected text, and the site pill's background.
-    pub const LILAC: (u8, u8, u8) = (0xC9, 0xB8, 0xFF);
-    pub const MINT: (u8, u8, u8) = (0x04, 0xB5, 0x75);
-    pub const AMBER: (u8, u8, u8) = (0xF5, 0xA5, 0x24);
+    /// Pelican yellow: the accent.
+    pub const YELLOW: (u8, u8, u8) = (0xFF, 0xC7, 0x2C);
+    /// Pale yellow: highlights such as "new" counts.
+    pub const PALE: (u8, u8, u8) = (0xFF, 0xE0, 0x8A);
+    /// Off-white: selected text, and the site pill's background.
+    pub const WHITE: (u8, u8, u8) = (0xF5, 0xF5, 0xF0);
+    pub const MINT: (u8, u8, u8) = (0x3D, 0xD6, 0x8C);
+    pub const ORANGE: (u8, u8, u8) = (0xFF, 0x8A, 0x3D);
     pub const RED: (u8, u8, u8) = (0xFF, 0x5F, 0x5F);
-    pub const TEXT: (u8, u8, u8) = (0xE6, 0xE1, 0xF0);
-    pub const DIM: (u8, u8, u8) = (0x8A, 0x84, 0x9A);
-    pub const FAINT: (u8, u8, u8) = (0x4A, 0x45, 0x58);
-    pub const SURFACE: (u8, u8, u8) = (0x26, 0x22, 0x33);
-    pub const INK: (u8, u8, u8) = (0x1A, 0x17, 0x24);
+    pub const TEXT: (u8, u8, u8) = (0xF5, 0xF5, 0xF0);
+    pub const DIM: (u8, u8, u8) = (0x8C, 0x8A, 0x84);
+    pub const FAINT: (u8, u8, u8) = (0x3A, 0x39, 0x36);
+    pub const SURFACE: (u8, u8, u8) = (0x1C, 0x1B, 0x19);
+    pub const INK: (u8, u8, u8) = (0x0E, 0x0E, 0x0E);
 }
 
 /// Colours for the TUI. A site's own `branding.accent` only colours its
@@ -79,11 +81,11 @@ impl Theme {
             };
         }
         Theme {
-            accent: c(rgb::PURPLE),
-            accent2: c(rgb::PINK),
-            soft: c(rgb::LILAC),
+            accent: c(rgb::YELLOW),
+            accent2: c(rgb::PALE),
+            soft: c(rgb::WHITE),
             good: c(rgb::MINT),
-            warn: c(rgb::AMBER),
+            warn: c(rgb::ORANGE),
             bad: c(rgb::RED),
             text: c(rgb::TEXT),
             dim: c(rgb::DIM),
@@ -123,7 +125,7 @@ impl Theme {
             Style::default().add_modifier(Modifier::REVERSED | Modifier::BOLD)
         }
     }
-    /// The site's pill: dark text on light violet.
+    /// The site's pill: black text on off-white.
     pub fn pill2(&self) -> Style {
         if self.color {
             Style::default()
@@ -134,7 +136,7 @@ impl Theme {
             Style::default().add_modifier(Modifier::BOLD)
         }
     }
-    /// The selected row: bold light violet on the surface colour.
+    /// The selected row: bold off-white on the surface colour.
     pub fn selected(&self) -> Style {
         if self.color {
             Style::default()
@@ -196,7 +198,7 @@ pub fn dim(s: &str) -> String {
 }
 
 pub fn accent(s: &str) -> String {
-    paint(s, rgb::PURPLE)
+    paint(s, rgb::YELLOW)
 }
 
 pub fn good(s: &str) -> String {
@@ -204,7 +206,7 @@ pub fn good(s: &str) -> String {
 }
 
 pub fn warn(s: &str) -> String {
-    paint(s, rgb::AMBER)
+    paint(s, rgb::ORANGE)
 }
 
 pub fn bad(s: &str) -> String {
