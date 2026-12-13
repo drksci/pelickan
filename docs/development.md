@@ -1,0 +1,84 @@
+# Development
+
+How the code will be laid out, built, tested and released. No code exists yet, so this is the plan the first commits should follow. Change it in the same pull request as any code that departs from it.
+
+## Repository layout
+
+```
+pelickan/
+├── Cargo.toml                 workspace
+├── crates/
+│   ├── pelickan-core/         library: templates, ckan, sync, cache, preview, ai; no UI, no Tauri
+│   └── pelickan-cli/          the `pelickan` executable: clap CLI + Ratatui TUI
+├── app/
+│   ├── src-tauri/             Tauri 2 shell: commands and events over pelickan-core, platform plugins
+│   ├── plugins/background-transfer/   Swift (iOS) and Kotlin (Android) for system-managed downloads
+│   └── ui/                    TypeScript + React, desktop and phone layouts
+├── schema/template.v1.json    JSON Schema for site templates
+├── templates/                 built-in templates (GSQ)
+├── fixtures/                  recorded CKAN responses per portal, for contract tests
+├── docs/
+└── .github/workflows/
+```
+
+`pelickan-core` must build without Tauri, a webview or any UI crate. Platform services (keychain, notifications, background transfer, file locations, updater) are traits in the core, implemented in `app/src-tauri` and `pelickan-cli`.
+
+## Toolchain
+
+| Tool | Use |
+|---|---|
+| Rust stable, edition 2021 or later | Core and CLI |
+| Node LTS and a package manager (pnpm proposed) | UI |
+| Tauri 2 CLI | App builds for desktop and mobile |
+| Xcode (on macOS) | iOS builds |
+| Android SDK and NDK | Android builds |
+| cargo-dist | Terminal executable releases and installers |
+
+Proposed crates, none yet evaluated against the final needs: `reqwest` with `rustls` (HTTP, no OpenSSL), `rusqlite` with `bundled` (SQLite with FTS5), `serde`/`serde_json`, `jsonschema` (template validation), `tokio`, `clap`, `ratatui` with `crossterm`, `keyring`. Preview parsers are open ([Architecture](architecture.md#previews)).
+
+## Building
+
+Planned commands, once the workspace exists:
+
+```
+cargo build -p pelickan-cli          # terminal executable
+cargo test --workspace               # unit and contract tests
+cargo tauri dev                      # desktop app, from app/
+cargo tauri android dev              # Android emulator or device
+cargo tauri ios dev                  # iOS simulator (macOS only)
+```
+
+## Testing
+
+| Layer | How |
+|---|---|
+| Template engine | Unit tests for every placeholder and filter; schema accept and reject cases; the worked examples in [Site templates](templates.md) as fixtures |
+| CKAN client | Contract tests against recorded responses in `fixtures/` from GSQ, demo.ckan.org and at least one portal using organisations. No live network in CI by default |
+| Live smoke | A scheduled CI job runs `pelickan list`, `search` and a small `get` against GSQ and demo.ckan.org, gently, and opens an issue on failure. Respects the portals: a handful of requests a day |
+| Download worker | Local HTTP server that serves ranges, drops connections, lies about sizes and changes ETags |
+| Previewers | Corpus of small sample files per format, plus malformed files; time and memory caps asserted |
+| Path safety | Property tests for `files.layout` sanitising on Windows, macOS and Linux rules |
+| AI | Provider adapters against recorded streams; a test that no AI host is contacted when no provider is connected |
+| UI | Playwright against the desktop webview build for the main path; manual passes on real phones each release |
+
+Recording fixtures: a script fetches a fixed list of requests with the Pelickan user agent and stores responses with the date. Re-record when a portal changes; the diff shows what moved.
+
+## Continuous integration
+
+On each pull request: `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test`, UI lint and type check, template lint of `templates/`, and a desktop build on Linux. Release builds for all targets run on tags.
+
+## Releases
+
+- Versioning: semver for the app and the terminal executable together.
+- Terminal executable: cargo-dist builds for Windows (x64, arm64), macOS (universal) and Linux (x64, arm64, static musl), with shell and PowerShell installers, Homebrew and npm.
+- Desktop: Tauri bundles (MSI or NSIS, DMG, AppImage, `.deb`, `.rpm`), signed where accounts exist, with updater manifests on GitHub releases.
+- Mobile: store builds; APK on GitHub releases.
+- Signing and store accounts are an open question ([Roadmap](roadmap.md#open-questions)).
+
+## Conventions
+
+- **Docs.** Plain English for a reader who has never heard of CKAN. Anything not checked against a source is marked **not verified**, and checked claims say what was checked and when. A design change updates the docs in the same pull request; settled choices go in [Decisions](decisions.md) with a date.
+- **Commits.** Imperative subject under 72 characters; body says why.
+- **Branches.** Work on a branch, open a pull request to `main`. `main` stays buildable.
+- **Portals.** Every request sends the Pelickan user agent. No browser impersonation, no WAF evasion, no scraping of HTML pages when an API call exists.
+- **Licence.** Code is MIT. Templates in `templates/` and the registry are CC0.

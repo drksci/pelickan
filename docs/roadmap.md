@@ -16,6 +16,7 @@ Phases 2 and 3 can swap if getting a second portal working matters more than ric
 
 ## Open questions
 
+- **GSQ file access (blocks Phase 0).** On 13 December 2026 GSQ's S3 file URLs answered 403 and its portal download URLs answered with a WAF challenge, for non-browser clients. Needs more testing and a note to GSQ ([GSQ portal reference](gsq.md#access)). If it stays blocked, Phase 0's acceptance test uses demo.ckan.org for the download and GSQ for everything else.
 - **Registry.** Which GitHub organisation hosts the template registry, who reviews submissions, and whether anyone may submit or it is curated.
 - **Voice.** The proposal is a plain app, with taglines and messages of the day living in each template's `branding`. GSQ's are Australian in tone, and other portals should not be greeted with "mate".
 - **Basemap.** A bundled offline basemap only, or online tiles as well (which provider, who pays, and whether templates may add their own tile host).

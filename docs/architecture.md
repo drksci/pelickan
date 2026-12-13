@@ -48,7 +48,7 @@ Desktop builds update themselves with Tauri's updater plugin, which is desktop-o
 
 ## Network
 
-All HTTP goes through the core, never the webview, on every platform. That removes CORS from the picture ([CKAN compatibility](ckan-compatibility.md)), lets the host allowlist be enforced in one place, and keeps tokens and AI keys out of page context. One client per site applies the template's user agent, page size and concurrency, plus app-wide ceilings, retry with backoff, and `Retry-After` on 429 or 503. On mobile the client also knows whether the connection is metered and honours "Wi-Fi only".
+All HTTP goes through the core, never the webview, on every platform. That removes CORS from the picture ([CKAN compatibility](ckan-compatibility.md)), lets the host allowlist be enforced in one place, and keeps tokens and AI keys out of page context. One client per site sends Pelickan's own user agent and applies the template's page size and concurrency, plus app-wide ceilings, retry with backoff, and `Retry-After` on 429 or 503. On mobile the client also knows whether the connection is metered and honours "Wi-Fi only".
 
 ## Offline, cache, index
 

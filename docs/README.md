@@ -1,11 +1,30 @@
 # Pelickan documentation
 
-Design documents for Pelickan, a CKAN explorer for Android, iOS, Windows, macOS, Linux and the terminal, with publishable site templates. They describe the planned app; nothing here is implemented yet.
+Design documents for Pelickan, a CKAN explorer for Android, iOS, Windows, macOS, Linux and the terminal, with publishable site templates. They describe the planned app; nothing here is implemented yet. New to the project? Start with the [Handover](HANDOVER.md).
 
-- [Product](product.md): audience, platforms, user path, desktop and phone wireframes, optional AI assistance, keys, TUI and CLI.
-- [Site templates](templates.md): format, examples, authoring, registry, trust model.
-- [Architecture](architecture.md): stack, install and distribution, cache and index, downloads, previews, map, AI, what has been verified.
-- [CKAN compatibility](ckan-compatibility.md): differences between portals and how they are handled.
+**Product and design**
+
+- [Product](product.md): audience, platforms, user path, desktop and phone wireframes, optional AI assistance, keys.
 - [Features](features.md): every specified feature and where it lives.
+- [Terminal: TUI and CLI](cli.md): commands, options, exit codes, TUI.
+
+**Templates**
+
+- [Site templates](templates.md): format, examples, authoring, registry, trust model.
+- [Template schema reference](template-schema.md): every key, type, default and limit.
+
+**Engineering**
+
+- [Architecture](architecture.md): stack, install and distribution, cache and index, downloads, previews, map, AI, what has been verified.
+- [Development](development.md): repository layout, toolchain, testing, CI, releases, conventions.
+- [Security and privacy](security-and-privacy.md): what is sent where, secrets, untrusted input, AI.
+- [CKAN compatibility](ckan-compatibility.md): differences between portals and how they are handled.
+- [GSQ portal reference](gsq.md): the first portal, as observed live.
+
+**Planning and record**
+
 - [Roadmap](roadmap.md): phases and open questions.
 - [Decisions](decisions.md): settled choices.
+- [History](history.md): earlier projects and the design timeline.
+- [Glossary](glossary.md): terms.
+- [Handover](HANDOVER.md): current state, next steps, open items.
