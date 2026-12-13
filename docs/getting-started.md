@@ -23,7 +23,7 @@ Or download the archive for your system from the [releases page](https://github.
 **The first release has not been cut yet**, so these links start working when it is. Until then, build from source with [Rust](https://rustup.rs) 1.88 or newer:
 
 ```sh
-cargo install --git https://github.com/drksci/pelickan pelickan-cli
+cargo install --git https://github.com/drksci/pelickan pelickan
 pelickan --version
 ```
 
