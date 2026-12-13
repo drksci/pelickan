@@ -151,6 +151,12 @@ pub const ACTIONS: &[Entry] = &[
         when: Where::Always,
     },
     Entry {
+        action: Action::Feedback,
+        label: "Send feedback (opens a GitHub issue)",
+        key: "f",
+        when: Where::Always,
+    },
+    Entry {
         action: Action::Help,
         label: "Keys and help",
         key: "?",

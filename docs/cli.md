@@ -147,9 +147,31 @@ Replaces the executable with the latest release when it was installed from the r
 
 ![Dataset page in the TUI](images/tui-dataset.png)
 
-The TUI has the same screens as the desktop app: site picker, collections, dataset list with a filter pane, dataset page, previews, downloads, Ask, help. Keys match the desktop app ([Product](product.md#keyboard-tui-and-cli)); `↵` opens and `g` gets on every screen. Mouse works where the terminal reports it. It runs over SSH and in Windows Terminal, and needs a terminal of at least 80×24.
+The TUI has the same screens as the desktop app: site picker, collections, dataset list with a filter pane, dataset page, previews, downloads, Ask, help. Keys match the desktop app ([Product](product.md#keyboard-tui-and-cli)); `↵` is the main action on every screen, and `:` finds everything else (see [TUI keys](#tui-keys)). Mouse works where the terminal reports it. It runs over SSH and in Windows Terminal, and needs a terminal of at least 80×24.
 
-As built: a Bubble Tea style look in Ratatui (rounded panels, a soft palette led by the site's `branding.accent`, a selection bar, format badges, braille spinners, progress bars, toasts). `/` searches the whole site from the home screen or within the current list; `tab` moves to the filter pane, where `␣` toggles a facet value; `g` gets the selected file, the ticked files or the selected dataset, `G` every file of the dataset; on a dataset list `G` plans every match of the current search or collection (all pages), shows the file count and size, and queues them on `y`; `t` opens downloads; a file on a host the site does not list asks before downloading. Everything the TUI gets is written to the stored queue first, so it survives a restart: on start the TUI picks up files that were queued or interrupted (their `.part` files resume) and lists failed or waiting ones in the downloads panel, where `r` retries them, for any site. A file the portal wants a person to confirm shows "needs a person" with the `pelickan session set` command. `NO_COLOR` is honoured.
+As built: a Bubble Tea style look in Ratatui (rounded panels, a soft palette led by the site's `branding.accent`, a selection bar, format badges, braille spinners, progress bars, toasts). `/` searches the whole site from the home screen or within the current list; `tab` moves to the filter pane, where `␣` toggles a facet value; `g` gets the selected file, the ticked files or the selected dataset, `b` gets everything (every file of the dataset; on a dataset list, every match of the current search or collection across all pages, with the file count and size shown and a `y` to queue); `t` opens downloads; a file on a host the site does not list asks before downloading. Everything the TUI gets is written to the stored queue first, so it survives a restart: on start the TUI picks up files that were queued or interrupted (their `.part` files resume) and lists failed or waiting ones in the downloads panel, where `r` retries them, for any site. A file the portal wants a person to confirm shows "needs a person" with the `pelickan session set` command. `NO_COLOR` is honoured.
+
+### TUI keys
+
+Rules: `↵` does the main thing on every screen; `esc` always goes back; arrows and `hjkl` both move; there are no shifted letters; the footer shows only the four to six keys that matter on this screen; anything else is one step away in the command palette.
+
+| Key | Does |
+|---|---|
+| `:` or `ctrl-k` | Command palette: every action that applies on this screen, with its key, filtered by fuzzy typing (`dl` finds Downloads). `↵` runs it. |
+| `?` | Help: keys everywhere, then keys on this screen |
+| `↵` `→` `l` / `esc` `←` `h` | Open or main action / back |
+| `↑↓` `jk`, `PgUp` `PgDn` `Home` `End` | Move |
+| `/` | Search the site, or within the list |
+| `g` | Get the selected file, the ticked files or the selected dataset |
+| `b` | Get everything: all files of the dataset, or every match of the search (asks first) |
+| `␣` `a` | Tick a file, tick all (dataset page); `␣` toggles a filter |
+| `tab` | List and filter pane |
+| `]` `[` | Next and previous page (`n` `p` still work) |
+| `t` | Downloads (`r` retry failed, `x` clear finished); `a` adds a portal and `d` sets the default on the site list |
+| `f` | Send feedback (a prefilled GitHub issue) |
+| `q` `ctrl-c` | Quit |
+
+Changed from v0.1.0: `G` is now `b` (also reachable as "Get everything" in the palette); `n`/`p` paging moved to `]`/`[`; the undocumented `s` on collections was dropped. The footer's right side is fixed: a quiet activity line (`⠋ 2 running · 14 queued`, shown only while downloads are active) and `? help • : commands`. Actions live in one table (`tui/palette.rs`), so a new action is one entry plus its handler.
 
 ## Shared state
 
