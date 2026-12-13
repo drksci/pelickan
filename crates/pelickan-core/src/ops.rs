@@ -231,7 +231,7 @@ pub fn session_for(site: &Site, sessions: &Sessions) -> Option<PortalSession> {
 }
 
 /// The portal's own page for a dataset, to open in a browser.
-pub fn portal_page(site: &pelickan_core::Site, dataset_name: &str) -> String {
+pub fn portal_page(site: &crate::Site, dataset_name: &str) -> String {
     format!("{}/dataset/{}", site.template.site_url(), dataset_name)
 }
 
