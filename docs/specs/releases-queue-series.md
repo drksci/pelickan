@@ -17,8 +17,8 @@ The lead user story: a researcher wants every Queensland Government Mining Journ
 
 - One database file `pelickan.db` in the data folder, `rusqlite` with the bundled feature.
 - Table `jobs`: id, site id, dataset name, resource id, label, resolved link, destination path, expected size, state (`queued`, `running`, `done`, `failed`, `needs_person`, `blocked_host`), bytes written, error, timestamps.
-- `get` writes jobs first, then runs them. Re-running the same command skips `done` jobs and resumes the rest. `pelickan queue` lists, `queue run` resumes, `queue clear` removes finished jobs.
-- The TUI downloads overlay reads the same table, so a restart shows the queue.
+- `get` writes jobs first, then runs them. A killed run leaves unfinished jobs `queued`. Re-running the same command skips `done` jobs and resumes the rest. `pelickan queue` lists, `queue run` resumes, `queue clear` removes finished jobs.
+- The TUI downloads overlay should read the same table so a restart shows the queue. That is a follow-up after the CLI half; the first PR covers the core table and the CLI commands only.
 - `sites.json` and `sessions/` stay as they are. No search cache yet (FTS5 comes with text search, later).
 - Done when: kill a run midway, rerun, and it finishes without refetching completed files; tests cover state transitions.
 

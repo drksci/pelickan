@@ -54,6 +54,12 @@ Text preview: PDF text with page numbers, aligned tables, LAS headers and curves
 
 Target is a file (`<dataset>/<file>`), a dataset or a collection (`--collection <slug>`). Runs the preflight: count, total size where known, free space, any new hosts. `--formats pdf,las` limits by format, `--dry-run` prints the plan, `--parallel N`, `--limit-rate 2M`. Interrupted gets resume on the next run.
 
+Every get writes its plan to a stored queue (`queue.db` in the data folder, SQLite) before it starts, and records how each file ends. If a long get is stopped, `pelickan queue run` picks up what is left without planning it again.
+
+### `pelickan queue [list | run | clear]`
+
+`queue` (or `queue list`) shows counts by state and the files that are not done: `queued`, `failed`, `needs you` (the portal wants a person) and `new host` (a host you have not allowed; run `pelickan get` on it to be asked). `queue run` gets everything still waiting, site by site, with `--parallel N`. `queue clear` forgets finished files, `queue clear --all` everything. `--site` limits any of them to one site.
+
 A file whose portal asks for a person ([File fetch](architecture.md#file-fetch)) uses the desktop app's session for that site, or one set with `pelickan session set`. With neither, the get stops at that file with exit code 7. `--browser` instead opens each such file in the system browser and watches the download folder.
 
 ### `pelickan session`

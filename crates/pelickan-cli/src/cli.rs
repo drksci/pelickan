@@ -5,6 +5,7 @@ use std::sync::Arc;
 
 use anyhow::{bail, Context as _, Result};
 use pelickan_core::fetch::{self, Progress, SitePolicy};
+use pelickan_core::queue::{JobState, Queue};
 use pelickan_core::store::{Dirs, Sessions, Store, StoreError};
 use pelickan_core::template::{self, SessionMode};
 use pelickan_core::{probe, registry, CkanError, Collection, Dataset, DatasetQuery, Site, Template};
@@ -14,7 +15,7 @@ use url::Url;
 
 use crate::ops::{self, FileJob, Outcome};
 use crate::style::{self, accent, bad, bold, dim, good, pad, warn};
-use crate::{fmt, Command, Global, ListOpts, SessionAction, SitesAction, TemplateAction};
+use crate::{fmt, Command, Global, ListOpts, QueueAction, SessionAction, SitesAction, TemplateAction};
 
 /// An error that carries a specific exit code (`docs/cli.md#exit-codes`).
 #[derive(Debug)]
@@ -112,6 +113,9 @@ pub async fn run(g: Global, cmd: Command) -> Result<u8> {
                 limit,
             )
             .await
+        }
+        Command::Queue { action } => {
+            queue_cmd(&ctx, action.unwrap_or(QueueAction::List { all: false })).await
         }
         Command::Session { action } => session(&ctx, action),
         Command::Status => status(&ctx),
@@ -689,18 +693,43 @@ async fn get(
     }
     let policy = Arc::new(SitePolicy::from_template(&site.template, &approved_now));
 
-    // Run.
+    // Write the plan to the queue first, so a stopped run can be resumed.
+    let queue = Queue::open(&ctx.dirs.data)?;
+    let mut items = Vec::new();
+    for j in jobs {
+        let id = queue.enqueue(&ops::new_queue_job(&site.template.id, &j))?;
+        items.push((id, j));
+    }
+    run_jobs(ctx, &site, &queue, policy, items, parallel).await
+}
+
+/// Run queued jobs of one site, recording how each ends. Returns the exit code.
+async fn run_jobs(
+    ctx: &Ctx,
+    site: &Site,
+    queue: &Queue,
+    policy: Arc<SitePolicy>,
+    items: Vec<(i64, FileJob)>,
+    parallel: usize,
+) -> Result<u8> {
     let sessions = Sessions::new(&ctx.dirs.data);
-    let session = ops::session_for(&site, &sessions);
+    let session = ops::session_for(site, &sessions);
     let client = fetch::client();
     let sem = Arc::new(Semaphore::new(
         parallel.clamp(1, site.template.max_concurrent() as usize),
     ));
     let tty = std::io::stderr().is_terminal() && !ctx.g.json && !ctx.g.quiet;
-    let mut handles = Vec::new();
-    for job in jobs {
-        let (client, policy, session, sem) = (client.clone(), policy.clone(), session.clone(), sem.clone());
-        handles.push(tokio::spawn(async move {
+    let n = items.len();
+    let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
+    for (id, job) in items {
+        let (client, policy, session, sem, tx) = (
+            client.clone(),
+            policy.clone(),
+            session.clone(),
+            sem.clone(),
+            tx.clone(),
+        );
+        tokio::spawn(async move {
             let _p = sem.acquire().await.expect("open");
             let mut last = std::time::Instant::now();
             let label = job.label.clone();
@@ -711,13 +740,18 @@ async fn get(
                 }
             };
             let outcome = ops::run_job(&client, &policy, session.as_ref(), &job, &mut cb).await;
-            (job, outcome)
-        }));
+            let _ = tx.send((id, job, outcome));
+        });
     }
+    drop(tx);
     let mut failed = 0;
     let mut person: Option<Url> = None;
-    for h in handles {
-        let (job, outcome) = h.await?;
+    for _ in 0..n {
+        let Some((id, job, outcome)) = rx.recv().await else {
+            break;
+        };
+        let (state, err) = ops::state_of(&outcome);
+        queue.set_state(id, state, err.as_deref())?;
         if tty {
             eprint!("\r\x1b[2K");
         }
@@ -756,6 +790,119 @@ async fn get(
         return Ok(7);
     }
     Ok(if failed > 0 { 6 } else { 0 })
+}
+
+// ── queue ────────────────────────────────────────────────────────────────
+
+fn state_word(s: JobState) -> String {
+    match s {
+        JobState::Queued => dim("queued"),
+        JobState::Done => good("done"),
+        JobState::Failed => bad("failed"),
+        JobState::NeedsPerson => warn("needs you"),
+        JobState::BlockedHost => warn("new host"),
+    }
+}
+
+async fn queue_cmd(ctx: &Ctx, action: QueueAction) -> Result<u8> {
+    let queue = Queue::open(&ctx.dirs.data)?;
+    let store = ctx.store()?;
+    // With --site, only that site; otherwise every site in the queue.
+    let site_id: Option<String> = match &ctx.g.site {
+        Some(k) => Some(store.find(k)?.id().to_string()),
+        None => None,
+    };
+    let sid = site_id.as_deref();
+    match action {
+        QueueAction::List { all } => {
+            let counts = queue.counts(sid)?;
+            let jobs: Vec<_> = queue
+                .list(sid, &[])?
+                .into_iter()
+                .filter(|j| j.state != JobState::Done)
+                .collect();
+            if ctx.g.json {
+                ctx.out_json(json!({
+                    "counts": counts.iter().map(|(s, n)| json!({"state": s.as_str(), "count": n})).collect::<Vec<_>>(),
+                    "jobs": jobs.iter().map(|j| json!({"site": j.site_id, "dataset": j.dataset, "file": j.label, "dest": j.dest, "state": j.state.as_str(), "error": j.error})).collect::<Vec<_>>(),
+                }));
+                return Ok(0);
+            }
+            if counts.is_empty() {
+                ctx.say("The queue is empty. `pelickan get` fills it.");
+                return Ok(0);
+            }
+            let summary: Vec<String> = counts
+                .iter()
+                .map(|(s, n)| format!("{} {}", fmt::count(*n), state_word(*s)))
+                .collect();
+            ctx.say(summary.join(dim(" · ").as_str()));
+            for j in jobs.iter().take(if all { usize::MAX } else { 40 }) {
+                ctx.say(format!(
+                    "  {}  {}  {}  {}",
+                    pad(&state_word(j.state), 10),
+                    pad(&dim(&j.site_id), 18),
+                    fmt::truncate(&j.label, 50),
+                    j.error.as_deref().map(dim).unwrap_or_default()
+                ));
+            }
+            if !all && jobs.len() > 40 {
+                ctx.say(dim(&format!("  … and {} more (--all)", jobs.len() - 40)));
+            }
+            Ok(0)
+        }
+        QueueAction::Clear { all } => {
+            let n = queue.clear(sid, all)?;
+            ctx.say(format!("Forgot {n} file{}.", if n == 1 { "" } else { "s" }));
+            Ok(0)
+        }
+        QueueAction::Run { parallel } => {
+            let waiting = queue.list(sid, &[JobState::Queued, JobState::Failed, JobState::NeedsPerson])?;
+            if waiting.is_empty() {
+                ctx.note("nothing waiting");
+                return Ok(0);
+            }
+            let mut sites: Vec<String> = waiting.iter().map(|j| j.site_id.clone()).collect();
+            sites.sort();
+            sites.dedup();
+            let mut code = 0u8;
+            for id in sites {
+                let installed = match store.find(&id) {
+                    Ok(s) => s,
+                    Err(_) => {
+                        ctx.note(warn(&format!("{id} is no longer installed; skipping its files")));
+                        continue;
+                    }
+                };
+                let site = Site::new(installed.template.clone());
+                let policy = Arc::new(SitePolicy::from_template(
+                    &site.template,
+                    &installed.approved_file_hosts,
+                ));
+                let items: Vec<(i64, FileJob)> = waiting
+                    .iter()
+                    .filter(|j| j.site_id == id)
+                    .map(|j| (j.id, FileJob::from_queue(j)))
+                    .collect();
+                ctx.note(format!(
+                    "{} {} · {} files",
+                    bold("Resuming"),
+                    site.template.name,
+                    items.len()
+                ));
+                let c = run_jobs(ctx, &site, &queue, policy, items, parallel).await?;
+                code = code.max(c);
+            }
+            let blocked = queue.list(sid, &[JobState::BlockedHost])?.len();
+            if blocked > 0 {
+                ctx.note(warn(&format!(
+                    "{blocked} file{} on hosts you have not allowed; run `pelickan get` on them to be asked",
+                    if blocked == 1 { " is" } else { "s are" }
+                )));
+            }
+            Ok(code)
+        }
+    }
 }
 
 fn bar(p: Progress) -> String {

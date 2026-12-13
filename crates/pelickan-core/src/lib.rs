@@ -8,6 +8,7 @@ pub mod fetch;
 pub mod paths;
 pub mod pattern;
 pub mod probe;
+pub mod queue;
 pub mod registry;
 pub mod site;
 pub mod store;
