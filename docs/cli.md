@@ -169,11 +169,11 @@ Rules: `↵` does the main thing on every screen; `esc` always goes back; arrows
 | `␣` `a` | Tick a file, tick all (dataset page); `␣` toggles a filter |
 | `tab` | List and filter pane |
 | `]` `[` | Next and previous page (`n` `p` still work) |
-| `t` | Downloads (`r` retry failed, `x` clear finished); `a` adds a portal and `d` sets the default on the site list |
+| `t` | Activity: running, needs attention, queued, done. `p` pause or carry on, `c` cancel, `r` retry (the selected file, or every one that needs it), `x` clear done. `a` adds a portal and `d` sets the default on the site list |
 | `f` | Send feedback (a prefilled GitHub issue) |
 | `q` `ctrl-c` | Quit |
 
-Changed from v0.1.0: `G` is now `b` (also reachable as "Get everything" in the palette); `n`/`p` paging moved to `]`/`[`; the undocumented `s` on collections was dropped. The footer's right side is fixed: a quiet activity line (`⠋ 2 running · 14 queued`, shown only while downloads are active) and `? help • : commands`. Actions live in one table (`tui/palette.rs`), so a new action is one entry plus its handler.
+Changed from v0.1.0: `G` is now `b` (also reachable as "Get everything" in the palette); `n`/`p` paging moved to `]`/`[`; the undocumented `s` on collections was dropped. The footer's right side is fixed: a quiet activity line (`⠋ 2 running · 14 queued`, shown only while downloads are active, or orange `needs you · 2 waiting`; `t` opens it) and `? help • : commands`. Actions live in one table (`tui/palette.rs`), so a new action is one entry plus its handler.
 
 ## Shared state
 

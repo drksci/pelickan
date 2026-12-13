@@ -182,7 +182,7 @@ Model and effort follow [working rules](../HANDOVER.md): Sonnet by default, Haik
 | 8 | Conversions: CSV→JSONL, XLSX→CSV, then shapefile→GeoJSON | Sonnet, medium each |
 | 9 | App: plan sheet, viewers (PDF, image, grid, MapLibre) after the Phase 1 prototypes | Opus, high for the viewer prototype; Sonnet after |
 | 10 | Saved recipes: name, filters, destination, conversion in `recipes.json`; `pelickan get --recipe NAME` | Sonnet, low |
-| 11 | `ActivityBus` and the status-bar indicator and toasts in the TUI, then the Activity screen in the TUI over the stored queue (Now, Queue, retry/pause/cancel, header totals), after the TUI-queue thread lands | Sonnet, medium |
+| 11 | *First slice built:* TUI Activity overlay (`t`) over the stored queue with pause, cancel, retry and grouped sections; pause is per session (a restart resumes paused files), cancel removes the stored row. Remaining: `ActivityBus` and the status-bar indicator and toasts in the TUI, then the Activity screen in the TUI over the stored queue (Now, Queue, retry/pause/cancel, header totals), after the TUI-queue thread lands | Sonnet, medium |
 | 12 | Watches: `watches.json`, `runs` table, `pelickan watch`, delta scan, New badge, `sync --scan-only` | Sonnet, high |
 | 13 | Watch toggles and rules: Notify, Get new files (plan approval once), Mirror; schedule rules; desktop notifications | Sonnet, medium |
 | 14 | App header pill, popover, toasts, Activity tab, notifications on mobile, background scheduling (needs the Phase 4 plugin) | Sonnet, high |

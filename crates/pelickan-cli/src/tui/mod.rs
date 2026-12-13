@@ -185,11 +185,27 @@ pub enum ToastKind {
 pub enum DlStatus {
     Queued,
     Running,
-    Done { bytes: u64 },
+    Done {
+        bytes: u64,
+    },
     Exists,
     NeedsPerson,
     NewHost(String),
     Failed(String),
+    /// Stopped by the person; the `.part` file stays, so resuming carries on.
+    Paused,
+    /// Dropped by the person; gone from the stored queue.
+    Cancelled,
+}
+
+/// Where a download sits in the Activity list (lower shows first).
+fn activity_group(s: &DlStatus) -> u8 {
+    match s {
+        DlStatus::Running => 0,
+        DlStatus::NeedsPerson | DlStatus::NewHost(_) | DlStatus::Failed(_) => 1,
+        DlStatus::Queued | DlStatus::Paused => 2,
+        DlStatus::Done { .. } | DlStatus::Exists | DlStatus::Cancelled => 3,
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -204,6 +220,8 @@ pub struct Download {
     pub qid: Option<i64>,
     /// Read back from the stored queue when the app started.
     pub resumed: bool,
+    /// The running task, so pause and cancel can stop it.
+    pub abort: Option<tokio::task::AbortHandle>,
 }
 
 pub enum Msg {
@@ -327,6 +345,7 @@ impl App {
                 started: None,
                 qid: Some(j.id),
                 resumed: true,
+                abort: None,
             });
         }
         if self.downloads.is_empty() {
@@ -566,6 +585,7 @@ impl App {
                 started: None,
                 qid,
                 resumed: false,
+                abort: None,
             });
         }
         if idx.is_empty() {
@@ -644,7 +664,7 @@ impl App {
                     session.clone(),
                     sem.clone(),
                 );
-                tokio::spawn(async move {
+                let h = tokio::spawn(async move {
                     let _permit = sem.acquire_owned().await.expect("open");
                     let ptx = tx.clone();
                     let mut last = Instant::now() - Duration::from_secs(1);
@@ -657,6 +677,7 @@ impl App {
                     let o = ops::run_job(&client, &policy, session.as_ref(), &job, &mut cb).await;
                     let _ = tx.send(Msg::Finished(i, o));
                 });
+                self.downloads[i].abort = Some(h.abort_handle());
             }
         }
     }
@@ -715,6 +736,7 @@ impl App {
                 DlStatus::Running => running += 1,
                 DlStatus::Queued => queued += 1,
                 DlStatus::Done { .. } | DlStatus::Exists => done += 1,
+                DlStatus::Paused | DlStatus::Cancelled => {}
                 _ => failed += 1,
             }
         }
@@ -886,6 +908,10 @@ impl App {
                 let Some(d) = self.downloads.get_mut(i) else {
                     return;
                 };
+                // A result that raced a pause or cancel is ignored.
+                if matches!(d.status, DlStatus::Paused | DlStatus::Cancelled) {
+                    return;
+                }
                 if let (Some(q), Some(id)) = (&self.queue, d.qid) {
                     let (state, err) = ops::state_of(&o);
                     let _ = q.set_state(id, state, err.as_deref());
@@ -904,6 +930,7 @@ impl App {
                     Outcome::NoLink => DlStatus::Failed("no link".into()),
                     Outcome::Failed(e) => DlStatus::Failed(e),
                 };
+                d.abort = None;
                 let (label, status, site_id) = (d.job.label.clone(), d.status.clone(), d.site_id.clone());
                 match status {
                     DlStatus::Done { .. } => self.toast(format!("✓ {}", crate::fmt::truncate(&label, 40)), ToastKind::Good),
@@ -941,17 +968,83 @@ impl App {
         self.input = Some((kind, cur));
     }
 
+    /// Download indices in the order Activity shows them: running, then
+    /// what needs the person, then queued and paused, then finished.
+    pub fn activity_order(&self) -> Vec<usize> {
+        let mut v: Vec<usize> = (0..self.downloads.len()).collect();
+        v.sort_by_key(|i| activity_group(&self.downloads[*i].status));
+        v
+    }
+
+    /// The download under the Activity cursor.
+    fn selected_download(&self) -> Option<usize> {
+        self.activity_order().get(self.dl_sel).copied()
+    }
+
+    fn can_retry(s: &DlStatus) -> bool {
+        matches!(
+            s,
+            DlStatus::Failed(_) | DlStatus::NeedsPerson | DlStatus::NewHost(_)
+        )
+    }
+
+    /// `p`: stop the selected download (keeping its partial file) or carry on.
+    fn toggle_pause(&mut self) {
+        let Some(i) = self.selected_download() else { return };
+        match self.downloads[i].status {
+            DlStatus::Running | DlStatus::Queued => {
+                let d = &mut self.downloads[i];
+                if let Some(h) = d.abort.take() {
+                    h.abort();
+                }
+                d.status = DlStatus::Paused;
+                self.toast("Paused. Press p again to carry on", ToastKind::Info);
+            }
+            DlStatus::Paused => {
+                self.start(vec![i]);
+                self.toast("Carrying on", ToastKind::Info);
+            }
+            _ => {}
+        }
+    }
+
+    /// `c`: drop the selected download from the queue for good.
+    fn cancel_selected(&mut self) {
+        let Some(i) = self.selected_download() else { return };
+        let d = &mut self.downloads[i];
+        if matches!(
+            d.status,
+            DlStatus::Done { .. } | DlStatus::Exists | DlStatus::Cancelled
+        ) {
+            return;
+        }
+        if let Some(h) = d.abort.take() {
+            h.abort();
+        }
+        if let (Some(q), Some(id)) = (&self.queue, d.qid.take()) {
+            let _ = q.remove(id);
+        }
+        d.status = DlStatus::Cancelled;
+        self.toast("Cancelled", ToastKind::Info);
+    }
+
+    /// `r`: retry the selected file if it needs it, else every one that does.
+    fn retry_selected_or_all(&mut self) {
+        match self.selected_download() {
+            Some(i) if Self::can_retry(&self.downloads[i].status) => {
+                self.start(vec![i]);
+                self.toast("Retrying 1", ToastKind::Info);
+            }
+            _ => self.retry_failed(),
+        }
+    }
+
     fn retry_failed(&mut self) {
         let retry: Vec<usize> = self
             .downloads
             .iter()
             .enumerate()
-            .filter(|(_, d)| {
-                matches!(
-                    d.status,
-                    DlStatus::Failed(_) | DlStatus::NeedsPerson | DlStatus::NewHost(_)
-                )
-            })
+            .filter(|(_, d)| Self::can_retry(&d.status))
             .map(|(i, _)| i)
             .collect();
         let n = retry.len();
@@ -963,11 +1056,12 @@ impl App {
         let before = self.downloads.len();
         // Clear finished entries (indices of running jobs stay valid
         // because only trailing finished entries are dropped).
-        while self
-            .downloads
-            .last()
-            .is_some_and(|d| matches!(d.status, DlStatus::Done { .. } | DlStatus::Exists))
-        {
+        while self.downloads.last().is_some_and(|d| {
+            matches!(
+                d.status,
+                DlStatus::Done { .. } | DlStatus::Exists | DlStatus::Cancelled
+            )
+        }) {
             self.downloads.pop();
         }
         let n = before - self.downloads.len();
@@ -1186,11 +1280,13 @@ impl App {
                 }
                 Overlay::Downloads => match k.code {
                     KeyCode::Esc | KeyCode::Char('t') | KeyCode::Char('q') => self.overlay = None,
+                    KeyCode::Char('p') => self.toggle_pause(),
+                    KeyCode::Char('c') => self.cancel_selected(),
                     KeyCode::Up | KeyCode::Char('k') => self.dl_sel = self.dl_sel.saturating_sub(1),
                     KeyCode::Down | KeyCode::Char('j') => {
                         self.dl_sel = (self.dl_sel + 1).min(self.downloads.len().saturating_sub(1))
                     }
-                    KeyCode::Char('r') => self.retry_failed(),
+                    KeyCode::Char('r') => self.retry_selected_or_all(),
                     KeyCode::Char('x') => self.clear_finished(),
                     _ => {}
                 },
@@ -1624,6 +1720,7 @@ mod tests {
                 started: Some(Instant::now()),
                 qid: None,
                 resumed: false,
+                abort: None,
             });
             for o in [
                 Overlay::Help,
@@ -1802,6 +1899,59 @@ mod tests {
         app.on_key(KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE));
         app.on_key(key('y'));
         assert_eq!(app.downloads.len(), 2);
+    }
+
+    #[tokio::test]
+    async fn activity_groups_pauses_cancels_and_retries() {
+        let dir = tempfile::tempdir().unwrap();
+        let g = globals(dir.path());
+        let (tx, _rx) = mpsc::unbounded_channel();
+        let mut app = App::blank(&g, tx).unwrap();
+        let add = |app: &mut App, name: &str, status: DlStatus| {
+            let j = job(dir.path(), name);
+            let qid = app.queue.as_ref().unwrap().enqueue(&j.to_queue("s")).ok();
+            app.downloads.push(Download {
+                job: j,
+                site_id: "s".into(),
+                status,
+                written: 0,
+                total: None,
+                started: None,
+                qid,
+                resumed: false,
+                abort: None,
+            });
+        };
+        add(&mut app, "done.pdf", DlStatus::Done { bytes: 5 });
+        add(&mut app, "queued.pdf", DlStatus::Queued);
+        add(&mut app, "bad.pdf", DlStatus::Failed("boom".into()));
+        add(&mut app, "run.pdf", DlStatus::Running);
+        // Running, needs attention, queued, then finished.
+        let names = |app: &App| -> Vec<String> {
+            app.activity_order()
+                .iter()
+                .map(|i| app.downloads[*i].job.label.clone())
+                .collect()
+        };
+        assert_eq!(names(&app), ["run.pdf", "bad.pdf", "queued.pdf", "done.pdf"]);
+        app.overlay = Some(Overlay::Downloads);
+        let shot = render(&mut app, 100, 30);
+        for h in ["RUNNING", "NEEDS ATTENTION", "QUEUED", "DONE", "Activity"] {
+            assert!(shot.contains(h), "{h}");
+        }
+        let key = |c| KeyEvent::new(KeyCode::Char(c), KeyModifiers::NONE);
+        // Pause the queued file (third row), then carry on.
+        app.dl_sel = 2;
+        app.on_key(key('p'));
+        assert_eq!(app.downloads[1].status, DlStatus::Paused);
+        assert!(render(&mut app, 100, 30).contains("paused"));
+        app.on_key(key('p'));
+        assert_ne!(app.downloads[1].status, DlStatus::Paused);
+        // Cancel the failed one: gone from the stored queue too.
+        app.dl_sel = app.activity_order().iter().position(|i| *i == 2).unwrap();
+        app.on_key(key('c'));
+        assert_eq!(app.downloads[2].status, DlStatus::Cancelled);
+        assert_eq!(app.queue.as_ref().unwrap().list(None, &[]).unwrap().len(), 3);
     }
 
     #[tokio::test]
