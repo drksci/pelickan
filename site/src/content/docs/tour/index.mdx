@@ -1,0 +1,54 @@
+---
+title: Visual guide
+description: 'A picture-first tour of Pelickan: pick a portal, search, preview, get, and get a whole series.'
+tableOfContents: false
+---
+
+import Shot from '../../../components/Shot.astro';
+import Step from '../../../components/Step.astro';
+
+Everything below is the terminal app on a live portal, the Geological Survey of Queensland. Grey **Design** frames are pictures of the desktop and phone apps, which are not built yet. Written reference: [User guide](/pelickan/guide/user-guide/).
+
+<div class="pk-steps">
+
+<Step n="1" title="Pick a portal" keys="<kbd>↵</kbd> open · <kbd>d</kbd> make default · <kbd>a</kbd> add by address">
+<Shot src="tui-sites.webp" title="pelickan · portals" alt="The portal picker" />
+<Fragment slot="text">Start from the list, or paste the address of any CKAN portal. Next time Pelickan opens where you left off.</Fragment>
+</Step>
+
+<Step n="2" title="Browse" keys="<kbd>↑</kbd> <kbd>↓</kbd> move · <kbd>↵</kbd> open · <kbd>esc</kbd> back">
+<Shot src="tui-collections.webp" title="pelickan · report types" alt="Report types on the Geological Survey of Queensland portal, biggest first, with bars" />
+<Fragment slot="text">Collections appear in the portal's own words, biggest first, with a bar so you can compare at a glance.</Fragment>
+</Step>
+
+<Step n="3" title="Search and filter" keys="<kbd>/</kbd> search · <kbd>tab</kbd> filters · <kbd>␣</kbd> toggle">
+<Shot src="tui-search.webp" title="pelickan · search" alt="Search results with file type filters on the left" />
+<Fragment slot="text">Search the whole portal, or just the list you are in. Filters show how many results each choice leaves.</Fragment>
+</Step>
+
+<Step n="4" title="Preview" keys="<kbd>↵</kbd> open · <kbd>o</kbd> open on the portal">
+<Shot src="tui-dataset.webp" title="pelickan · report" alt="A report with its details and file list" />
+<Fragment slot="text">Details and files with sizes. You decide what is worth the download.</Fragment>
+</Step>
+
+<Step n="5" title="Get" keys="<kbd>g</kbd> get · <kbd>G</kbd> get every file · <kbd>t</kbd> downloads">
+<Shot src="design-desktop-downloads.webp" kind="design" title="Pelickan · Downloads" alt="Design of the downloads screen" />
+<Fragment slot="text">Tick files or get the lot. Progress, speed and time left stay one key away, and failures can be retried.</Fragment>
+</Step>
+
+<Step n="6" title="Get a whole series" keys='<code>pelickan get --query "annual report"</code>' planned="Terminal app: planned">
+<Shot src="tui-datasets.webp" title="pelickan · mining journal" alt="A list of 1,266 mining journal issues" />
+<Fragment slot="text">Every result of a search, in one go, from the command line today. Preflight shows size and free space first, and the queue resumes after a restart.</Fragment>
+</Step>
+
+</div>
+
+## On desktop and phone
+
+<div class="pk-devices">
+<div><Shot src="design-desktop-dataset.webp" kind="design" title="Desktop" alt="Design of a dataset page on desktop" /><p class="pk-cap">A report and its files</p></div>
+<div><Shot src="design-phone-dataset.webp" kind="design" phone alt="Design of a dataset page on a phone" /><p class="pk-cap">The same on a phone</p></div>
+<div><Shot src="design-phone-get.webp" kind="design" phone alt="Design of the get sheet on a phone" /><p class="pk-cap">One tap to get</p></div>
+</div>
+
+More screens: [Screens](/pelickan/design/screens/). Every key: [User guide](/pelickan/guide/user-guide/#6-keys).

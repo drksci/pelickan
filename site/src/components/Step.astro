@@ -1,0 +1,16 @@
+---
+// One card of the visual guide: a number, a short title, one line, a picture (slot).
+interface Props { n: number | string; title: string; keys?: string; planned?: string }
+const { n, title, keys, planned } = Astro.props;
+---
+
+<article class="pk-step">
+	<div class="pk-step-media"><slot /></div>
+	<div class="pk-step-text">
+		<span class="pk-step-n">{n}</span>
+		<h3>{title}</h3>
+		<p><slot name="text" /></p>
+		{keys && <p class="pk-keys" set:html={keys} />}
+		{planned && <span class="pk-label">{planned}</span>}
+	</div>
+</article>
