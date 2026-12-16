@@ -11,7 +11,7 @@ None. There is no Pelickan account, server, analytics or crash reporting. The ap
 | A portal's `hosts.api` | Browsing, search, refresh | CKAN API requests with the Pelickan user agent; the site's API token if the user added one |
 | A portal's `hosts.files` and approved file hosts | Previews and gets | File requests, ranged where possible. Never a token |
 | The template registry | Directory refresh | A GET for `index.json` and template files |
-| GitHub releases (desktop and terminal only) | Update checks, which can be turned off | A GET for the latest release manifest |
+| GitHub releases (desktop) | Update checks at start and every six hours; **Stop checking for updates** on the notice turns them off (a `no-update-check` file in the data folder) | A GET to `api.github.com` for the latest release, with the Pelickan user agent |
 | An AI provider the user connected | Only while using Ask | See [AI](#ai) |
 
 Settings show a log of the hosts contacted in the last 30 days.

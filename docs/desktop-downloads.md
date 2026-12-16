@@ -12,7 +12,7 @@ Terminal users can still use the one-line installers in [Getting started](gettin
 
 ## Updating, and big downloads
 
-Install a new version over the old one from the same links. Pelickan keeps its download list outside the app, so an update picks up where the last one stopped: files already downloaded are kept, and only the rest are fetched.
+The app checks GitHub for a new release when it starts and every six hours, and shows a notice with a **Download it** button once the installer for your system is up. Install a new version over the old one from that button or the same links. Pelickan keeps its download list outside the app, so an update picks up where the last one stopped: files already downloaded are kept, and only the rest are fetched.
 
 On a long download the portal may ask Pelickan to slow down, or the connection may drop. Pelickan then waits and carries on by itself; **Activity** says when it will try next, and **Try now** tries straight away. Leave Pelickan open while it waits.
 

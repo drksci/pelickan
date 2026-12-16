@@ -52,6 +52,8 @@ struct AppState {
     waiting: Arc<Mutex<HashMap<String, Waiting>>>,
     /// Set by "Try now" to cut a wait short.
     wake: Arc<AtomicBool>,
+    /// A newer release with this system's installer, if GitHub has one.
+    update: Arc<Mutex<Option<pelickan_core::update::Update>>>,
 }
 
 fn now_secs() -> u64 {
@@ -599,6 +601,34 @@ fn open_data_folder() -> Result<String, String> {
     Ok(data.display().to_string())
 }
 
+/// A newer Pelickan, if the last check found one.
+#[tauri::command]
+fn update_info(state: tauri::State<'_, AppState>) -> Option<pelickan_core::update::Update> {
+    state.update.lock().unwrap().clone()
+}
+
+/// Opens the installer download for the newer release. The address is built
+/// from the fixed download base, never taken from the release text.
+#[tauri::command]
+fn open_update(state: tauri::State<'_, AppState>) -> Result<(), String> {
+    let u = state.update.lock().unwrap().clone().ok_or("no update")?;
+    if !u.url.starts_with(pelickan_core::update::DOWNLOAD_BASE) {
+        return Err("unexpected update address".into());
+    }
+    pelickan_core::feedback::open_in_browser(&u.url)
+}
+
+/// Turns update checks off for good (a `no-update-check` file in the data
+/// folder; delete it to turn them back on).
+#[tauri::command]
+fn stop_update_checks(state: tauri::State<'_, AppState>) -> Result<(), String> {
+    let data = data_dir();
+    std::fs::create_dir_all(&data).map_err(|e| e.to_string())?;
+    std::fs::write(data.join("no-update-check"), "").map_err(|e| e.to_string())?;
+    *state.update.lock().unwrap() = None;
+    Ok(())
+}
+
 #[tauri::command]
 fn open_folder(path: String) -> Result<(), String> {
     std::fs::create_dir_all(&path).map_err(|e| e.to_string())?;
@@ -693,6 +723,19 @@ pub fn run() {
             // version left paused), then check follows now and every ten
             // minutes, and resume anything still queued.
             let handle = app.handle().clone();
+            // Look for a newer release now and every six hours.
+            let found = tauri::Manager::state::<AppState>(&handle).update.clone();
+            tauri::async_runtime::spawn(async move {
+                loop {
+                    if data_dir().join("no-update-check").exists() {
+                        break;
+                    }
+                    if let Ok(u) = pelickan_core::update::check(env!("CARGO_PKG_VERSION")).await {
+                        *found.lock().unwrap() = u;
+                    }
+                    tokio::time::sleep(std::time::Duration::from_secs(6 * 3600)).await;
+                }
+            });
             let _ = runner::requeue_paused(&data_dir());
             kick_all(&handle);
             tauri::async_runtime::spawn(async move {
@@ -722,6 +765,9 @@ pub fn run() {
             retry,
             open_folder,
             open_data_folder,
+            update_info,
+            open_update,
+            stop_update_checks,
             watch_set,
             feedback,
             crash_pending,

@@ -78,6 +78,7 @@
   </nav>
 </header>
 <main>
+  <div id="update" class="banner" hidden></div>
   <div id="crash" hidden>
     <strong>Pelickan closed unexpectedly. Send an anonymous report?</strong>
     <p class="meta">This is everything that would be sent: no file paths, web addresses, keys or download names.
@@ -320,6 +321,15 @@
   $("retry").addEventListener("click", async () => { await invoke("retry").catch(err); refresh(); });
   $("open-logs").addEventListener("click", (e) => { e.preventDefault(); invoke("open_data_folder").catch(err); });
   setInterval(refresh, 1000); refresh();
+  async function checkUpdate() {
+    const u = await invoke("update_info").catch(() => null), box = $("update");
+    if (!u) { box.hidden = true; return; }
+    box.hidden = false;
+    box.innerHTML = `<strong>Pelickan ${esc(u.version)} is out.</strong> <button id="get-update">Download it</button><div class="meta">Install it over this one. Your downloads and their progress are kept. <a href="#" id="stop-update">Stop checking for updates</a></div>`;
+    $("get-update").addEventListener("click", () => invoke("open_update").catch(err));
+    $("stop-update").addEventListener("click", async (e) => { e.preventDefault(); await invoke("stop_update_checks").catch(err); checkUpdate(); });
+  }
+  setInterval(checkUpdate, 15 * 60 * 1000); setTimeout(checkUpdate, 5000);
 </script>
 </body>
 </html>
