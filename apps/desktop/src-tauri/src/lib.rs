@@ -2,8 +2,9 @@
 //! everything that matches, follow it. All logic lives in the core crate;
 //! this file only exposes it to the UI and starts background work.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use pelickan_core::crash;
@@ -31,12 +32,33 @@ struct StoredPlan {
     hosts: Vec<String>,
 }
 
+/// A site whose run paused and is waiting to try again on its own.
+#[derive(Clone, Serialize)]
+struct Waiting {
+    /// "check" (the portal asked to slow down) or "busy" (server busy or
+    /// connection down).
+    reason: &'static str,
+    /// When the next try starts, in seconds since 1970.
+    until: u64,
+}
+
 #[derive(Default)]
 struct AppState {
     plan: Mutex<Option<StoredPlan>>,
     progress: Mutex<(u64, u64)>,
     live: Live,
     running: Arc<Mutex<HashSet<String>>>,
+    /// Paused sites and when they try again.
+    waiting: Arc<Mutex<HashMap<String, Waiting>>>,
+    /// Set by "Try now" to cut a wait short.
+    wake: Arc<AtomicBool>,
+}
+
+fn now_secs() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
 }
 
 #[derive(Serialize)]
@@ -354,9 +376,17 @@ fn kick(app: &tauri::AppHandle, site_id: &str) {
     {
         return;
     }
-    let (live, running, site_id) = (state.live.clone(), state.running.clone(), site_id.to_string());
+    let (live, running, waiting, wake, site_id) = (
+        state.live.clone(),
+        state.running.clone(),
+        state.waiting.clone(),
+        state.wake.clone(),
+        site_id.to_string(),
+    );
     tauri::async_runtime::spawn(async move {
         let data = data_dir();
+        // Waits since the last run that got a file; sets how long the next is.
+        let mut waits = 0u32;
         loop {
             let mut end = runner::RunEnd::default();
             if let Ok((site, approved)) = runner::site_for(&data, &site_id) {
@@ -364,13 +394,41 @@ fn kick(app: &tauri::AppHandle, site_id: &str) {
                     end = e;
                 }
             }
-            // Files may have been added while this ran. A paused portal, or a
-            // run that tried nothing, ends the loop so it cannot spin.
+            if end.done > 0 {
+                waits = 0;
+            }
+            // Files may have been added while this ran.
             let more = Queue::open(&data)
                 .and_then(|q| q.list(Some(&site_id), &[JobState::Queued]))
                 .map(|v| !v.is_empty())
                 .unwrap_or(false);
-            if !more || end.paused || end.tried == 0 {
+            if !more {
+                break;
+            }
+            // The portal asked to slow down, or the server or connection is
+            // down: wait (longer each time), then carry on by itself. What is
+            // on disk stays; only the rest is fetched.
+            if let Some(pause) = end.pause {
+                let wait = runner::pause_wait(waits);
+                waits += 1;
+                let until = now_secs() + wait.as_secs();
+                let reason = match pause {
+                    runner::Pause::Check => "check",
+                    runner::Pause::Busy => "busy",
+                };
+                waiting
+                    .lock()
+                    .expect("waiting lock")
+                    .insert(site_id.clone(), Waiting { reason, until });
+                wake.store(false, Ordering::SeqCst);
+                while now_secs() < until && !wake.load(Ordering::SeqCst) {
+                    tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+                }
+                waiting.lock().expect("waiting lock").remove(&site_id);
+                continue;
+            }
+            // A run that tried nothing ends the loop so it cannot spin.
+            if end.tried == 0 {
                 break;
             }
         }
@@ -428,6 +486,8 @@ struct ActivityOut {
     jobs: Vec<JobOut>,
     watches: Vec<WatchOut>,
     folder: Option<String>,
+    /// Set while a paused run waits to try again.
+    waiting: Option<Waiting>,
 }
 
 /// Everything the Activity view shows.
@@ -500,6 +560,13 @@ fn activity(state: tauri::State<'_, AppState>) -> Result<ActivityOut, String> {
     let folder = all
         .first()
         .and_then(|j| j.dest.parent().map(|p| p.display().to_string()));
+    let waiting = state
+        .waiting
+        .lock()
+        .expect("waiting lock")
+        .values()
+        .min_by_key(|w| w.until)
+        .cloned();
     Ok(ActivityOut {
         counts: c,
         running: live.len(),
@@ -508,15 +575,28 @@ fn activity(state: tauri::State<'_, AppState>) -> Result<ActivityOut, String> {
         jobs,
         watches,
         folder,
+        waiting,
     })
 }
 
-/// Put failed files back in the queue and carry on.
+/// Put failed files back in the queue and carry on now, cutting short any
+/// wait after a pause ("Try now").
 #[tauri::command]
-fn retry(app: tauri::AppHandle) -> Result<usize, String> {
+fn retry(app: tauri::AppHandle, state: tauri::State<'_, AppState>) -> Result<usize, String> {
     let n = runner::requeue_failed(&data_dir(), None)?;
+    state.wake.store(true, Ordering::SeqCst);
     kick_all(&app);
     Ok(n)
+}
+
+/// Open the data folder, where `requests.log`, `queue.db` and crash
+/// reports are, so a person can send them when something goes wrong.
+#[tauri::command]
+fn open_data_folder() -> Result<String, String> {
+    let data = data_dir();
+    std::fs::create_dir_all(&data).map_err(|e| e.to_string())?;
+    pelickan_core::feedback::open_in_browser(&data.display().to_string())?;
+    Ok(data.display().to_string())
 }
 
 #[tauri::command]
@@ -609,8 +689,11 @@ pub fn run() {
     let builder = builder.plugin(tauri_plugin_dialog::init());
     builder
         .setup(|app| {
-            // Pick up where the last run stopped, then check follows now and every ten minutes.
+            // Pick up where the last run stopped (putting back files an older
+            // version left paused), then check follows now and every ten
+            // minutes, and resume anything still queued.
             let handle = app.handle().clone();
+            let _ = runner::requeue_paused(&data_dir());
             kick_all(&handle);
             tauri::async_runtime::spawn(async move {
                 loop {
@@ -619,6 +702,7 @@ pub fn run() {
                             kick(&handle, &id);
                         }
                     }
+                    kick_all(&handle);
                     tokio::time::sleep(std::time::Duration::from_secs(600)).await;
                 }
             });
@@ -637,6 +721,7 @@ pub fn run() {
             activity,
             retry,
             open_folder,
+            open_data_folder,
             watch_set,
             feedback,
             crash_pending,

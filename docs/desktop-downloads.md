@@ -10,6 +10,22 @@ The desktop app is a normal download: a `.dmg` for Mac and an installer for Wind
 
 Terminal users can still use the one-line installers in [Getting started](getting-started.md).
 
+## Updating, and big downloads
+
+Install a new version over the old one from the same links. Pelickan keeps its download list outside the app, so an update picks up where the last one stopped: files already downloaded are kept, and only the rest are fetched.
+
+On a long download the portal may ask Pelickan to slow down, or the connection may drop. Pelickan then waits and carries on by itself; **Activity** says when it will try next, and **Try now** tries straight away. Leave Pelickan open while it waits.
+
+## Sending a log with a bug report
+
+Press **open the log folder** at the bottom of the window. Attach `requests.log` and `queue.db` from that folder, with a screenshot of **Activity**. Neither holds passwords or cookies. The folder is:
+
+| System | Folder |
+|---|---|
+| Mac | `~/Library/Application Support/au.id.drksci.Pelickan` |
+| Windows | `%APPDATA%\drksci\Pelickan\data` |
+| Linux | `~/.local/share/pelickan` |
+
 ## First open: what your computer will say
 
 These builds are **not code-signed yet**, so each system shows a one-time warning. Pelickan is open source and the files are built by GitHub Actions from this repository; the warning is about the missing paid signature, not a problem found in the file.
