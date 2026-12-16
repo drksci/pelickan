@@ -60,6 +60,10 @@
   .tag.done { color:var(--ok); } .tag.failed { color:var(--bad); }
   .tag.needs_person, .tag.blocked_host { color:var(--warn); border-color:var(--warn); }
   .banner { border:1px solid var(--warn); border-radius:var(--radius); padding:12px; margin:12px 0; }
+  .warn { color:var(--warn); } .bad { color:var(--bad); }
+  .lib .path { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .lib .ask { border-top:1px solid var(--border); margin-top:10px; padding-top:10px; }
+  .lib .links { gap:16px; margin-top:8px; }
   #crash { border:1px solid var(--accent); border-radius:var(--radius); padding:12px; margin-bottom:16px; }
   #crash pre { max-height:160px; overflow:auto; background:var(--muted); padding:8px; border-radius:var(--radius); font-size:12px; white-space:pre-wrap; }
   #crash button { margin-right:8px; }
@@ -110,6 +114,8 @@
         <input id="dest" type="text" class="grow" aria-label="Folder">
         <button type="button" id="pick">Change…</button>
       </div>
+      <div class="meta" id="plan-space" hidden></div>
+      <div class="meta warn" id="plan-fit" hidden></div>
       <label class="check" id="hosts-row" hidden><input type="checkbox" id="allow"><span><strong id="hosts-title"></strong><br><span class="meta" id="hosts-list"></span><br><span class="meta">Pelickan only contacts sites a portal lists unless you allow them. Without this, those files are skipped.</span></span></label>
       <label class="check"><input type="checkbox" id="follow"><span><strong>Follow this search</strong><br><span class="meta">Check now and then, and tell me when new files appear.</span></span></label>
       <label class="check" id="sync-row" hidden><input type="checkbox" id="sync"><span><strong>Download new files automatically</strong><br><span class="meta">Same types, same folder. Checked when Pelickan opens and every few hours while it runs.</span></span></label>
@@ -127,6 +133,7 @@
         <button id="open-folder">Open folder</button>
         <button id="retry" hidden>Retry failed</button></div>
       <div id="needs" class="banner" hidden></div>
+      <div id="libs-wrap" hidden><h2>Libraries</h2><div id="libs"></div></div>
       <div id="follows-wrap" hidden><h2>Following</h2><div id="follows"></div></div>
       <h2>Files</h2>
       <div id="jobs"></div>
@@ -148,6 +155,8 @@
   const num = (n) => Number(n).toLocaleString();
   const bytes = (n) => { if (!n) return "0 B"; const u = ["B","KB","MB","GB","TB"]; let i = 0; while (n >= 1024 && i < 4) { n /= 1024; i++; } return (i ? n.toFixed(n < 10 ? 1 : 0) : n) + " " + u[i]; };
   const ago = (t) => { if (!t) return "not checked yet"; const s = Math.max(0, Date.now()/1000 - t); return s < 90 ? "just now" : s < 5400 ? Math.round(s/60) + " min ago" : s < 129600 ? Math.round(s/3600) + " h ago" : Math.round(s/86400) + " days ago"; };
+  const pl = (n, word) => `${num(n)} ${word}${n === 1 ? "" : "s"}`;
+  const cap = (s) => { s = String(s); return s.charAt(0).toUpperCase() + s.slice(1); };
   const err = (e) => { $("status").textContent = "Something went wrong: " + e; };
   let plan = null, chosen = new Set(), tab = "find", lastRunning = null;
 
@@ -253,9 +262,28 @@
     $("types-hint").textContent = chosen.size < plan.types.length ? "· tap to add or remove" : "";
     $("go").textContent = n ? `Get all ${num(n)} files` : "Choose at least one file type";
     $("go").disabled = !n;
+    drawFit();
   }
+  // "Needs about X · Y free on this drive", and a warning when it won't fit.
+  let fitId = 0, fitTimer = null;
+  async function drawFit() {
+    if (!plan) return;
+    const sel = plan.types.filter(t => chosen.has(t.ext)), mine = ++fitId;
+    const need = sel.reduce((a, t) => a + t.bytes, 0), unknown = sel.reduce((a, t) => a + t.unknown, 0);
+    const f = await invoke("space_fit", { dest: $("dest").value, need }).catch(() => null);
+    if (mine !== fitId || !plan) return;
+    const free = f && f.free != null ? f.free : null, parts = [];
+    if (need) parts.push(`Needs ${unknown ? "at least" : "about"} ${bytes(need)}`);
+    if (free != null) parts.push(`${bytes(free)} free on this drive`);
+    $("plan-space").textContent = parts.join(" · "); $("plan-space").hidden = !parts.length;
+    $("plan-fit").hidden = !(f && !f.fits && free != null);
+    $("plan-fit").textContent = !need
+      ? `This drive is nearly full: ${bytes(free)} free. Pick a bigger drive, or Pelickan will pause until there is room.`
+      : `This won't all fit on this drive: ${bytes(need)} needed, ${bytes(free)} free${need < free ? `, and Pelickan keeps ${bytes(f.reserve)} spare` : ""}. Pick a bigger drive, or Pelickan will pause when the drive is nearly full.`;
+  }
+  $("dest").addEventListener("input", () => { clearTimeout(fitTimer); fitTimer = setTimeout(drawFit, 300); });
   $("follow").addEventListener("change", () => { $("sync-row").hidden = !$("follow").checked; if (!$("follow").checked) $("sync").checked = false; });
-  $("pick").addEventListener("click", async () => { const p = await invoke("pick_folder").catch(() => null); if (p) $("dest").value = p; });
+  $("pick").addEventListener("click", async () => { const p = await invoke("pick_folder").catch(() => null); if (p) { $("dest").value = p; drawFit(); } });
   $("go").addEventListener("click", async () => {
     $("go").disabled = true;
     try {
@@ -276,21 +304,30 @@
     const b = $("badge"); const n = c.queued + attention + newN;
     b.hidden = !n; b.textContent = n;
     if (tab !== "activity") return;
-    folder = a.folder;
-    $("act-empty").hidden = total > 0 || a.watches.length > 0; $("act-main").hidden = !(total > 0 || a.watches.length > 0);
+    folder = a.folder; libs = a.libraries;
+    const any = total > 0 || a.watches.length > 0 || libs.length > 0;
+    $("act-empty").hidden = any; $("act-main").hidden = !any;
     const left = c.queued;
     const w = a.waiting, at = w ? new Date(w.until * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "";
-    $("act-title").textContent = !total ? "Following" : w ? `Waiting, carries on at ${at}` : c.needs_person ? (left ? "Paused: a website wants a check" : "Finished, but some files need you") : left ? `Getting ${num(left)} more file${left === 1 ? "" : "s"}` : attention ? "Paused: some files need you" : "All done";
+    $("act-title").textContent = !total ? (libs.length ? "Libraries" : "Following") : w && w.reason === "space" ? "Paused: this drive is nearly full" : w ? `Waiting, carries on at ${at}` :c.needs_person ? (left ? "Paused: a website wants a check" : "Finished, but some files need you") : left ? `Getting ${num(left)} more file${left === 1 ? "" : "s"}` : attention ? "Paused: some files need you" : "All done";
     $("act-bar").style.width = (a.bytes_total ? Math.min(100, a.bytes_done / a.bytes_total * 100) : total ? c.done / total * 100 : 0) + "%";
     $("act-sub").textContent = `${num(c.done)} of ${num(total)} files${a.bytes_done ? " · " + bytes(a.bytes_done) + (a.bytes_total ? " of about " + bytes(a.bytes_total) : "") : ""}`;
     $("open-folder").hidden = !folder; $("retry").hidden = !(w || c.failed + c.needs_person);
     $("retry").textContent = w ? "Try now" : "Retry failed";
-    const nb = $("needs");
-    if (w && w.reason === "check") { nb.hidden = false; nb.innerHTML = `<strong>The portal asked Pelickan to slow down, so it is taking a break.</strong><div class="meta">It will carry on by itself at ${esc(at)}, and waits longer each time the portal asks. Leave Pelickan open. Files you already have are kept, and only the rest are downloaded.</div>`; }
+    const nb = $("needs"), moving = libs.some(l => l.moving && l.moving.running);
+    if (w && w.reason === "space") {
+      const s = w.space || {};
+      nb.hidden = false;
+      nb.innerHTML = `<strong>Paused: this drive is nearly full.</strong><div class="meta">${bytes(s.free)} free. Pelickan keeps ${bytes(s.reserve)} spare so your computer keeps working. Free up some space or move the library to a bigger drive, and it carries on by itself.</div>`
+        + (w.library && canPick && !moving ? `<div class="row" style="margin-top:8px"><button data-lib="${esc(w.library)}" data-act="move">Move library…</button></div>` : "");
+    }
+    else if (w && w.reason === "check") { nb.hidden = false; nb.innerHTML = `<strong>The portal asked Pelickan to slow down, so it is taking a break.</strong><div class="meta">It will carry on by itself at ${esc(at)}, and waits longer each time the portal asks. Leave Pelickan open. Files you already have are kept, and only the rest are downloaded.</div>`; }
     else if (w) { nb.hidden = false; nb.innerHTML = `<strong>Pelickan lost touch with the portal: the connection dropped or the site is busy.</strong><div class="meta">It will try again by itself at ${esc(at)}. Check your internet connection, and leave Pelickan open. Files you already have are kept, and only the rest are downloaded.</div>`; }
     else if (c.needs_person) { nb.hidden = false; nb.innerHTML = `<strong>A website that hosts some of these files wants you to confirm you are a person.</strong><div class="meta">Pelickan stopped asking it so it does not pester it. Press Retry failed to try those files again later. Pelickan never tries to get past the check.</div>`; }
     else if (c.blocked_host) { nb.hidden = false; nb.innerHTML = `<strong>${num(c.blocked_host)} file${c.blocked_host === 1 ? "" : "s"} are on other sites the portal does not list.</strong><div class="meta">Pelickan skipped them to be safe. Search again and tick “Allow other sites” to get them.</div>`; }
     else nb.hidden = true;
+    $("libs-wrap").hidden = !libs.length;
+    $("libs").innerHTML = libs.map(libCard).join("");
     $("follows-wrap").hidden = !a.watches.length;
     $("follows").innerHTML = a.watches.map(w => `<div class="card"><div class="row"><div class="grow"><strong>${esc(w.name)}</strong>
         <div class="meta">${w.paused ? "Paused" : "Checked " + ago(w.last_scan)}${w.new_count ? ` · <strong>${num(w.new_count)} new</strong>` : ""}${w.error ? ` · ${esc(w.error)}` : ""}</div>
@@ -308,6 +345,69 @@
     }).join("") + (total > a.jobs.length ? `<p class="meta">Showing ${a.jobs.length} of ${num(total)} files.</p>` : "");
   }
   const label = (s) => ({ queued: "Waiting", running: "Downloading", done: "Done", failed: "Failed", needs_person: "Needs you", blocked_host: "Skipped" }[s] || s);
+
+  /* ---------- libraries: the folders Pelickan downloads into ---------- */
+  // ask: a question on a card waiting for Yes/Cancel ({id, act, into}).
+  // libNote: what the last quick action on a library said, by id.
+  let libs = [], ask = null, canPick = true;
+  const libNote = {};
+  invoke("can_pick_folder").then(v => { canPick = v; }).catch(() => {});
+  function libCard(l) {
+    const s = l.stats, m = l.moving || {}, id = esc(l.id), run = !!m.running, step = run && m.step;
+    const btn = (act, text, cls = "") => `<button type="button" class="${cls}" data-lib="${id}" data-act="${act}">${text}</button>`;
+    let pct = s.files ? s.done / s.files * 100 : 0, status = "";
+    if (run) {
+      const p = step && step.step === "copying" && step.bytes ? Math.floor(step.bytes_done / step.bytes * 100) : null;
+      if (p != null) pct = p;
+      status = `<span class="spin"></span>` + (step && step.step === "waiting" ? `Moving… waiting for ${pl(step.files, "download")} to finish`
+        : step && step.step === "updating" ? "Moving… almost done" : `Moving…${p != null ? ` ${p}%` : ""}`);
+    }
+    else if (l.moving_from) status = `<span class="warn">Move didn't finish.</span> Some files are still in ${esc(l.moving_from)}. Nothing downloads into this library until it is finished.`;
+    else if (s.missing) status = `<span class="bad">Can't find this folder. Is the drive plugged in?</span>${canPick ? " If you moved it yourself, choose Find it… and show Pelickan where it is now." : ""}`;
+    else if (!s.fits && s.left) status = `<span class="warn">Drive nearly full</span> · ${bytes(s.bytes_left)} still to get`;
+    const note = m.error ? { text: m.error, bad: true } : m.note ? { text: m.note } : libNote[l.id];
+    const q = ask && ask.id === l.id ? ask : null, asks = {
+      move: q && [`Move “${esc(l.name)}” into ${esc(q.into)}?`, "Downloads into it pause while it moves, then carry on in the new place. Nothing is downloaded again.", "Move"],
+      forget_rest: [`Stop getting the rest of “${esc(l.name)}”?`, `The ${pl(s.left + s.stuck, "file")} not downloaded yet come off the list. The ${pl(s.done, "file")} you already have stay in the folder.`, "Stop getting the rest"],
+      forget: [`Remove “${esc(l.name)}” from Pelickan?`, `Nothing on your drive is deleted: its files stay in ${esc(l.path)}. Pelickan just stops showing them here and stops getting the rest.`, "Remove"],
+    }, a = q && asks[q.act];
+    const line = [`${num(s.done)} of ${pl(s.files, "file")}`, s.bytes_done ? bytes(s.bytes_done) : "", s.free != null && !s.missing ? `${bytes(s.free)} free on this drive` : ""].filter(Boolean).join(" · ");
+    const buttons = (s.missing ? "" : btn("open", "Open"))
+      + (run || !canPick ? "" : l.moving_from ? "" : s.missing ? btn("find", "Find it…") : btn("move", "Move…"))
+      + (!run && l.moving_from ? btn("finish", "Finish moving", "primary") : "");
+    return `<div class="card lib" data-card="${id}"><div class="row"><div class="grow"><strong>${esc(l.name)}</strong>
+        <div class="meta path" title="${esc(l.path)}">${esc(l.path)}</div></div>${buttons}</div>
+      <div class="meta">${line}</div><div class="bar"><i style="width:${pct}%"></i></div>
+      ${status ? `<div class="meta">${status}</div>` : ""}
+      ${note ? `<div class="row"><span class="grow ${note.bad ? "bad" : "meta"}">${esc(cap(note.text))}</span>${btn("dismiss", "OK", "link")}</div>` : ""}
+      ${a ? `<div class="ask"><strong>${a[0]}</strong><div class="meta">${a[1]}</div><div class="row" style="margin-top:8px">${btn("yes", a[2], "primary")}${btn("no", "Cancel")}</div></div>`
+        : run ? "" : `<div class="row links">${s.left + s.stuck ? btn("forget_rest", "Stop getting the rest", "link") : ""}${btn("forget", "Remove from Pelickan", "link")}</div>`}</div>`;
+  }
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-lib]"); if (!b) return;
+    const id = b.dataset.lib, act = b.dataset.act;
+    delete libNote[id];
+    try {
+      if (act === "move" || act === "find") {
+        const p = await invoke("pick_folder").catch(() => null); if (!p) return;
+        if (act === "find") {
+          const n = await invoke("library_relink", { id, folder: p });
+          libNote[id] = { text: n ? `Found ${pl(n, "file")} there. Downloads carry on.` : "Pelickan uses this folder from now on." };
+        } else ask = { id, act, into: p };
+      }
+      else if (act === "forget_rest" || act === "forget") ask = { id, act };
+      else if (act === "no") ask = null;
+      else if (act === "yes" && ask && ask.id === id) {
+        const q = ask; ask = null;
+        if (q.act === "move") await invoke("library_move", { id, into: q.into });
+        else await invoke("library_set", { id, what: q.act });
+      }
+      else if (act === "finish") await invoke("library_move", { id, into: null });
+      else if (act === "open" || act === "dismiss") await invoke("library_set", { id, what: act });
+    } catch (x) { libNote[id] = { text: String(x), bad: true }; }
+    await refresh();
+    if (ask && ask.id === id) document.querySelector(`[data-card="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  });
   document.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-w]"); if (!b || b.tagName === "INPUT") return;
     try { await invoke("watch_set", { id: b.dataset.w, what: b.dataset.what, on: b.dataset.on === "true" }); } catch (x) { alert(x); }

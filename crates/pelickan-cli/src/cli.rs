@@ -1,12 +1,15 @@
 //! The CLI commands. Human output by default, `--json` for scripts.
 
 use std::io::{IsTerminal, Read, Write};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
 use anyhow::{bail, Context as _, Result};
 use pelickan_core::fetch::{self, Progress, SitePolicy};
 use pelickan_core::filter::FileFilter;
+use pelickan_core::library::{self, Libraries, MoveStep};
 use pelickan_core::queue::{JobState, Queue};
+use pelickan_core::space;
 use pelickan_core::store::{Dirs, Sessions, Store, StoreError};
 use pelickan_core::template::{self, SessionMode};
 use pelickan_core::{probe, CkanError, Collection, Dataset, DatasetQuery, Site, Template};
@@ -16,7 +19,9 @@ use url::Url;
 
 use crate::ops::{self, FileJob, Outcome};
 use crate::style::{self, accent, bad, bold, dim, good, pad, warn};
-use crate::{fmt, Command, Global, ListOpts, QueueAction, SessionAction, SitesAction, TemplateAction};
+use crate::{
+    fmt, Command, Global, LibraryAction, ListOpts, QueueAction, SessionAction, SitesAction, TemplateAction,
+};
 
 /// An error that carries a specific exit code (`docs/cli.md#exit-codes`).
 #[derive(Debug)]
@@ -55,6 +60,8 @@ pub fn exit_code(e: &anyhow::Error) -> u8 {
 pub struct Ctx {
     pub g: Global,
     pub dirs: Dirs,
+    /// The "drive is nearly full" line was printed (once per command).
+    space_said: AtomicBool,
 }
 
 impl Ctx {
@@ -116,7 +123,11 @@ pub async fn run(g: Global, cmd: Command) -> Result<u8> {
             }
         }
     }
-    let ctx = Ctx { g, dirs };
+    let ctx = Ctx {
+        g,
+        dirs,
+        space_said: AtomicBool::new(false),
+    };
     match cmd {
         Command::Sites { action } => sites(&ctx, action.unwrap_or(SitesAction::List)).await,
         Command::List { sort, limit } => list(&ctx, &sort, limit).await,
@@ -168,6 +179,7 @@ pub async fn run(g: Global, cmd: Command) -> Result<u8> {
         Command::Queue { action } => {
             queue_cmd(&ctx, action.unwrap_or(QueueAction::List { all: false })).await
         }
+        Command::Library { action } => library_cmd(&ctx, action.unwrap_or(LibraryAction::List)).await,
         Command::Session { action } => session(&ctx, action),
         Command::Status => status(&ctx),
         Command::Feedback { kind, print } => feedback(&ctx, &kind, print),
@@ -773,6 +785,32 @@ async fn get(
             dim(&root.display().to_string())
         ));
     }
+    // The folder these files go into: the download folder, or with an
+    // absolute `--to`, the folder all of them share.
+    let lib_root = library_root(&ctx.dirs.downloads, &jobs);
+    let fit = space::fit(&lib_root, known);
+    if !fit.fits {
+        if let Some(free) = fit.free {
+            let what = if known > 0 {
+                format!("This get is {} and the drive", fmt::bytes(known))
+            } else {
+                "The drive".to_string()
+            };
+            let text = format!(
+                "{what} has {} free (Pelickan keeps {} spare), so it will pause when the drive is nearly full. Free up space, or choose another folder with --download-dir.",
+                fmt::bytes(free),
+                fmt::bytes(fit.reserve)
+            );
+            if ctx.g.json {
+                eprintln!(
+                    "{}",
+                    json!({"warning": "no-space", "need": known, "free": free, "reserve": fit.reserve, "at": lib_root})
+                );
+            } else {
+                ctx.note(warn(&text));
+            }
+        }
+    }
     if dry_run {
         if ctx.g.json {
             for j in &jobs {
@@ -830,6 +868,12 @@ async fn get(
     }
     let policy = Arc::new(SitePolicy::from_template(&site.template, &approved_now));
 
+    // Remember the folder as a library, so it can be seen and moved.
+    std::fs::create_dir_all(&lib_root).with_context(|| format!("making {}", lib_root.display()))?;
+    Libraries::open(&ctx.dirs.data)
+        .add(&lib_root)
+        .with_context(|| format!("remembering {} as a library", lib_root.display()))?;
+
     // Write the plan to the queue first, so a stopped run can be resumed.
     let queue = Queue::open(&ctx.dirs.data)?;
     let mut items = Vec::new();
@@ -838,6 +882,29 @@ async fn get(
         items.push((id, j));
     }
     run_jobs(ctx, &site, &queue, policy, items, parallel).await
+}
+
+/// The library a plan goes into: `downloads`, unless some files go outside
+/// it (an absolute `--to`); then the deepest folder they all share.
+fn library_root(downloads: &std::path::Path, jobs: &[FileJob]) -> std::path::PathBuf {
+    if jobs.iter().all(|j| j.dest.starts_with(downloads)) {
+        return downloads.to_path_buf();
+    }
+    let mut common: Option<std::path::PathBuf> = None;
+    for j in jobs {
+        let parent = j.dest.parent().unwrap_or(&j.dest);
+        common = Some(match common {
+            None => parent.to_path_buf(),
+            Some(c) => c
+                .ancestors()
+                .find(|a| parent.starts_with(a))
+                .map(std::path::Path::to_path_buf)
+                .unwrap_or_default(),
+        });
+    }
+    common
+        .filter(|c| c.parent().is_some())
+        .unwrap_or_else(|| downloads.to_path_buf())
 }
 
 /// Run queued jobs of one site, recording how each ends. Returns the exit code.
@@ -856,18 +923,28 @@ async fn run_jobs(
         parallel.clamp(1, site.template.max_concurrent() as usize),
     ));
     let tty = std::io::stderr().is_terminal() && !ctx.g.json && !ctx.g.quiet;
+    // So downloads into a library that is moving, or whose drive is gone,
+    // wait instead of writing.
+    Libraries::open(&ctx.dirs.data);
+    // Set when the drive fills: files not yet started stay queued.
+    let stop = Arc::new(AtomicBool::new(false));
     let n = items.len();
     let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
     for (id, job) in items {
-        let (client, policy, session, sem, tx) = (
+        let (client, policy, session, sem, tx, stop) = (
             client.clone(),
             policy.clone(),
             session.clone(),
             sem.clone(),
             tx.clone(),
+            stop.clone(),
         );
         tokio::spawn(async move {
             let _p = sem.acquire().await.expect("open");
+            if stop.load(Ordering::SeqCst) {
+                let _ = tx.send((id, job, None));
+                return;
+            }
             let mut last = std::time::Instant::now();
             let label = job.label.clone();
             let mut cb = |p: Progress| {
@@ -877,15 +954,25 @@ async fn run_jobs(
                 }
             };
             let outcome = ops::run_job(&client, &policy, session.as_ref(), &job, &mut cb).await;
-            let _ = tx.send((id, job, outcome));
+            if matches!(outcome, Outcome::NoSpace(_)) {
+                stop.store(true, Ordering::SeqCst);
+            }
+            let _ = tx.send((id, job, Some(outcome)));
         });
     }
     drop(tx);
     let mut failed = 0;
     let mut person: Option<Url> = None;
+    let mut short: Option<space::Short> = None;
+    let mut not_started = 0usize;
     for _ in 0..n {
         let Some((id, job, outcome)) = rx.recv().await else {
             break;
+        };
+        // Not started because the drive filled: it stays queued as it is.
+        let Some(outcome) = outcome else {
+            not_started += 1;
+            continue;
         };
         // A busy server or a dropped connection is not the file's fault: keep
         // it queued so `pelickan queue run` picks it up later.
@@ -905,7 +992,8 @@ async fn run_jobs(
                 "{}",
                 serde_json::to_string(&outcome_json(&job, &outcome)).expect("json")
             );
-        } else {
+        } else if !matches!(outcome, Outcome::NoSpace(_)) {
+            // A full drive gets one line at the end, not one per file.
             ctx.say(outcome_line(
                 &job,
                 &outcome,
@@ -913,12 +1001,25 @@ async fn run_jobs(
             ));
         }
         match outcome {
-            Outcome::Done { .. } | Outcome::AlreadyThere => {}
+            Outcome::Done { .. } | Outcome::AlreadyThere | Outcome::Held(_) => {}
+            Outcome::NoSpace(s) => {
+                short.get_or_insert(s);
+            }
             Outcome::NeedsPerson { at } => {
                 failed += 1;
                 person.get_or_insert(at);
             }
             _ => failed += 1,
+        }
+    }
+    if let Some(s) = &short {
+        if ctx.g.json {
+            println!(
+                "{}",
+                json!({"status": "paused", "reason": "no-space", "waiting": not_started, "detail": space_json(s)})
+            );
+        } else if !ctx.space_said.swap(true, Ordering::SeqCst) {
+            ctx.note(warn(&space_line(s)));
         }
     }
     if let Some(at) = person {
@@ -938,7 +1039,7 @@ async fn run_jobs(
         ctx.note(warn(&msg));
         return Ok(7);
     }
-    Ok(if failed > 0 { 6 } else { 0 })
+    Ok(if failed > 0 || short.is_some() { 6 } else { 0 })
 }
 
 // ── queue ────────────────────────────────────────────────────────────────
@@ -1114,8 +1215,32 @@ fn outcome_line(job: &FileJob, o: &Outcome, page: &str) -> String {
             name,
             warn(&format!("{e}; still queued, run `pelickan queue run` later"))
         ),
+        Outcome::NoSpace(short) => format!(
+            "{} {}  {}",
+            warn("‖"),
+            name,
+            warn(&format!(
+                "waiting: the drive is nearly full ({} free); still queued",
+                fmt::bytes(short.free)
+            ))
+        ),
+        Outcome::Held(why) => format!(
+            "{} {}  {}",
+            warn("‖"),
+            name,
+            warn(&format!("held: {why}; still queued"))
+        ),
         Outcome::Failed(e) => format!("{} {}  {}", bad("✗"), name, bad(e)),
     }
+}
+
+/// The one line a run prints when it stops for space.
+fn space_line(short: &space::Short) -> String {
+    format!(
+        "Paused: the drive is nearly full ({} free, Pelickan keeps {} spare). Free up space or move the library (`pelickan library move`), then run `pelickan queue run` again.",
+        fmt::bytes(short.free),
+        fmt::bytes(short.reserve)
+    )
 }
 
 fn outcome_json(job: &FileJob, o: &Outcome) -> serde_json::Value {
@@ -1129,9 +1254,368 @@ fn outcome_json(job: &FileJob, o: &Outcome) -> serde_json::Value {
         Outcome::Unavailable { status } => ("unavailable", json!({"status": status})),
         Outcome::NoLink => ("no-link", json!(null)),
         Outcome::Busy(e) => ("busy", json!({"error": e})),
+        Outcome::NoSpace(short) => ("no-space", space_json(short)),
+        Outcome::Held(why) => ("held", json!({"reason": why})),
         Outcome::Failed(e) => ("failed", json!({"error": e})),
     };
     json!({"file": job.label, "dataset": job.dataset_name, "dest": job.dest, "status": status, "detail": detail})
+}
+
+fn space_json(short: &space::Short) -> serde_json::Value {
+    json!({"need": short.need, "free": short.free, "reserve": short.reserve, "at": short.at})
+}
+
+// ── library ──────────────────────────────────────────────────────────────
+
+/// The libraries, with a library for every queued or finished file an older
+/// version left without one, and the queue they were counted from.
+fn open_libraries(ctx: &Ctx) -> Result<(Libraries, Vec<pelickan_core::queue::Job>)> {
+    let mut libs = Libraries::open(&ctx.dirs.data);
+    let jobs = Queue::open(&ctx.dirs.data)?.list(None, &[])?;
+    let store = ctx.store().ok();
+    let depth = |site: &str| {
+        store
+            .as_ref()
+            .and_then(|s| s.find(site).ok())
+            .map(|s| library::layout_depth(&s.template))
+            .unwrap_or(4)
+    };
+    libs.adopt(&jobs, &depth)
+        .context("remembering the folders older downloads went to")?;
+    Ok((libs, jobs))
+}
+
+/// How a library is doing.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum LibStatus {
+    Ok,
+    NearlyFull,
+    NotConnected,
+    MoveUnfinished,
+}
+
+impl LibStatus {
+    pub(crate) fn of(l: &library::Library, s: &library::Stats) -> LibStatus {
+        if l.moving_from.is_some() {
+            LibStatus::MoveUnfinished
+        } else if s.missing {
+            LibStatus::NotConnected
+        } else if !s.fits {
+            LibStatus::NearlyFull
+        } else {
+            LibStatus::Ok
+        }
+    }
+    /// For people.
+    pub(crate) fn text(self) -> &'static str {
+        match self {
+            LibStatus::Ok => "ok",
+            LibStatus::NearlyFull => "nearly full",
+            LibStatus::NotConnected => "not connected",
+            LibStatus::MoveUnfinished => "move didn't finish",
+        }
+    }
+    /// For `--json`.
+    fn key(self) -> &'static str {
+        match self {
+            LibStatus::Ok => "ok",
+            LibStatus::NearlyFull => "nearly-full",
+            LibStatus::NotConnected => "not-connected",
+            LibStatus::MoveUnfinished => "move-unfinished",
+        }
+    }
+}
+
+/// A library by name, id or path, or a "not found" that says where to look.
+fn pick_library(libs: &Libraries, key: &str) -> Result<library::Library> {
+    libs.find(key).cloned().ok_or_else(|| {
+        Exit(
+            4,
+            format!("no library called “{key}” (see `pelickan library list`)"),
+        )
+        .into()
+    })
+}
+
+/// A library error in plain words.
+fn lib_error(name: &str, e: library::LibError) -> anyhow::Error {
+    use library::LibError as E;
+    let text = match e {
+        E::NotFound(k) => return Exit(4, format!("no library called “{k}” (see `pelickan library list`)")).into(),
+        E::NotAFolder(p) => format!("{} is not a folder. Make it first, or pick one that is there.", p.display()),
+        E::Inside => format!("{name} cannot move into a folder inside itself."),
+        E::Missing(p) => format!(
+            "{name}'s folder is not there ({}). Is the drive connected? If you moved it by hand, run `pelickan library find \"{name}\" <folder>`.",
+            p.display()
+        ),
+        E::NoRoom(s) => format!(
+            "There isn't room for {name} there: it needs {}, the drive has {} free, and Pelickan keeps {} spare.",
+            fmt::bytes(s.need),
+            fmt::bytes(s.free),
+            fmt::bytes(s.reserve)
+        ),
+        E::NotThere(p) => format!(
+            "None of {name}'s finished files are in {}. Point at the library's folder, or the folder that holds it.",
+            p.display()
+        ),
+        E::Io(e) => format!("{name}: a file could not be read or written ({e})."),
+        E::Queue(e) => format!("{name}: the download queue could not be updated ({e})."),
+    };
+    Exit(1, text).into()
+}
+
+fn plural(n: impl Into<u64>, one: &str, many: &str) -> String {
+    let n = n.into();
+    format!("{} {}", fmt::count(n), if n == 1 { one } else { many })
+}
+
+async fn library_cmd(ctx: &Ctx, action: LibraryAction) -> Result<u8> {
+    let (mut libs, jobs) = open_libraries(ctx)?;
+    match action {
+        LibraryAction::List => {
+            let rows = libs.stats(&jobs);
+            if ctx.g.json {
+                ctx.out_json(json!(rows
+                    .iter()
+                    .map(|(l, s)| json!({
+                        "id": l.id, "name": l.name, "path": l.path,
+                        "movingFrom": l.moving_from,
+                        "status": LibStatus::of(l, s).key(),
+                        "files": s.files, "done": s.done, "left": s.left, "stuck": s.stuck,
+                        "bytesDone": s.bytes_done, "bytesLeft": s.bytes_left,
+                        "free": s.free, "reserve": s.reserve, "fits": s.fits,
+                        "missing": s.missing, "sites": s.sites,
+                    }))
+                    .collect::<Vec<_>>()));
+                return Ok(0);
+            }
+            if rows.is_empty() {
+                ctx.say("No libraries yet. `pelickan get` makes one in the download folder.");
+                return Ok(0);
+            }
+            let name_w = rows
+                .iter()
+                .map(|(l, _)| l.name.chars().count())
+                .max()
+                .unwrap_or(4)
+                .clamp(4, 28);
+            ctx.say(dim(&format!(
+                "  {}  {:>13}  {:>10}  {:>10}  {}  {}",
+                pad("NAME", name_w),
+                "FILES",
+                "SIZE",
+                "FREE",
+                pad("STATUS", 18),
+                "PATH"
+            )));
+            for (l, s) in &rows {
+                let status = LibStatus::of(l, s);
+                let status_txt = match status {
+                    LibStatus::Ok => good(status.text()),
+                    LibStatus::NearlyFull | LibStatus::MoveUnfinished => warn(status.text()),
+                    LibStatus::NotConnected => bad(status.text()),
+                };
+                ctx.say(format!(
+                    "  {}  {:>13}  {:>10}  {:>10}  {}  {}",
+                    pad(&fmt::truncate(&l.name, name_w), name_w),
+                    format!("{}/{}", fmt::count(s.done), fmt::count(s.files)),
+                    fmt::bytes(s.bytes_done),
+                    s.free.map(fmt::bytes).unwrap_or_else(|| "—".into()),
+                    pad(&status_txt, 18),
+                    dim(&l.path.display().to_string())
+                ));
+            }
+            for (l, s) in &rows {
+                match LibStatus::of(l, s) {
+                    LibStatus::NearlyFull => ctx.say(warn(&format!(
+                        "  {}: {} still to get, and its drive has {} free (Pelickan keeps {} spare). Free up space or `pelickan library move \"{}\" <folder>`.",
+                        l.name,
+                        fmt::bytes(s.bytes_left),
+                        s.free.map(fmt::bytes).unwrap_or_default(),
+                        fmt::bytes(s.reserve),
+                        l.name
+                    ))),
+                    LibStatus::NotConnected => ctx.say(warn(&format!(
+                        "  {}: its folder is not there. Connect the drive, or if you moved it, `pelickan library find \"{}\" <folder>`.",
+                        l.name, l.name
+                    ))),
+                    LibStatus::MoveUnfinished => ctx.say(warn(&format!(
+                        "  {}: a move did not finish. Run `pelickan library move \"{}\"` to finish it; its downloads wait until then.",
+                        l.name, l.name
+                    ))),
+                    LibStatus::Ok => {}
+                }
+            }
+            Ok(0)
+        }
+        LibraryAction::Move { library: key, into } => {
+            let l = pick_library(&libs, &key)?;
+            let into = match (into, l.moving_from.is_some()) {
+                (Some(p), _) => p,
+                (None, true) => l.path.clone(),
+                (None, false) => {
+                    return Err(Exit(
+                        2,
+                        format!(
+                            "say where to move {}: `pelickan library move \"{}\" <folder>`",
+                            l.name, l.name
+                        ),
+                    )
+                    .into())
+                }
+            };
+            if l.moving_from.is_some() {
+                ctx.note(format!(
+                    "{} the move of {} to {}",
+                    bold("Finishing"),
+                    l.name,
+                    l.path.display()
+                ));
+            } else {
+                ctx.note(format!(
+                    "{} {} from {} into {}",
+                    bold("Moving"),
+                    l.name,
+                    l.path.display(),
+                    into.display()
+                ));
+            }
+            let (json_out, quiet) = (ctx.g.json, ctx.g.quiet);
+            let tty = std::io::stderr().is_terminal() && !json_out && !quiet;
+            let (id, name) = (l.id.clone(), l.name.clone());
+            let moved = tokio::task::spawn_blocking(move || {
+                let mut last = std::time::Instant::now() - std::time::Duration::from_secs(10);
+                let mut on = |step: MoveStep| {
+                    if json_out {
+                        println!("{}", serde_json::to_string(&step).expect("json"));
+                        return;
+                    }
+                    if quiet {
+                        return;
+                    }
+                    match step {
+                        MoveStep::Waiting { files } => eprintln!(
+                            "{} waiting for {} downloading into it to finish…",
+                            dim("·"),
+                            plural(files as u64, "file", "files")
+                        ),
+                        MoveStep::Copying {
+                            files_done,
+                            files,
+                            bytes_done,
+                            bytes,
+                        } => {
+                            let end = files_done == files;
+                            let every = if tty { 150 } else { 5000 };
+                            if !end && last.elapsed().as_millis() < every {
+                                return;
+                            }
+                            last = std::time::Instant::now();
+                            let line = format!(
+                                "  copying {} of {} files · {} of {}",
+                                fmt::count(files_done),
+                                fmt::count(files),
+                                fmt::bytes(bytes_done),
+                                fmt::bytes(bytes)
+                            );
+                            if tty {
+                                eprint!("\r\x1b[2K{line}");
+                                if end {
+                                    eprintln!();
+                                }
+                            } else {
+                                eprintln!("{line}");
+                            }
+                        }
+                        MoveStep::Updating => eprintln!("{} pointing the queue at the new place…", dim("·")),
+                    }
+                };
+                libs.move_to(&id, &into, &mut on)
+            })
+            .await
+            .context("the move stopped unexpectedly")?
+            .map_err(|e| lib_error(&name, e))?;
+            if ctx.g.json {
+                println!("{}", json!({"moved": moved}));
+                return Ok(0);
+            }
+            ctx.say(format!(
+                "{} Moved {} to {}: {} ({}){}.",
+                good("✓"),
+                name,
+                moved.to.display(),
+                plural(moved.files, "file", "files"),
+                fmt::bytes(moved.bytes),
+                if moved.renamed {
+                    ", in one step on the same drive"
+                } else {
+                    ""
+                }
+            ));
+            if !moved.kept.is_empty() {
+                ctx.say(warn(&format!(
+                    "{} stayed in the old folder because a different file of the same name was already in the new one:",
+                    plural(moved.kept.len() as u64, "file", "files")
+                )));
+                for k in moved.kept.iter().take(10) {
+                    ctx.say(format!("  {}", dim(&k.display().to_string())));
+                }
+                if moved.kept.len() > 10 {
+                    ctx.say(dim(&format!("  … and {} more", moved.kept.len() - 10)));
+                }
+            }
+            ctx.say(dim(
+                "Downloads still to get carry on there: `pelickan queue run`.",
+            ));
+            Ok(0)
+        }
+        LibraryAction::Find { library: key, folder } => {
+            let l = pick_library(&libs, &key)?;
+            let found = libs.relink(&l.id, &folder).map_err(|e| lib_error(&l.name, e))?;
+            let now = libs.find(&l.id).cloned().unwrap_or(l.clone());
+            if ctx.g.json {
+                ctx.out_json(json!({"id": now.id, "name": now.name, "path": now.path, "found": found}));
+                return Ok(0);
+            }
+            ctx.say(format!(
+                "{} {} is at {} now: {} of its finished files are there.",
+                good("✓"),
+                l.name,
+                now.path.display(),
+                fmt::count(found)
+            ));
+            Ok(0)
+        }
+        LibraryAction::Stop { library: key } => {
+            let l = pick_library(&libs, &key)?;
+            let n = libs.forget_rest(&l.id).map_err(|e| lib_error(&l.name, e))?;
+            if ctx.g.json {
+                ctx.out_json(json!({"id": l.id, "name": l.name, "dropped": n}));
+                return Ok(0);
+            }
+            ctx.say(format!(
+                "Stopped getting the rest of {}: {} dropped from the queue. Files already downloaded stay.",
+                l.name,
+                plural(n as u64, "file", "files")
+            ));
+            Ok(0)
+        }
+        LibraryAction::Forget { library: key } => {
+            let l = pick_library(&libs, &key)?;
+            let n = libs.forget(&l.id).map_err(|e| lib_error(&l.name, e))?;
+            if ctx.g.json {
+                ctx.out_json(json!({"id": l.id, "name": l.name, "dropped": n}));
+                return Ok(0);
+            }
+            ctx.say(format!(
+                "Removed {} from Pelickan: {} dropped from the queue. Its files stay on disk in {}.",
+                l.name,
+                plural(n as u64, "file", "files"),
+                l.path.display()
+            ));
+            Ok(0)
+        }
+    }
 }
 
 // ── session / status / template ──────────────────────────────────────────

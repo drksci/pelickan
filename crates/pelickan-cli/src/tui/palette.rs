@@ -22,6 +22,7 @@ pub enum Action {
     AddPortal,
     SetDefault,
     Downloads,
+    Libraries,
     RetryFailed,
     ClearFinished,
     Back,
@@ -130,6 +131,12 @@ pub const ACTIONS: &[Entry] = &[
         action: Action::Downloads,
         label: "Activity (downloads)",
         key: "t",
+        when: Where::Always,
+    },
+    Entry {
+        action: Action::Libraries,
+        label: "Libraries (download folders, free space)",
+        key: "L",
         when: Where::Always,
     },
     Entry {

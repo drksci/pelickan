@@ -90,6 +90,12 @@ Every folder that receives a file gets a `datapackage.json` (a [Data Package](ht
 
 A file whose portal asks for a person ([File fetch](architecture.md#file-fetch)) uses the desktop app's session for that site, or one set with `pelickan session set`. With neither, the get stops at that file with exit code 7. `--browser` instead opens each such file in the system browser and watches the download folder.
 
+### `pelickan library [list | move | find | stop | forget]`
+
+Libraries are the folders files are downloaded into ([Libraries](architecture.md#libraries)). `library` (or `library list`, `--json`) shows each with files done and total, size, free space on its drive and a status: ok, nearly full, not connected, or move didn't finish. `library move <library> <folder>` moves it into `<folder>` (it keeps its name there) and points the queue at the new place; with no folder it finishes a move that was cut short. `library find <library> <folder>` points a library at a folder you moved yourself, after checking its finished files are there. `library stop <library>` drops its files that are not done from the queue, and `library forget <library>` forgets it; neither deletes files. A library is named by its name, its path or its id.
+
+`get` adds its download folder as a library and warns when the plan will not fit on the drive. When a drive gets nearly full (see [Large downloads](architecture.md#large-downloads)), downloads pause with the rest still queued and the command exits with code 6.
+
 ### `pelickan text [path]`
 
 Planned. Extracts text from downloaded files into the library index, running OCR on pages with no text layer. With no path it works through everything not yet indexed. `--redo` re-runs OCR, `--lang <code>` sets the OCR language.
@@ -159,7 +165,7 @@ Replaces the executable with the latest release when it was installed from the r
 | 3 | Network or portal error (including "this portal is refusing automated clients") |
 | 4 | Not found |
 | 5 | Preflight declined or a new host not approved |
-| 6 | Partial: some files in a get failed; details in the output |
+| 6 | Partial: some files in a get failed, or the drive got nearly full and the rest are still queued; details in the output |
 | 7 | The portal wants a person to clear a check; run `pelickan session set` or use the desktop app, then rerun |
 | 130 | Interrupted |
 
@@ -188,6 +194,7 @@ Rules: `↵` does the main thing on every screen; `esc` always goes back; arrows
 | `tab` | List and filter pane |
 | `]` `[` | Next and previous page (`n` `p` still work) |
 | `t` | Activity: running, needs attention, queued, done. `p` pause or carry on, `c` cancel, `r` retry (the selected file, or every one that needs it), `x` clear done. `a` adds a portal and `d` sets the default on the site list |
+| `L` | Libraries: each download folder with files done, size and free space (read only; manage them with `pelickan library`) |
 | `f` | Send feedback (a prefilled GitHub issue) |
 | `q` `ctrl-c` | Quit |
 

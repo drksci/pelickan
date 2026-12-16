@@ -199,6 +199,41 @@ impl Queue {
     }
 
     /// Forget one job (a cancelled download), so a restart does not resume it.
+    /// Point a job at a new file path (its library moved). If another job
+    /// of the same site already has that path, the one further along stays
+    /// and the other goes.
+    pub fn set_dest(&self, id: i64, dest: &Path) -> Result<()> {
+        let d = dest.to_string_lossy().to_string();
+        let r = self.conn.execute(
+            "UPDATE jobs SET dest=?2, updated=?3 WHERE id=?1",
+            params![id, d, now()],
+        );
+        match r {
+            Ok(_) => Ok(()),
+            Err(rusqlite::Error::SqliteFailure(e, _))
+                if e.code == rusqlite::ErrorCode::ConstraintViolation =>
+            {
+                let (other, other_state): (i64, String) = self.conn.query_row(
+                    "SELECT id, state FROM jobs
+                     WHERE site_id = (SELECT site_id FROM jobs WHERE id = ?1) AND dest = ?2",
+                    params![id, d],
+                    |r| Ok((r.get(0)?, r.get(1)?)),
+                )?;
+                if JobState::parse(&other_state) == JobState::Done {
+                    self.remove(id)
+                } else {
+                    self.remove(other)?;
+                    self.conn.execute(
+                        "UPDATE jobs SET dest=?2, updated=?3 WHERE id=?1",
+                        params![id, d, now()],
+                    )?;
+                    Ok(())
+                }
+            }
+            Err(e) => Err(e.into()),
+        }
+    }
+
     pub fn remove(&self, id: i64) -> Result<()> {
         self.conn.execute("DELETE FROM jobs WHERE id=?1", params![id])?;
         Ok(())

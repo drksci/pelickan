@@ -110,10 +110,13 @@ pub enum Pause {
     /// Several files in a row could not be fetched because the server was
     /// busy (429, 5xx) or the connection dropped (Wi-Fi, sleep, offline).
     Busy,
+    /// The drive is nearly full: a file would not leave the spare room
+    /// Pelickan keeps (see [`crate::space`]). Carries on when there is room.
+    Space,
 }
 
 /// How a run ended.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct RunEnd {
     /// Files that did not finish well (files put back in the queue included).
     pub bad: usize,
@@ -125,12 +128,18 @@ pub struct RunEnd {
     pub paused: bool,
     /// Why it stopped early.
     pub pause: Option<Pause>,
+    /// When it stopped for space: the numbers.
+    pub space: Option<crate::space::Short>,
 }
 
 /// Busy files in a row, with no success between them, that stop a run.
 /// One busy file alone is marked failed as before; a streak means the
 /// server or the connection is the problem, not the files.
 pub const BUSY_STREAK: usize = 3;
+
+/// How often a run paused for space looks again: a minute, so it carries on
+/// soon after room is made (checking free space costs nothing).
+pub const SPACE_RECHECK: std::time::Duration = std::time::Duration::from_secs(60);
 
 /// How long to wait before running a paused queue again: 1, 2, 5, 10 and 15
 /// minutes, then every 30 minutes. `n` counts the waits since the last run
@@ -169,6 +178,8 @@ pub async fn run_queue(
     ));
     let stop = Arc::new(AtomicBool::new(false));
     let why: Arc<Mutex<Option<Pause>>> = Arc::new(Mutex::new(None));
+    let short: Arc<Mutex<Option<crate::space::Short>>> = Arc::new(Mutex::new(None));
+    crate::library::Libraries::open(&data);
     let streak: Arc<Mutex<Vec<i64>>> = Arc::new(Mutex::new(Vec::new()));
     let site = Arc::new(site);
     let portal_host: Option<String> = url::Url::parse(site.template.site_url())
@@ -176,6 +187,7 @@ pub async fn run_queue(
         .and_then(|u| u.host_str().map(str::to_ascii_lowercase));
     let mut tasks = Vec::new();
     for (id, job) in items {
+        let short = short.clone();
         let (client, policy, session, sem, live, queue, stop, why, streak, portal_host, site) = (
             client.clone(),
             policy.clone(),
@@ -221,6 +233,14 @@ pub async fn run_queue(
                     pause_for(Pause::Check);
                     (state, err) = (JobState::Queued, None);
                 }
+                // A full drive stops the run: every other file would hit it
+                // too. The file waits with the rest.
+                ops::Outcome::NoSpace(s) => {
+                    pause_for(Pause::Space);
+                    short.lock().expect("short lock").get_or_insert(s.clone());
+                }
+                // Moving, or its drive is gone: not tried, waits.
+                ops::Outcome::Held(_) => return None,
                 ops::Outcome::Busy(_) => {
                     if stop.load(Ordering::SeqCst) {
                         // Already paused: this one waits with the rest.
@@ -264,6 +284,7 @@ pub async fn run_queue(
     }
     end.paused = stop.load(Ordering::SeqCst);
     end.pause = *why.lock().expect("why lock");
+    end.space = short.lock().expect("short lock").take();
     Ok(end)
 }
 

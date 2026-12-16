@@ -18,7 +18,9 @@ use pelickan_core::ckan::SearchResult;
 use pelickan_core::crash;
 use pelickan_core::fetch::{self, FetchClient, Progress, SitePolicy};
 use pelickan_core::filter::FileFilter;
+use pelickan_core::library::{self, Libraries};
 use pelickan_core::queue::{JobState, Queue};
+use pelickan_core::space::Short;
 use pelickan_core::store::{Dirs, Sessions, Store};
 use pelickan_core::{probe, Collection, Dataset, DatasetQuery, Site, Template};
 use ratatui::crossterm::event::{self, Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
@@ -90,6 +92,8 @@ pub enum Overlay {
     },
     /// A bulk plan, waiting for a yes.
     ConfirmBulk(Box<BulkPlan>),
+    /// The folders Pelickan downloads into, with how far along each is.
+    Libraries(Vec<(library::Library, library::Stats)>),
 }
 
 /// Every file a search matches, ready to queue once the person agrees.
@@ -195,6 +199,10 @@ pub enum DlStatus {
     Failed(String),
     /// Stopped by the person; the `.part` file stays, so resuming carries on.
     Paused,
+    /// Waiting because the drive is nearly full; still in the queue.
+    NoSpace,
+    /// Held back: its library is moving or its drive is not connected.
+    Held(String),
     /// Dropped by the person; gone from the stored queue.
     Cancelled,
 }
@@ -204,7 +212,7 @@ fn activity_group(s: &DlStatus) -> u8 {
     match s {
         DlStatus::Running => 0,
         DlStatus::NeedsPerson | DlStatus::NewHost(_) | DlStatus::Failed(_) => 1,
-        DlStatus::Queued | DlStatus::Paused => 2,
+        DlStatus::Queued | DlStatus::Paused | DlStatus::NoSpace | DlStatus::Held(_) => 2,
         DlStatus::Done { .. } | DlStatus::Exists | DlStatus::Cancelled => 3,
     }
 }
@@ -280,6 +288,8 @@ pub struct App {
     prev_plan: Option<BulkPlan>,
     plan_task: Option<tokio::task::JoinHandle<()>>,
     pub dl_sel: usize,
+    /// Set when a download found the drive nearly full; the rest wait.
+    pub space: Option<Short>,
     pub toast: Option<(String, ToastKind, Instant)>,
     pub tick: u64,
     /// Throughput samples, one a second while anything runs, for the sparkline.
@@ -406,6 +416,7 @@ impl App {
             req_plan: 0,
             plan_task: None,
             dl_sel: 0,
+            space: None,
             plan_opts: PlanOpts::default(),
             prev_plan: None,
             toast: None,
@@ -746,7 +757,7 @@ impl App {
                 DlStatus::Running => running += 1,
                 DlStatus::Queued => queued += 1,
                 DlStatus::Done { .. } | DlStatus::Exists => done += 1,
-                DlStatus::Paused | DlStatus::Cancelled => {}
+                DlStatus::Paused | DlStatus::Cancelled | DlStatus::NoSpace | DlStatus::Held(_) => {}
                 _ => failed += 1,
             }
         }
@@ -951,6 +962,11 @@ impl App {
                     Outcome::NewHost { rule } => DlStatus::NewHost(rule),
                     Outcome::Unavailable { status } => DlStatus::Failed(ops::unavailable_text(status, &page)),
                     Outcome::NoLink => DlStatus::Failed("no link".into()),
+                    Outcome::NoSpace(short) => {
+                        self.space.get_or_insert(short);
+                        DlStatus::NoSpace
+                    }
+                    Outcome::Held(why) => DlStatus::Held(why),
                     Outcome::Busy(e) | Outcome::Failed(e) => DlStatus::Failed(e),
                 };
                 d.abort = None;
@@ -962,10 +978,49 @@ impl App {
                         ToastKind::Warn,
                     ),
                     DlStatus::Failed(e) => self.toast(format!("✗ {}: {e}", crate::fmt::truncate_middle(&label, 30)), ToastKind::Bad),
+                    DlStatus::NoSpace => self.pause_for_space(),
                     _ => {}
                 }
             }
         }
+    }
+
+    /// The drive is nearly full: files not started yet wait in the queue
+    /// (no point trying each one), and the person is told once.
+    fn pause_for_space(&mut self) {
+        for d in &mut self.downloads {
+            if d.status == DlStatus::Queued {
+                if let Some(h) = d.abort.take() {
+                    h.abort();
+                }
+                d.status = DlStatus::NoSpace;
+            }
+        }
+        if let Some(s) = &self.space {
+            let msg = space_text(s);
+            self.toast(msg, ToastKind::Warn);
+        }
+    }
+
+    /// `L`: the libraries, read fresh.
+    fn open_libraries(&mut self) {
+        let mut libs = Libraries::open(&self.dirs.data);
+        let jobs = self
+            .queue
+            .as_ref()
+            .and_then(|q| q.list(None, &[]).ok())
+            .unwrap_or_default();
+        let store = &self.store;
+        let depth = |site: &str| {
+            store
+                .find(site)
+                .map(|s| library::layout_depth(&s.template))
+                .unwrap_or(4)
+        };
+        if let Err(e) = libs.adopt(&jobs, &depth) {
+            self.toast(format!("Could not save the library list: {e}"), ToastKind::Warn);
+        }
+        self.overlay = Some(Overlay::Libraries(libs.stats(&jobs)));
     }
 
     /// A re-plan found nothing or failed: say so, and put the old sheet back.
@@ -1007,7 +1062,11 @@ impl App {
     fn can_retry(s: &DlStatus) -> bool {
         matches!(
             s,
-            DlStatus::Failed(_) | DlStatus::NeedsPerson | DlStatus::NewHost(_)
+            DlStatus::Failed(_)
+                | DlStatus::NeedsPerson
+                | DlStatus::NewHost(_)
+                | DlStatus::NoSpace
+                | DlStatus::Held(_)
         )
     }
 
@@ -1023,7 +1082,8 @@ impl App {
                 d.status = DlStatus::Paused;
                 self.toast("Paused. Press p again to carry on", ToastKind::Info);
             }
-            DlStatus::Paused => {
+            DlStatus::Paused | DlStatus::NoSpace | DlStatus::Held(_) => {
+                self.space = None;
                 self.start(vec![i]);
                 self.toast("Carrying on", ToastKind::Info);
             }
@@ -1055,6 +1115,7 @@ impl App {
     fn retry_selected_or_all(&mut self) {
         match self.selected_download() {
             Some(i) if Self::can_retry(&self.downloads[i].status) => {
+                self.space = None;
                 self.start(vec![i]);
                 self.toast("Retrying 1", ToastKind::Info);
             }
@@ -1071,6 +1132,7 @@ impl App {
             .map(|(i, _)| i)
             .collect();
         let n = retry.len();
+        self.space = None;
         self.start(retry);
         self.toast(format!("Retrying {n}"), ToastKind::Info);
     }
@@ -1172,6 +1234,7 @@ impl App {
             A::AddPortal => self.input = Some((InputKind::AddSite, String::new())),
             A::SetDefault => self.keys_sites(Self::press(KeyCode::Char('d'))),
             A::Downloads => self.overlay = Some(Overlay::Downloads),
+            A::Libraries => self.open_libraries(),
             A::RetryFailed => self.retry_failed(),
             A::ClearFinished => self.clear_finished(),
             A::Back => self.back(),
@@ -1301,6 +1364,11 @@ impl App {
                         self.overlay = None;
                     }
                 }
+                Overlay::Libraries(_) => {
+                    if matches!(k.code, KeyCode::Esc | KeyCode::Char('L') | KeyCode::Char('q')) {
+                        self.overlay = None;
+                    }
+                }
                 Overlay::Downloads => match k.code {
                     KeyCode::Esc | KeyCode::Char('t') | KeyCode::Char('q') => self.overlay = None,
                     KeyCode::Char('p') => self.toggle_pause(),
@@ -1329,6 +1397,10 @@ impl App {
             }
             KeyCode::Char('t') => {
                 self.overlay = Some(Overlay::Downloads);
+                return;
+            }
+            KeyCode::Char('L') => {
+                self.open_libraries();
                 return;
             }
             KeyCode::Char('f') => {
@@ -1597,6 +1669,15 @@ impl App {
 static ACTIVE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// Puts the terminal back if the TUI is running. Called from the panic hook.
+/// The one line for a drive that is nearly full.
+pub fn space_text(s: &Short) -> String {
+    format!(
+        "Paused: the drive is nearly full ({} free, Pelickan keeps {} spare). Free up space or move the library (pelickan library move), then press r in activity.",
+        crate::fmt::bytes(s.free),
+        crate::fmt::bytes(s.reserve)
+    )
+}
+
 pub fn restore_terminal() {
     if ACTIVE.swap(false, std::sync::atomic::Ordering::SeqCst) {
         ratatui::restore();
@@ -2036,6 +2117,56 @@ mod tests {
         app.on_key(key('c'));
         assert_eq!(app.downloads[2].status, DlStatus::Cancelled);
         assert_eq!(app.queue.as_ref().unwrap().list(None, &[]).unwrap().len(), 3);
+    }
+
+    #[tokio::test]
+    async fn a_full_drive_pauses_the_rest_and_says_so() {
+        let dir = tempfile::tempdir().unwrap();
+        let g = globals(dir.path());
+        let (tx, _rx) = mpsc::unbounded_channel();
+        let mut app = App::blank(&g, tx).unwrap();
+        for (name, status) in [("first.pdf", DlStatus::Running), ("next.pdf", DlStatus::Queued)] {
+            app.downloads.push(Download {
+                job: job(dir.path(), name),
+                site_id: "s".into(),
+                status,
+                written: 0,
+                total: None,
+                started: None,
+                qid: None,
+                resumed: false,
+                abort: None,
+            });
+        }
+        let short = Short {
+            need: 5 << 30,
+            free: 1 << 30,
+            reserve: 2 << 30,
+            at: dir.path().to_path_buf(),
+        };
+        app.on_msg(Msg::Finished(0, Outcome::NoSpace(short)));
+        assert_eq!(app.downloads[0].status, DlStatus::NoSpace);
+        // Not tried: it waits with the first.
+        assert_eq!(app.downloads[1].status, DlStatus::NoSpace);
+        let shot = render(&mut app, 120, 30);
+        assert!(shot.contains("drive nearly full"), "{shot}");
+        app.overlay = Some(Overlay::Downloads);
+        let shot = render(&mut app, 120, 30);
+        assert!(
+            shot.contains("Paused: the drive is nearly full (1.0 GiB free"),
+            "{shot}"
+        );
+        assert!(shot.contains("paused · drive nearly full"), "{shot}");
+        app.on_msg(Msg::Finished(1, Outcome::Held("its library is moving".into())));
+        assert_eq!(
+            app.downloads[1].status,
+            DlStatus::Held("its library is moving".into())
+        );
+        // The libraries list opens with L.
+        app.overlay = None;
+        app.on_key(KeyEvent::new(KeyCode::Char('L'), KeyModifiers::NONE));
+        assert!(matches!(app.overlay, Some(Overlay::Libraries(_))));
+        assert!(render(&mut app, 120, 30).contains("Libraries"));
     }
 
     #[tokio::test]
