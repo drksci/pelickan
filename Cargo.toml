@@ -4,7 +4,7 @@ members = ["crates/pelickan-core", "crates/pelickan-cli"]
 exclude = ["prototypes/fetch", "apps/desktop/src-tauri"]
 
 [workspace.package]
-version = "0.3.1"
+version = "0.3.2"
 edition = "2021"
 license = "MIT"
 repository = "https://github.com/drksci/pelickan"

@@ -887,7 +887,12 @@ async fn run_jobs(
         let Some((id, job, outcome)) = rx.recv().await else {
             break;
         };
-        let (state, err) = ops::state_of(&outcome);
+        // A busy server or a dropped connection is not the file's fault: keep
+        // it queued so `pelickan queue run` picks it up later.
+        let (state, err) = match &outcome {
+            Outcome::Busy(_) => (JobState::Queued, None),
+            o => ops::state_of(o),
+        };
         queue.set_state(id, state, err.as_deref())?;
         if let ops::Outcome::Done { bytes, .. } = &outcome {
             let _ = pelickan_core::provenance::record(site, &job, *bytes).await;
@@ -1103,6 +1108,12 @@ fn outcome_line(job: &FileJob, o: &Outcome, page: &str) -> String {
             )
         }
         Outcome::NoLink => format!("{} {}  {}", bad("✗"), name, bad("no link")),
+        Outcome::Busy(e) => format!(
+            "{} {}  {}",
+            warn("!"),
+            name,
+            warn(&format!("{e}; still queued, run `pelickan queue run` later"))
+        ),
         Outcome::Failed(e) => format!("{} {}  {}", bad("✗"), name, bad(e)),
     }
 }
@@ -1117,6 +1128,7 @@ fn outcome_json(job: &FileJob, o: &Outcome) -> serde_json::Value {
         Outcome::NewHost { rule } => ("new-host", json!({"host": rule})),
         Outcome::Unavailable { status } => ("unavailable", json!({"status": status})),
         Outcome::NoLink => ("no-link", json!(null)),
+        Outcome::Busy(e) => ("busy", json!({"error": e})),
         Outcome::Failed(e) => ("failed", json!({"error": e})),
     };
     json!({"file": job.label, "dataset": job.dataset_name, "dest": job.dest, "status": status, "detail": detail})

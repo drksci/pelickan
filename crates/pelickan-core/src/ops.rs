@@ -70,7 +70,7 @@ pub fn state_of(o: &Outcome) -> (JobState, Option<String>) {
         Outcome::NewHost { rule } => (JobState::BlockedHost, Some(rule.clone())),
         Outcome::Unavailable { status } => (JobState::Failed, Some(format!("HTTP {status}"))),
         Outcome::NoLink => (JobState::Failed, Some("no link".into())),
-        Outcome::Failed(e) => (JobState::Failed, Some(e.clone())),
+        Outcome::Busy(e) | Outcome::Failed(e) => (JobState::Failed, Some(e.clone())),
     }
 }
 
@@ -214,6 +214,10 @@ pub enum Outcome {
         status: u16,
     },
     NoLink,
+    /// The server was busy (429, 5xx) or the connection kept dropping, even
+    /// after a few quick retries. Worth trying again later, not a fault of
+    /// the file.
+    Busy(String),
     Failed(String),
 }
 
@@ -275,6 +279,9 @@ pub async fn run_job(
         },
         Err(FetchError::NotResolved(Resolution::Unavailable { status, .. })) => {
             Outcome::Unavailable { status }
+        }
+        Err(e @ (FetchError::Http(_) | FetchError::Status { .. })) if fetch::is_transient(&e) => {
+            Outcome::Busy(fetch::redact_urls(&e.to_string()))
         }
         Err(e) => Outcome::Failed(fetch::redact_urls(&e.to_string())),
     }

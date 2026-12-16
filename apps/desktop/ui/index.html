@@ -137,7 +137,8 @@
     <a href="#" data-fb="idea">suggest an idea</a> ·
     <a href="#" data-fb="portal">request a portal</a> ·
     <a href="#" data-fb="feedback">send feedback</a>
-    (opens a prefilled GitHub issue)</p>
+    (opens a prefilled GitHub issue) ·
+    <a href="#" id="open-logs">open the log folder</a> (to attach requests.log and queue.db to a bug report)</p>
 </main>
 <script>
   const { invoke } = window.__TAURI__.core;
@@ -277,12 +278,16 @@
     folder = a.folder;
     $("act-empty").hidden = total > 0 || a.watches.length > 0; $("act-main").hidden = !(total > 0 || a.watches.length > 0);
     const left = c.queued;
-    $("act-title").textContent = !total ? "Following" : c.needs_person ? (left ? "Paused: a website wants a check" : "Finished, but some files need you") : left ? `Getting ${num(left)} more file${left === 1 ? "" : "s"}` : attention ? "Paused: some files need you" : "All done";
+    const w = a.waiting, at = w ? new Date(w.until * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "";
+    $("act-title").textContent = !total ? "Following" : w ? `Waiting, carries on at ${at}` : c.needs_person ? (left ? "Paused: a website wants a check" : "Finished, but some files need you") : left ? `Getting ${num(left)} more file${left === 1 ? "" : "s"}` : attention ? "Paused: some files need you" : "All done";
     $("act-bar").style.width = (a.bytes_total ? Math.min(100, a.bytes_done / a.bytes_total * 100) : total ? c.done / total * 100 : 0) + "%";
     $("act-sub").textContent = `${num(c.done)} of ${num(total)} files${a.bytes_done ? " · " + bytes(a.bytes_done) + (a.bytes_total ? " of about " + bytes(a.bytes_total) : "") : ""}`;
-    $("open-folder").hidden = !folder; $("retry").hidden = !(c.failed + c.needs_person);
+    $("open-folder").hidden = !folder; $("retry").hidden = !(w || c.failed + c.needs_person);
+    $("retry").textContent = w ? "Try now" : "Retry failed";
     const nb = $("needs");
-    if (c.needs_person) { nb.hidden = false; nb.innerHTML = `<strong>A website wants you to confirm you are a person before it hands out some files.</strong><div class="meta">If it is the portal itself, Pelickan stopped asking so it does not pester it. Open the site in your browser, pass the check once, then press Retry failed to carry on. Pelickan never sees what you type there.</div>`; }
+    if (w && w.reason === "check") { nb.hidden = false; nb.innerHTML = `<strong>The portal asked Pelickan to slow down, so it is taking a break.</strong><div class="meta">It will carry on by itself at ${esc(at)}, and waits longer each time the portal asks. Leave Pelickan open. Files you already have are kept, and only the rest are downloaded.</div>`; }
+    else if (w) { nb.hidden = false; nb.innerHTML = `<strong>Pelickan lost touch with the portal: the connection dropped or the site is busy.</strong><div class="meta">It will try again by itself at ${esc(at)}. Check your internet connection, and leave Pelickan open. Files you already have are kept, and only the rest are downloaded.</div>`; }
+    else if (c.needs_person) { nb.hidden = false; nb.innerHTML = `<strong>A website that hosts some of these files wants you to confirm you are a person.</strong><div class="meta">Pelickan stopped asking it so it does not pester it. Press Retry failed to try those files again later. Pelickan never tries to get past the check.</div>`; }
     else if (c.blocked_host) { nb.hidden = false; nb.innerHTML = `<strong>${num(c.blocked_host)} file${c.blocked_host === 1 ? "" : "s"} are on other sites the portal does not list.</strong><div class="meta">Pelickan skipped them to be safe. Search again and tick “Allow other sites” to get them.</div>`; }
     else nb.hidden = true;
     $("follows-wrap").hidden = !a.watches.length;
@@ -313,6 +318,7 @@
   });
   $("open-folder").addEventListener("click", () => folder && invoke("open_folder", { path: folder }).catch(err));
   $("retry").addEventListener("click", async () => { await invoke("retry").catch(err); refresh(); });
+  $("open-logs").addEventListener("click", (e) => { e.preventDefault(); invoke("open_data_folder").catch(err); });
   setInterval(refresh, 1000); refresh();
 </script>
 </body>

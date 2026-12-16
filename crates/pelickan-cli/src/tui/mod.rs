@@ -951,7 +951,7 @@ impl App {
                     Outcome::NewHost { rule } => DlStatus::NewHost(rule),
                     Outcome::Unavailable { status } => DlStatus::Failed(ops::unavailable_text(status, &page)),
                     Outcome::NoLink => DlStatus::Failed("no link".into()),
-                    Outcome::Failed(e) => DlStatus::Failed(e),
+                    Outcome::Busy(e) | Outcome::Failed(e) => DlStatus::Failed(e),
                 };
                 d.abort = None;
                 let (label, status, site_id) = (d.job.label.clone(), d.status.clone(), d.site_id.clone());

@@ -99,20 +99,52 @@ pub fn sites_with_queued(data: &Path) -> Vec<String> {
     ids
 }
 
+/// Why a run stopped early with files still to get. Both clear on their
+/// own, so the front end waits ([`pause_wait`]) and runs the queue again.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Pause {
+    /// The portal itself answered with a firewall check. From a home
+    /// connection this is the portal saying "slow down"; it lifts after a
+    /// while. Pelickan never tries to pass it.
+    Check,
+    /// Several files in a row could not be fetched because the server was
+    /// busy (429, 5xx) or the connection dropped (Wi-Fi, sleep, offline).
+    Busy,
+}
+
 /// How a run ended.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct RunEnd {
-    /// Files that did not finish well.
+    /// Files that did not finish well (files put back in the queue included).
     pub bad: usize,
     /// Files tried (not skipped by a pause).
     pub tried: usize,
-    /// The portal asked for a person to clear a check, so the rest were left queued.
+    /// Files that finished, or were already on disk.
+    pub done: usize,
+    /// The run stopped early; the rest are still queued.
     pub paused: bool,
+    /// Why it stopped early.
+    pub pause: Option<Pause>,
+}
+
+/// Busy files in a row, with no success between them, that stop a run.
+/// One busy file alone is marked failed as before; a streak means the
+/// server or the connection is the problem, not the files.
+pub const BUSY_STREAK: usize = 3;
+
+/// How long to wait before running a paused queue again: 1, 2, 5, 10 and 15
+/// minutes, then every 30 minutes. `n` counts the waits since the last run
+/// that got a file.
+pub fn pause_wait(n: u32) -> std::time::Duration {
+    const MINUTES: [u64; 6] = [1, 2, 5, 10, 15, 30];
+    std::time::Duration::from_secs(60 * MINUTES[(n as usize).min(MINUTES.len() - 1)])
 }
 
 /// Run every queued job of one site, `parallel` at a time, recording how each
-/// ends. When the portal asks for a person (a check), no further files are
-/// tried: they stay queued, so a challenged portal is not hammered.
+/// ends. When the portal asks for a person (a check), or [`BUSY_STREAK`]
+/// files in a row find the server busy or the connection down, no further
+/// files are tried: those files go back in the queue with the rest, so a
+/// later run picks them up and nothing already on disk is fetched again.
 pub async fn run_queue(
     site: Site,
     approved_hosts: Vec<String>,
@@ -136,13 +168,15 @@ pub async fn run_queue(
         parallel.clamp(1, site.template.max_concurrent() as usize),
     ));
     let stop = Arc::new(AtomicBool::new(false));
+    let why: Arc<Mutex<Option<Pause>>> = Arc::new(Mutex::new(None));
+    let streak: Arc<Mutex<Vec<i64>>> = Arc::new(Mutex::new(Vec::new()));
     let site = Arc::new(site);
     let portal_host: Option<String> = url::Url::parse(site.template.site_url())
         .ok()
         .and_then(|u| u.host_str().map(str::to_ascii_lowercase));
     let mut tasks = Vec::new();
     for (id, job) in items {
-        let (client, policy, session, sem, live, queue, stop, portal_host, site) = (
+        let (client, policy, session, sem, live, queue, stop, why, streak, portal_host, site) = (
             client.clone(),
             policy.clone(),
             session.clone(),
@@ -150,6 +184,8 @@ pub async fn run_queue(
             live.clone(),
             queue.clone(),
             stop.clone(),
+            why.clone(),
+            streak.clone(),
             portal_host.clone(),
             site.clone(),
         );
@@ -167,34 +203,98 @@ pub async fn run_queue(
             if let ops::Outcome::Done { bytes, .. } = &outcome {
                 let _ = crate::provenance::record(&site, &job, *bytes).await;
             }
-            let (state, err) = ops::state_of(&outcome);
-            // A check on the portal itself pauses the whole run. A check on some
-            // other site that hosts one file only holds back that file.
-            if let ops::Outcome::NeedsPerson { at } = &outcome {
-                if at.host_str().map(str::to_ascii_lowercase).as_deref() == portal_host.as_deref() {
-                    stop.store(true, Ordering::SeqCst);
+            let (mut state, mut err) = ops::state_of(&outcome);
+            let pause_for = |p: Pause| {
+                stop.store(true, Ordering::SeqCst);
+                why.lock().expect("why lock").get_or_insert(p);
+            };
+            match &outcome {
+                ops::Outcome::Done { .. } | ops::Outcome::AlreadyThere => {
+                    streak.lock().expect("streak lock").clear();
                 }
+                // A check on the portal itself pauses the whole run, and this
+                // file waits in the queue with the rest. A check on some other
+                // site that hosts one file only holds back that file.
+                ops::Outcome::NeedsPerson { at }
+                    if at.host_str().map(str::to_ascii_lowercase).as_deref() == portal_host.as_deref() =>
+                {
+                    pause_for(Pause::Check);
+                    (state, err) = (JobState::Queued, None);
+                }
+                ops::Outcome::Busy(_) => {
+                    if stop.load(Ordering::SeqCst) {
+                        // Already paused: this one waits with the rest.
+                        (state, err) = (JobState::Queued, None);
+                    } else {
+                        let mut s = streak.lock().expect("streak lock");
+                        s.push(id);
+                        if s.len() >= BUSY_STREAK {
+                            pause_for(Pause::Busy);
+                            let q = queue.lock().expect("queue lock");
+                            for earlier in s.drain(..).filter(|e| *e != id) {
+                                let _ = q.set_state(earlier, JobState::Queued, None);
+                            }
+                            (state, err) = (JobState::Queued, None);
+                        }
+                    }
+                }
+                _ => {}
             }
             let _ = queue
                 .lock()
                 .expect("queue lock")
                 .set_state(id, state, err.as_deref());
-            Some(state != JobState::Done)
+            Some(state == JobState::Done)
         }));
     }
     let mut end = RunEnd::default();
     for t in tasks {
         match t.await {
-            Ok(Some(bad)) => {
+            Ok(Some(ok)) => {
                 end.tried += 1;
-                end.bad += bad as usize;
+                if ok {
+                    end.done += 1;
+                } else {
+                    end.bad += 1;
+                }
             }
             Ok(None) => {}
             Err(_) => end.bad += 1,
         }
     }
     end.paused = stop.load(Ordering::SeqCst);
+    end.pause = *why.lock().expect("why lock");
     Ok(end)
+}
+
+/// Failed error texts that only meant "try again later": a busy server or a
+/// dropped connection. Matches what [`crate::fetch::FetchError`] prints.
+fn looks_transient(error: &str) -> bool {
+    error.starts_with("network error")
+        || ["408", "425", "429", "500", "502", "503", "504"]
+            .iter()
+            .any(|s| error.starts_with(&format!("HTTP {s} from")))
+}
+
+/// Put back in the queue what an older version, or a run cut short, left
+/// marked as needing a person or as failed only because the server was busy
+/// or the connection dropped. Files that are done stay done. Returns how
+/// many were put back. Run at start-up, before resuming the queue.
+pub fn requeue_paused(data: &Path) -> Result<usize, String> {
+    let q = Queue::open(data).map_err(|e| e.to_string())?;
+    let jobs = q
+        .list(None, &[JobState::Failed, JobState::NeedsPerson])
+        .map_err(|e| e.to_string())?;
+    let mut n = 0;
+    for j in jobs
+        .iter()
+        .filter(|j| j.state == JobState::NeedsPerson || j.error.as_deref().is_some_and(looks_transient))
+    {
+        q.set_state(j.id, JobState::Queued, None)
+            .map_err(|e| e.to_string())?;
+        n += 1;
+    }
+    Ok(n)
 }
 
 /// The installed site for an id, with the file hosts the person approved.
@@ -208,6 +308,22 @@ pub fn site_for(data: &Path, id: &str) -> Result<(Site, Vec<String>), String> {
 mod tests {
     use super::*;
     use url::Url;
+
+    #[test]
+    fn waits_grow_then_level_off() {
+        let m = |n| pause_wait(n).as_secs() / 60;
+        assert_eq!((m(0), m(1), m(2), m(5), m(50)), (1, 2, 5, 30, 30));
+    }
+
+    #[test]
+    fn only_try_again_errors_count_as_transient() {
+        assert!(looks_transient("network error: error sending request: timed out"));
+        assert!(looks_transient("HTTP 429 from geoscience.data.qld.gov.au"));
+        assert!(looks_transient("HTTP 503 from s3.ap-southeast-2.amazonaws.com"));
+        assert!(!looks_transient("HTTP 404 from x.org"));
+        assert!(!looks_transient("size check failed: expected 2 bytes, got 1"));
+        assert!(!looks_transient("no link"));
+    }
 
     fn job(label: &str, dest: &str) -> FileJob {
         FileJob {
