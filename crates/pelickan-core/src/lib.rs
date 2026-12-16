@@ -21,6 +21,7 @@ pub mod site;
 pub mod stats;
 pub mod store;
 pub mod template;
+pub mod update;
 pub mod watch;
 
 /// Pelickan's own user agent, sent on every request. No impersonation.
