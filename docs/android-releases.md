@@ -32,6 +32,8 @@ without the keystore secret it warns and signs with a throwaway key (testers wou
 
 ## Notes
 
+- `gen/android` is made fresh by `tauri android init` on every build, so it isn't kept in git. The workflow then copies `apps/desktop/src-tauri/android/MainActivity.kt` over the generated activity: it keeps the page clear of the status bar, navigation bar, camera cutout and keyboard (from 0.3.5; before that the clock and icons sat over the header). Pull requests that touch the app build the APK too, so Android-only code is checked before it merges; only pushes to `main` and tags send it to testers.
+
 - `apps/desktop` is a Tauri 2 shell (portal picker and search over `pelickan-core`). It is excluded from the root
   Cargo workspace so `cargo test --workspace` needs no GTK/WebKit. Desktop: `cd apps/desktop/src-tauri && cargo run`
   (Linux needs `libwebkit2gtk-4.1-dev`).

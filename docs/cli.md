@@ -2,7 +2,7 @@
 
 The `pelickan` executable is one file with no dependencies. With no arguments it opens the TUI; with a command it runs that command and exits. This page specifies both; [Product](product.md#keyboard-tui-and-cli) gives the overview.
 
-**Built so far** (`crates/pelickan-cli`, 13 December 2026): the TUI (sites, collections, dataset list with filters, dataset page, downloads, search, help) and the commands `sites`, `list`, `search`, `packages`, `show`, `get`, `session`, `status`, `template lint` and `template init`, with the global options and exit codes below. Not built yet: `preview`, `watch`, `sync`, `ai`, `ask`, `update`, `template install|update|publish-check`, `--offline`, `--limit-rate`, `get --browser`, `text` and `find`. Gets resume from `.part` files, and the TUI and the commands share one stored queue (`queue.db`).
+**Built so far** (`crates/pelickan-cli`, 13 December 2026): the TUI (sites, collections, dataset list with filters, dataset page, downloads, search, help) and the commands `sites`, `list`, `search`, `packages`, `show`, `preview`, `get`, `session`, `status`, `template lint` and `template init`, with the global options and exit codes below. Not built yet: `watch`, `sync`, `ai`, `ask`, `update`, `template install|update|publish-check`, `--offline`, `--limit-rate`, `get --browser`, `text` and `find`. Gets resume from `.part` files, and the TUI and the commands share one stored queue (`queue.db`).
 
 ## Global options
 
@@ -71,6 +71,8 @@ Metadata with template labels, then the files with size, format and host. `--fie
 ### `pelickan preview <dataset> [file]`
 
 Text preview: PDF text with page numbers, aligned tables, LAS headers and curves, archive listings, geometry summaries. `--page N`, `--rows A-B`. Fetches at most the preview cap (25 MiB) unless `--full`.
+
+As built (0.3.5): with no file, it lists the dataset's files with their type, size and any host the portal doesn't list. `[file]` is the number `show` gives a file, or part of its name. It reads only what it needs, by range request where the host allows: a ZIP's (or XLSX's, DOCX's) file list from the end of the file, the first 25 rows of a CSV or TSV as an aligned table, the first 60 lines of a text file, an image's type and size, a PDF's version and page count. Nothing is saved. A host that sends only whole files is read only for files up to 8 MiB. `--json` prints the file list, or the file and its preview (`kind` is `archive`, `table`, `text`, `image`, `pdf` or `other`). A file on a host the portal doesn't list exits with code 5 and is not contacted. Given the path of a file on disk instead of a dataset, such as one Pelickan downloaded, it looks inside that file the same way, with no site needed. `--page`, `--rows`, `--full`, PDF text, LAS and geometry are not built yet.
 
 ### `pelickan get <target>`
 
@@ -191,6 +193,7 @@ Rules: `↵` does the main thing on every screen; `esc` always goes back; arrows
 | `g` | Get the selected file, the ticked files or the selected dataset |
 | `b` | Get everything: all files of the dataset, or every match of the search. On a search it opens the plan sheet: `n` names, `e` leave out, `t` types, `d` destination pattern, each with a live count and size; `↵` queues, `esc` cancels |
 | `␣` `a` | Tick a file, tick all (dataset page); `␣` toggles a filter |
+| `v` | Preview the selected file on a dataset page without getting it: an archive's files, a table's first rows, the start of a text file. `j` `k` scroll, `r` tries again, `esc` closes. In the downloads panel, `v` or `↵` looks inside a finished download the same way |
 | `tab` | List and filter pane |
 | `]` `[` | Next and previous page (`n` `p` still work) |
 | `t` | Activity: running, needs attention, queued, done. `p` pause or carry on, `c` cancel, `r` retry (the selected file, or every one that needs it), `x` clear done. `a` adds a portal and `d` sets the default on the site list |

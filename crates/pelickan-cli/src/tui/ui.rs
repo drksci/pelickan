@@ -51,6 +51,9 @@ pub fn draw(f: &mut Frame, app: &mut App) {
         Some(Overlay::Planning { page, pages }) => draw_planning(f, app, area, page, pages),
         Some(Overlay::ConfirmBulk(plan)) => draw_confirm_bulk(f, app, area, &plan),
         Some(Overlay::Libraries(rows)) => draw_libraries(f, app, area, &rows),
+        Some(Overlay::Preview {
+            name, peek, scroll, ..
+        }) => draw_preview(f, app, area, &name, &peek, scroll),
         None => {}
     }
     draw_toast(f, app, area);
@@ -210,6 +213,7 @@ fn draw_footer(f: &mut Frame, app: &App, area: Rect) {
         }
         Screen::Dataset => vec![
             ("↵", "get"),
+            ("v", "preview"),
             ("␣", "tick"),
             ("b", "get all files"),
             ("esc", "back"),
@@ -892,6 +896,7 @@ fn draw_help(f: &mut Frame, app: &App, area: Rect) {
             ("␣", "tick or untick a file"),
             ("a", "tick or untick all"),
             ("b", "get every file"),
+            ("v", "look inside the selected file without getting it"),
             ("o", "show the dataset's page on the portal"),
         ],
     };
@@ -1263,6 +1268,7 @@ fn draw_downloads(f: &mut Frame, app: &App, area: Rect) {
             key_hints(
                 t,
                 &[
+                    ("v", "look inside"),
                     ("p", "pause"),
                     ("c", "cancel"),
                     ("r", "retry"),
@@ -1348,6 +1354,52 @@ fn draw_libraries(
                 t.dim(),
             )),
             key_hints(t, &[("esc", "close")]),
+        ]),
+        foot,
+    );
+}
+
+fn draw_preview(
+    f: &mut Frame,
+    app: &App,
+    area: Rect,
+    name: &str,
+    peek: &Load<pelickan_core::preview::Peek>,
+    scroll: u16,
+) {
+    let t = &app.theme;
+    let r = centered(
+        area,
+        area.width.saturating_sub(8).min(120),
+        area.height.saturating_sub(4),
+    );
+    f.render_widget(Clear, r);
+    let title = fmt::truncate_middle(name, r.width.saturating_sub(6) as usize);
+    let block = panel(t, &title, true);
+    let inner = block.inner(r);
+    f.render_widget(block, r);
+    let [body, foot] = Layout::vertical([Constraint::Min(1), Constraint::Length(2)]).areas(inner);
+    let w = body.width as usize;
+    let lines: Vec<Line> = match peek {
+        Load::Idle | Load::Loading => vec![Line::from(Span::styled(
+            format!("{} Looking inside… nothing is saved.", spinner(app)),
+            t.dim(),
+        ))],
+        Load::Failed(e) => vec![Line::from(Span::styled(
+            format!("Couldn't look inside: {e}."),
+            t.warn(),
+        ))],
+        Load::Ready(p) => crate::peek::lines(p, w)
+            .into_iter()
+            .map(|l| Line::from(Span::styled(l.text, if l.note { t.dim() } else { t.text() })))
+            .collect(),
+    };
+    let max = (lines.len() as u16).saturating_sub(body.height);
+    f.render_widget(Paragraph::new(lines).scroll((scroll.min(max), 0)), body);
+    f.render_widget(
+        Paragraph::new(vec![
+            Line::from(Span::styled("─".repeat(w), t.faint())),
+            key_hints(t, &[("j k", "scroll"), ("r", "again"), ("esc", "close")]),
         ]),
         foot,
     );

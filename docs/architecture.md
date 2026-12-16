@@ -134,6 +134,8 @@ Each previewer in the core returns a structured model: document, table, image, f
 | Tree (ZIP and other archives) | Expandable tree | Indented listing |
 | Text, hex | Wrapped text; hex dump for unknown formats | Same |
 
+As built (0.3.5): `pelickan_core::preview` lists a dataset's files and looks inside one without saving it. It reads by range request: a ZIP's central directory from the end of the file (ZIP64 too), so a large archive's contents cost a few small requests; the first 64 KiB of a file to sniff its type and show a CSV or TSV as a table or text as lines; an image whole if it is 8 MiB or less, for the app to show; a PDF's header for its version and page count. A host that ignores ranges is read only for files up to 8 MiB. Every request goes through the site's host rules (`fetch::resolve`), with the portal session where one is set, and gives up after 45 seconds. It returns `Peek` (archive, table, text, image, pdf, other), which the app draws in a sheet that opens when a search result is tapped, and the TUI (`v` on a dataset page) and `pelickan preview` draw as text. `peek_file` reads a file on disk the same way, for finished downloads: tapping one in the app's Activity list, `v` in the TUI's downloads panel, or `pelickan preview <path>`. PDF pages, XLSX sheets as tables, DOCX text, maps and LAS are not built yet; an XLSX or DOCX shows the files inside it.
+
 Previewers run off the UI thread with size and time caps and no network access of their own, so a malformed file cannot stall or crash the app. The Rust crates for PDF text, DOCX, XLSX, shapefile, GeoTIFF and LAS parsing are a TODO; none has been evaluated. PDF page rendering in the webview assumes PDF.js, which is **not verified** in the mobile webviews.
 
 ## Map and spatial preview

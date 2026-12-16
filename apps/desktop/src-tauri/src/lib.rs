@@ -74,6 +74,8 @@ struct AppState {
     update: Arc<Mutex<Option<pelickan_core::update::Update>>>,
     /// Library moves, by library id. One runs at a time.
     moves: Arc<Mutex<HashMap<String, MoveState>>>,
+    /// The dataset open in the preview sheet: (portal, name, dataset).
+    open_dataset: Mutex<Option<(String, String, pelickan_core::Dataset)>>,
 }
 
 fn now_secs() -> u64 {
@@ -181,6 +183,150 @@ async fn search(portal: String, text: String, collection: Option<String>) -> Res
         count: res.count,
         hits,
     })
+}
+
+#[derive(Serialize)]
+struct DatasetOut {
+    title: String,
+    organization: Option<String>,
+    notes: Option<String>,
+    modified: Option<String>,
+    licence: Option<String>,
+    files: Vec<pelickan_core::preview::FileInfo>,
+}
+
+/// The site, its file policy and the dataset, fetched once per sheet.
+async fn open_dataset(
+    state: &AppState,
+    portal: &str,
+    id: &str,
+) -> Result<(Site, pelickan_core::fetch::SitePolicy, pelickan_core::Dataset), String> {
+    let template = registry::bundled(portal).ok_or_else(|| format!("unknown portal {portal}"))?;
+    let site = Site::new(template);
+    let approved = runner::site_for(&data_dir(), &site.template.id)
+        .map(|(_, a)| a)
+        .unwrap_or_default();
+    let policy = pelickan_core::fetch::SitePolicy::from_template(&site.template, &approved);
+    let cached = state
+        .open_dataset
+        .lock()
+        .expect("dataset lock")
+        .as_ref()
+        .filter(|(p, n, _)| p == portal && n == id)
+        .map(|(_, _, d)| d.clone());
+    let d = match cached {
+        Some(d) => d,
+        None => {
+            let d = site.dataset(id).await.map_err(|e| e.to_string())?;
+            *state.open_dataset.lock().expect("dataset lock") = Some((portal.into(), id.into(), d.clone()));
+            d
+        }
+    };
+    Ok((site, policy, d))
+}
+
+/// One dataset and its files, for the preview sheet a search result opens.
+#[tauri::command]
+async fn dataset(
+    state: tauri::State<'_, AppState>,
+    portal: String,
+    id: String,
+) -> Result<DatasetOut, String> {
+    // A new sheet reads the portal afresh.
+    *state.open_dataset.lock().expect("dataset lock") = None;
+    let (site, policy, d) = open_dataset(&state, &portal, &id).await?;
+    Ok(DatasetOut {
+        title: d.title().to_string(),
+        organization: d.organization().map(str::to_string),
+        notes: d.notes().map(|n| pelickan_core::ckan::cap_text(n.trim(), 1200).0),
+        modified: d.modified().map(|m| m.chars().take(10).collect()),
+        licence: d.licence().map(str::to_string),
+        files: pelickan_core::preview::files(&site, &d, &policy),
+    })
+}
+
+#[derive(Serialize)]
+struct PeekOut {
+    #[serde(flatten)]
+    peek: pelickan_core::preview::Peek,
+    /// For an image small enough to show: a data: URL.
+    src: Option<String>,
+}
+
+/// Look inside one file of the open dataset without downloading it.
+#[tauri::command]
+async fn peek(
+    state: tauri::State<'_, AppState>,
+    portal: String,
+    id: String,
+    index: usize,
+) -> Result<PeekOut, String> {
+    let (site, policy, d) = open_dataset(&state, &portal, &id).await?;
+    let client = pelickan_core::fetch::client();
+    let session = ops::session_for(&site, &pelickan_core::store::Sessions::new(&data_dir()));
+    let p = pelickan_core::preview::peek_resource(&client, &site, &d, index, &policy, session.as_ref())
+        .await
+        .map_err(|e| e.to_string())?;
+    let src = match &p {
+        pelickan_core::preview::Peek::Image { mime, data, .. } if !data.is_empty() => {
+            Some(format!("data:{mime};base64,{}", base64(data)))
+        }
+        _ => None,
+    };
+    Ok(PeekOut { peek: p, src })
+}
+
+/// Look inside a file Pelickan has downloaded (a done row in Activity).
+#[tauri::command]
+async fn peek_job(id: i64) -> Result<PeekOut, String> {
+    let dest = {
+        let q = Queue::open(&data_dir()).map_err(|e| e.to_string())?;
+        let all = q.list(None, &[JobState::Done]).map_err(|e| e.to_string())?;
+        all.into_iter()
+            .find(|j| j.id == id && j.state == JobState::Done)
+            .map(|j| j.dest)
+            .ok_or("that file isn't downloaded")?
+    };
+    if !dest.is_file() {
+        return Err("the file isn't in its folder any more. Was it moved, or is the drive unplugged?".into());
+    }
+    let p = pelickan_core::preview::peek_file(&dest)
+        .await
+        .map_err(|e| e.to_string())?;
+    let src = match &p {
+        pelickan_core::preview::Peek::Image { mime, data, .. } if !data.is_empty() => {
+            Some(format!("data:{mime};base64,{}", base64(data)))
+        }
+        _ => None,
+    };
+    Ok(PeekOut { peek: p, src })
+}
+
+/// Open the dataset's own page on the portal in the browser.
+#[tauri::command]
+async fn open_dataset_page(
+    state: tauri::State<'_, AppState>,
+    portal: String,
+    id: String,
+) -> Result<(), String> {
+    let (site, _, d) = open_dataset(&state, &portal, &id).await?;
+    pelickan_core::feedback::open_in_browser(&site.dataset_page(&d))
+}
+
+fn base64(b: &[u8]) -> String {
+    const A: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity(b.len().div_ceil(3) * 4);
+    for c in b.chunks(3) {
+        let n = (c[0] as u32) << 16 | (*c.get(1).unwrap_or(&0) as u32) << 8 | *c.get(2).unwrap_or(&0) as u32;
+        for i in 0..4 {
+            if i <= c.len() {
+                out.push(A[(n >> (18 - 6 * i) & 63) as usize] as char);
+            } else {
+                out.push('=');
+            }
+        }
+    }
+    out
 }
 
 #[derive(Serialize)]
@@ -1001,6 +1147,10 @@ pub fn run() {
             collections,
             portal_stats,
             search,
+            peek_job,
+            dataset,
+            peek,
+            open_dataset_page,
             plan,
             plan_progress,
             default_dest,

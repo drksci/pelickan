@@ -3,6 +3,8 @@ name: Android test build
 # Builds an arm64 debug APK (signed with a stable debug keystore so testers can
 # update in place) and sends it to Firebase App Distribution. Tags also attach
 # the APK to the tag's GitHub release once the release workflow has created it. See docs/android-releases.md for secrets.
+# Pull requests that touch the app only build the APK, so Android-only code is
+# checked before it merges; nothing goes to testers from a pull request.
 
 on:
   push:
@@ -13,6 +15,11 @@ on:
       - "templates/**"
       - ".github/workflows/android.yml"
     tags: ["v*"]
+  pull_request:
+    paths:
+      - "apps/desktop/**"
+      - "crates/**"
+      - ".github/workflows/android.yml"
   workflow_dispatch:
 
 concurrency:
@@ -72,6 +79,10 @@ jobs:
           VC=$(( 1000 + GITHUB_RUN_NUMBER ))
           npm ci
           npm run tauri -- android init --ci
+          # Pelickan's own activity keeps the page clear of the status bar.
+          MAIN=$(find src-tauri/gen/android -name MainActivity.kt | head -n1)
+          if [ -z "$MAIN" ]; then echo "::error::android init made no MainActivity.kt"; exit 1; fi
+          cp src-tauri/android/MainActivity.kt "$MAIN"
           npm run tauri -- android build --apk --debug --target aarch64 \
             --config "{\"bundle\":{\"android\":{\"versionCode\":$VC}}}"
           APK=$(find src-tauri/gen/android -name '*.apk' -path '*debug*' | head -n1)
@@ -86,7 +97,7 @@ jobs:
           retention-days: 14
 
       - name: Distribute via Firebase App Distribution
-        if: env.FIREBASE_APP_ID != '' && env.FIREBASE_SERVICE_ACCOUNT != ''
+        if: github.event_name != 'pull_request' && env.FIREBASE_APP_ID != '' && env.FIREBASE_SERVICE_ACCOUNT != ''
         uses: wzieba/Firebase-Distribution-Github-Action@v1
         with:
           appId: ${{ secrets.FIREBASE_APP_ID }}
