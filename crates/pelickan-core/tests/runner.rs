@@ -181,7 +181,7 @@ async fn drain(w: &World, parallel: usize) -> Vec<runner::RunEnd> {
         )
         .await
         .unwrap();
-        ends.push(end);
+        ends.push(end.clone());
         if count(w, JobState::Queued) == 0 {
             break;
         }

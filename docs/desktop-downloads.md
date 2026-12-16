@@ -16,6 +16,17 @@ The app checks GitHub for a new release when it starts and every six hours, and 
 
 On a long download the portal may ask Pelickan to slow down, or the connection may drop. Pelickan then waits and carries on by itself; **Activity** says when it will try next, and **Try now** tries straight away. Leave Pelickan open while it waits.
 
+Before a big get, the plan card says how much it needs and how much is free on the drive you picked. If the drive gets nearly full, Pelickan pauses rather than fill it, says how much is free, and carries on by itself once there is room.
+
+### Libraries: moving a download to another drive
+
+Each folder you download into shows under **Libraries** in **Activity**, with how many files are done and how much room its drive has. To move one, say to a bigger drive, choose **Move…**, pick the drive or folder, and confirm. Pelickan finishes the files it is in the middle of, moves everything, and carries on in the new place. Nothing you already have is downloaded again. Don't move the folder yourself in Finder or File Explorer while Pelickan is running; if you already did, choose **Find it…** on the library and show Pelickan where it is now.
+
+**Stop getting the rest** drops the files not downloaded yet; **Remove from Pelickan** forgets the library. Neither deletes anything on your drive.
+
+![A library paused on a nearly full drive](images/desktop-library-paused.png)
+![Moving it to another drive](images/desktop-library-moving.png)
+
 ## Sending a log with a bug report
 
 Press **open the log folder** at the bottom of the window. Attach `requests.log` and `queue.db` from that folder, with a screenshot of **Activity**. Neither holds passwords or cookies. The folder is:

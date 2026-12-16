@@ -312,7 +312,7 @@ pub async fn resolve(
     Err(FetchError::BadRedirect(format!("more than {MAX_HOPS} redirects")))
 }
 
-fn part_path(dest: &Path) -> PathBuf {
+pub fn part_path(dest: &Path) -> PathBuf {
     let mut p = dest.as_os_str().to_owned();
     p.push(".part");
     PathBuf::from(p)

@@ -50,6 +50,7 @@ pub fn draw(f: &mut Frame, app: &mut App) {
         Some(Overlay::AllowHost { host, jobs }) => draw_allow_host(f, app, area, &host, jobs.len()),
         Some(Overlay::Planning { page, pages }) => draw_planning(f, app, area, page, pages),
         Some(Overlay::ConfirmBulk(plan)) => draw_confirm_bulk(f, app, area, &plan),
+        Some(Overlay::Libraries(rows)) => draw_libraries(f, app, area, &rows),
         None => {}
     }
     draw_toast(f, app, area);
@@ -245,6 +246,14 @@ fn activity_text(app: &App) -> Option<(String, bool)> {
     let running = count(|s| matches!(s, DlStatus::Running));
     let queued = count(|s| matches!(s, DlStatus::Queued));
     let waiting = count(|s| matches!(s, DlStatus::NeedsPerson | DlStatus::NewHost(_)));
+    let full = count(|s| matches!(s, DlStatus::NoSpace));
+    if app.space.is_some() && full > 0 {
+        let mut text = format!("drive nearly full · {full} waiting");
+        if running > 0 {
+            text = format!("{} {running} running · {text}", spinner(app));
+        }
+        return Some((text, true));
+    }
     if running + queued > 0 {
         let mut text = format!("{} {running} running · {queued} queued", spinner(app));
         if waiting > 0 {
@@ -754,6 +763,8 @@ fn draw_dataset(f: &mut Frame, app: &App, area: Rect) {
             Some(DlStatus::NewHost(_)) => mark("new host", t.warn()),
             Some(DlStatus::Failed(_)) => mark("failed", t.bad()),
             Some(DlStatus::Paused) => mark("paused", t.dim()),
+            Some(DlStatus::NoSpace) => mark("drive full", t.warn()),
+            Some(DlStatus::Held(_)) => mark("held", t.warn()),
             Some(DlStatus::Cancelled) | None => Span::raw(""),
         };
         let fmt_s = r.format().unwrap_or("—").to_ascii_uppercase();
@@ -861,6 +872,7 @@ fn draw_help(f: &mut Frame, app: &App, area: Rect) {
         ("↑ ↓  j k", "move (PgUp PgDn Home End jump)"),
         ("/", "search the site, or within a list"),
         ("t", "activity"),
+        ("L", "libraries: download folders and their free space"),
         ("f", "send feedback (opens a prefilled GitHub issue)"),
         ("?", "this help"),
         ("q  ctrl-c", "quit"),
@@ -994,7 +1006,9 @@ fn draw_downloads(f: &mut Frame, app: &App, area: Rect) {
         .iter()
         .filter(|d| d.status == DlStatus::NeedsPerson)
         .collect();
-    let want = (app.downloads.len() as u16).max(1) + 13 + if waiting.is_empty() { 0 } else { 4 };
+    let banner = app.space.as_ref().map(super::space_text);
+    let banner_h: u16 = if banner.is_some() { 2 } else { 0 };
+    let want = (app.downloads.len() as u16).max(1) + 13 + banner_h + if waiting.is_empty() { 0 } else { 4 };
     let r = centered(
         area,
         area.width.saturating_sub(8).min(110),
@@ -1038,8 +1052,9 @@ fn draw_downloads(f: &mut Frame, app: &App, area: Rect) {
         summary.push(Span::styled(speed, t.text()));
         summary.push(Span::styled(spark, Style::default().fg(t.soft)));
     }
-    let [top, warn_area, list, foot] = Layout::vertical([
+    let [top, banner_area, warn_area, list, foot] = Layout::vertical([
         Constraint::Length(2),
+        Constraint::Length(banner_h),
         Constraint::Length(if waiting.is_empty() { 0 } else { 4 }),
         Constraint::Min(1),
         Constraint::Length(4),
@@ -1052,6 +1067,20 @@ fn draw_downloads(f: &mut Frame, app: &App, area: Rect) {
         ]),
         top,
     );
+
+    // Paused for space: one line, with the numbers and what to do.
+    if let Some(text) = banner {
+        f.render_widget(
+            Paragraph::new(Line::from(vec![
+                Span::styled("⚠ ", t.warn()),
+                Span::styled(fmt::truncate(&text, w.saturating_sub(2)), t.warn()),
+            ])),
+            Rect {
+                height: 1,
+                ..banner_area
+            },
+        );
+    }
 
     // The portal wants a person: say so in an amber box, with what to do.
     if let Some(first) = waiting.first() {
@@ -1118,13 +1147,21 @@ fn draw_downloads(f: &mut Frame, app: &App, area: Rect) {
             DlStatus::NeedsPerson | DlStatus::NewHost(_) => ("!", t.warn()),
             DlStatus::Queued => ("·", t.faint()),
             DlStatus::Paused => ("‖", t.dim()),
+            DlStatus::NoSpace | DlStatus::Held(_) => ("‖", t.warn()),
             DlStatus::Cancelled => ("–", t.faint()),
         };
         let name_style = match (&d.status, sel) {
             (_, true) => t.selected(),
             (DlStatus::Failed(_), _) => t.bad(),
             (DlStatus::Running, _) => t.title(),
-            (DlStatus::Queued | DlStatus::Paused | DlStatus::Cancelled, _) => t.dim(),
+            (
+                DlStatus::Queued
+                | DlStatus::Paused
+                | DlStatus::Cancelled
+                | DlStatus::NoSpace
+                | DlStatus::Held(_),
+                _,
+            ) => t.dim(),
             _ => t.text(),
         };
         let mut spans = vec![
@@ -1190,6 +1227,8 @@ fn draw_downloads(f: &mut Frame, app: &App, area: Rect) {
             DlStatus::NewHost(h) => spans.push(Span::styled(format!("not allowed: {h}"), t.warn())),
             DlStatus::Failed(e) => spans.push(Span::styled(format!("failed: {e}"), t.bad())),
             DlStatus::Paused => spans.push(Span::styled("paused · p to carry on", t.dim())),
+            DlStatus::NoSpace => spans.push(Span::styled("paused · drive nearly full", t.warn())),
+            DlStatus::Held(why) => spans.push(Span::styled(format!("held: {why}"), t.warn())),
             DlStatus::Cancelled => spans.push(Span::styled("cancelled", t.faint())),
         }
         entries.push((Some(pos), row(t, spans, sel, w)));
@@ -1231,6 +1270,84 @@ fn draw_downloads(f: &mut Frame, app: &App, area: Rect) {
                     ("esc", "close"),
                 ],
             ),
+        ]),
+        foot,
+    );
+}
+
+/// The folders Pelickan downloads into, read-only: how far along each is
+/// and how its drive is doing. Moving one is `pelickan library move`.
+fn draw_libraries(
+    f: &mut Frame,
+    app: &App,
+    area: Rect,
+    rows: &[(pelickan_core::library::Library, pelickan_core::library::Stats)],
+) {
+    use crate::cli::LibStatus;
+    let t = &app.theme;
+    let want = (rows.len() as u16).max(1) * 2 + 7;
+    let r = centered(
+        area,
+        area.width.saturating_sub(8).min(110),
+        want.min(area.height.saturating_sub(4)),
+    );
+    f.render_widget(Clear, r);
+    let block = panel(t, "Libraries", true);
+    let inner = block.inner(r);
+    f.render_widget(block, r);
+    let w = inner.width as usize;
+    let [list, foot] = Layout::vertical([Constraint::Min(1), Constraint::Length(3)]).areas(inner);
+    let mut lines = Vec::new();
+    if rows.is_empty() {
+        lines.push(Line::from(Span::styled(
+            "No libraries yet. A download makes one in the download folder.",
+            t.dim(),
+        )));
+    }
+    let name_w = (w / 4).max(12);
+    for (l, s) in rows {
+        let status = LibStatus::of(l, s);
+        let status_style = match status {
+            LibStatus::Ok => t.good(),
+            LibStatus::NearlyFull | LibStatus::MoveUnfinished => t.warn(),
+            LibStatus::NotConnected => t.bad(),
+        };
+        lines.push(Line::from(vec![
+            Span::styled(format!("{:<name_w$} ", fmt::truncate(&l.name, name_w)), t.title()),
+            Span::styled(
+                format!(
+                    "{:>13} files  ",
+                    format!("{}/{}", fmt::count(s.done), fmt::count(s.files))
+                ),
+                t.text(),
+            ),
+            Span::styled(format!("{:>10}  ", fmt::bytes(s.bytes_done)), t.text()),
+            Span::styled(
+                format!(
+                    "{:>10} free  ",
+                    s.free.map(fmt::bytes).unwrap_or_else(|| "—".into())
+                ),
+                t.dim(),
+            ),
+            Span::styled(status.text(), status_style),
+        ]));
+        lines.push(Line::from(Span::styled(
+            format!(
+                "  {}",
+                fmt::truncate(&l.path.display().to_string(), w.saturating_sub(2))
+            ),
+            t.faint(),
+        )));
+    }
+    f.render_widget(Paragraph::new(lines), list);
+    f.render_widget(
+        Paragraph::new(vec![
+            Line::from(Span::styled("─".repeat(w), t.faint())),
+            Line::from(Span::styled(
+                "Move, find, stop or forget one with `pelickan library` in a terminal.",
+                t.dim(),
+            )),
+            key_hints(t, &[("esc", "close")]),
         ]),
         foot,
     );

@@ -70,6 +70,7 @@ pub fn state_of(o: &Outcome) -> (JobState, Option<String>) {
         Outcome::NewHost { rule } => (JobState::BlockedHost, Some(rule.clone())),
         Outcome::Unavailable { status } => (JobState::Failed, Some(format!("HTTP {status}"))),
         Outcome::NoLink => (JobState::Failed, Some("no link".into())),
+        Outcome::NoSpace(_) | Outcome::Held(_) => (JobState::Queued, None),
         Outcome::Busy(e) | Outcome::Failed(e) => (JobState::Failed, Some(e.clone())),
     }
 }
@@ -218,6 +219,12 @@ pub enum Outcome {
     /// after a few quick retries. Worth trying again later, not a fault of
     /// the file.
     Busy(String),
+    /// The drive would not keep its spare room with this file on it (or
+    /// writing failed because it is full). The file waits in the queue.
+    NoSpace(crate::space::Short),
+    /// The file's library is moving, or its drive is not connected. The
+    /// file waits in the queue.
+    Held(String),
     Failed(String),
 }
 
@@ -258,6 +265,17 @@ pub async fn run_job(
     if job.dest.exists() {
         return Outcome::AlreadyThere;
     }
+    if let Some(h) = crate::library::guard(&job.dest) {
+        return Outcome::Held(h.to_string());
+    }
+    let have = std::fs::metadata(fetch::part_path(&job.dest))
+        .map(|m| m.len())
+        .unwrap_or(0);
+    let need = job.size.map(|s| s.bytes()).unwrap_or(0).saturating_sub(have);
+    if let Err(short) = crate::space::check(&job.dest, need) {
+        return Outcome::NoSpace(short);
+    }
+    let _active = crate::library::active(&job.dest);
     match fetch::get_with_retry(
         client,
         policy,
@@ -282,6 +300,16 @@ pub async fn run_job(
         }
         Err(e @ (FetchError::Http(_) | FetchError::Status { .. })) if fetch::is_transient(&e) => {
             Outcome::Busy(fetch::redact_urls(&e.to_string()))
+        }
+        Err(FetchError::Io(e)) if crate::space::is_disk_full(&e) => {
+            let free = crate::space::free(&job.dest).unwrap_or(0);
+            let total = crate::space::total(&job.dest).unwrap_or(0);
+            Outcome::NoSpace(crate::space::Short {
+                need,
+                free,
+                reserve: crate::space::reserve(total),
+                at: job.dest.parent().unwrap_or(&job.dest).to_path_buf(),
+            })
         }
         Err(e) => Outcome::Failed(fetch::redact_urls(&e.to_string())),
     }

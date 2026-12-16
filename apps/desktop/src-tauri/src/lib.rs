@@ -3,15 +3,17 @@
 //! this file only exposes it to the UI and starts background work.
 
 use std::collections::{HashMap, HashSet};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use pelickan_core::crash;
+use pelickan_core::library::{self, Libraries, Library, MoveStep, Stats};
 use pelickan_core::ops::{self, BulkQuery, FileJob};
 use pelickan_core::queue::{JobState, Queue};
 use pelickan_core::registry;
 use pelickan_core::runner::{self, Live};
+use pelickan_core::space::{self, Short};
 use pelickan_core::store::Dirs;
 use pelickan_core::watch::{self, Watch, Watches};
 use pelickan_core::{DatasetQuery, Site};
@@ -35,11 +37,27 @@ struct StoredPlan {
 /// A site whose run paused and is waiting to try again on its own.
 #[derive(Clone, Serialize)]
 struct Waiting {
-    /// "check" (the portal asked to slow down) or "busy" (server busy or
-    /// connection down).
+    /// "check" (the portal asked to slow down), "busy" (server busy or
+    /// connection down) or "space" (the drive is nearly full).
     reason: &'static str,
     /// When the next try starts, in seconds since 1970.
     until: u64,
+    /// For "space": how much is free and how much Pelickan keeps spare.
+    space: Option<Short>,
+    /// For "space": the library whose drive is full, so it can be moved.
+    library: Option<String>,
+}
+
+/// A library move under way, or one that ended with something to say.
+#[derive(Clone, Default, Serialize)]
+struct MoveState {
+    running: bool,
+    /// What it is doing now.
+    step: Option<MoveStep>,
+    /// Why it stopped, in plain words.
+    error: Option<String>,
+    /// Something worth knowing after it finished.
+    note: Option<String>,
 }
 
 #[derive(Default)]
@@ -54,6 +72,8 @@ struct AppState {
     wake: Arc<AtomicBool>,
     /// A newer release with this system's installer, if GitHub has one.
     update: Arc<Mutex<Option<pelickan_core::update::Update>>>,
+    /// Library moves, by library id. One runs at a time.
+    moves: Arc<Mutex<HashMap<String, MoveState>>>,
 }
 
 fn now_secs() -> u64 {
@@ -167,6 +187,10 @@ async fn search(portal: String, text: String, collection: Option<String>) -> Res
 struct TypeCount {
     ext: String,
     count: u64,
+    /// Known sizes added up.
+    bytes: u64,
+    /// Files of this type whose size is not listed.
+    unknown: u64,
 }
 
 #[derive(Serialize)]
@@ -223,7 +247,15 @@ async fn plan(
         unknown: jobs.iter().filter(|j| j.size.is_none()).count() as u64,
         types: runner::types_of(&jobs)
             .into_iter()
-            .map(|(ext, count)| TypeCount { ext, count })
+            .map(|(ext, count)| {
+                let of = || jobs.iter().filter(|j| runner::ext_of(&j.label) == ext);
+                TypeCount {
+                    bytes: of().filter_map(|j| j.size.map(|s| s.bytes())).sum(),
+                    unknown: of().filter(|j| j.size.is_none()).count() as u64,
+                    ext,
+                    count,
+                }
+            })
             .collect(),
         dest: default_dest(),
     };
@@ -257,6 +289,18 @@ async fn portal_stats(portal: String) -> Result<Vec<String>, String> {
 #[tauri::command]
 fn default_dest() -> String {
     Dirs::resolve(None, None).downloads.display().to_string()
+}
+
+/// How `need` bytes fit the drive that holds `dest`, for the plan card.
+#[tauri::command]
+fn space_fit(dest: String, need: u64) -> space::Fit {
+    space::fit(Path::new(&dest), need)
+}
+
+/// Whether this system has a folder picker (Android and iOS do not).
+#[tauri::command]
+fn can_pick_folder() -> bool {
+    cfg!(not(any(target_os = "android", target_os = "ios")))
 }
 
 #[cfg(not(any(target_os = "android", target_os = "ios")))]
@@ -315,6 +359,10 @@ async fn start(
     runner::rebase(&mut jobs, &p.placeholder, &dest);
     let jobs = runner::keep_types(jobs, &exts);
     let data = data_dir();
+    // The folder becomes a library (or joins the one it is in). It is made
+    // now: a library whose folder is not there is held as unplugged.
+    std::fs::create_dir_all(&dest).map_err(|e| format!("can't make the folder {}: {e}", dest.display()))?;
+    Libraries::open(&data).add(&dest).map_err(|e| e.to_string())?;
     let n = runner::enqueue(&data, &p.site_id, &jobs)?;
     if follow {
         let name = match (&p.collection, p.text.is_empty()) {
@@ -408,20 +456,32 @@ fn kick(app: &tauri::AppHandle, site_id: &str) {
                 break;
             }
             // The portal asked to slow down, or the server or connection is
-            // down: wait (longer each time), then carry on by itself. What is
-            // on disk stays; only the rest is fetched.
+            // down: wait (longer each time), then carry on by itself. A full
+            // drive is looked at again every minute. What is on disk stays;
+            // only the rest is fetched.
             if let Some(pause) = end.pause {
-                let wait = runner::pause_wait(waits);
-                waits += 1;
-                let until = now_secs() + wait.as_secs();
-                let reason = match pause {
-                    runner::Pause::Check => "check",
-                    runner::Pause::Busy => "busy",
+                let (reason, wait) = match pause {
+                    runner::Pause::Check => ("check", runner::pause_wait(waits)),
+                    runner::Pause::Busy => ("busy", runner::pause_wait(waits)),
+                    runner::Pause::Space => ("space", runner::SPACE_RECHECK),
                 };
-                waiting
-                    .lock()
-                    .expect("waiting lock")
-                    .insert(site_id.clone(), Waiting { reason, until });
+                if reason != "space" {
+                    waits += 1;
+                }
+                let until = now_secs() + wait.as_secs();
+                let library = end
+                    .space
+                    .as_ref()
+                    .and_then(|s| Libraries::open(&data).containing(&s.at).map(|l| l.id.clone()));
+                waiting.lock().expect("waiting lock").insert(
+                    site_id.clone(),
+                    Waiting {
+                        reason,
+                        until,
+                        space: end.space,
+                        library,
+                    },
+                );
                 wake.store(false, Ordering::SeqCst);
                 while now_secs() < until && !wake.load(Ordering::SeqCst) {
                     tokio::time::sleep(std::time::Duration::from_secs(1)).await;
@@ -490,6 +550,16 @@ struct ActivityOut {
     folder: Option<String>,
     /// Set while a paused run waits to try again.
     waiting: Option<Waiting>,
+    libraries: Vec<LibOut>,
+}
+
+#[derive(Serialize)]
+struct LibOut {
+    #[serde(flatten)]
+    lib: Library,
+    stats: Stats,
+    /// A move under way, or one that ended with something to say.
+    moving: Option<MoveState>,
 }
 
 /// Everything the Activity view shows.
@@ -569,7 +639,18 @@ fn activity(state: tauri::State<'_, AppState>) -> Result<ActivityOut, String> {
         .values()
         .min_by_key(|w| w.until)
         .cloned();
+    let moves = state.moves.lock().expect("moves lock").clone();
+    let libraries = Libraries::open(&data)
+        .stats(&all)
+        .into_iter()
+        .map(|(lib, stats)| LibOut {
+            moving: moves.get(&lib.id).cloned(),
+            lib,
+            stats,
+        })
+        .collect();
     Ok(ActivityOut {
+        libraries,
         counts: c,
         running: live.len(),
         bytes_done: done_b,
@@ -633,6 +714,167 @@ fn stop_update_checks(state: tauri::State<'_, AppState>) -> Result<(), String> {
 fn open_folder(path: String) -> Result<(), String> {
     std::fs::create_dir_all(&path).map_err(|e| e.to_string())?;
     pelickan_core::feedback::open_in_browser(&path)
+}
+
+/// Give a library to every queued or finished file that has none: queues
+/// from before libraries, and files queued while a move rewrote the list.
+fn adopt_all(data: &Path) {
+    let Ok(jobs) = Queue::open(data).and_then(|q| q.list(None, &[])) else {
+        return;
+    };
+    let sites: HashSet<&str> = jobs.iter().map(|j| j.site_id.as_str()).collect();
+    let depth: HashMap<&str, usize> = sites
+        .into_iter()
+        .map(|id| {
+            let d = runner::site_for(data, id)
+                .map(|(s, _)| library::layout_depth(&s.template))
+                .unwrap_or(4);
+            (id, d)
+        })
+        .collect();
+    let mut libs = Libraries::open(data);
+    let _ = libs.adopt(&jobs, &|id| depth.get(id).copied().unwrap_or(4));
+    // An older queue that never got a file has no folder yet. Make it when
+    // its drive is there, so the library is not held as unplugged.
+    for (l, s) in libs.stats(&jobs) {
+        if s.missing && s.done == 0 && l.path.parent().is_some_and(Path::exists) {
+            let _ = std::fs::create_dir_all(&l.path);
+        }
+    }
+}
+
+const A_MOVE_RUNS: &str = "A library is moving. Try again when it has finished.";
+
+fn no_move(state: &AppState) -> Result<(), String> {
+    if state
+        .moves
+        .lock()
+        .expect("moves lock")
+        .values()
+        .any(|m| m.running)
+    {
+        return Err(A_MOVE_RUNS.into());
+    }
+    Ok(())
+}
+
+/// Move a library into the folder `into` (it keeps its name there), or
+/// finish a move that was cut short (`into` left out). Runs in the
+/// background; the library's card shows how far it is.
+#[tauri::command]
+fn library_move(
+    app: tauri::AppHandle,
+    state: tauri::State<'_, AppState>,
+    id: String,
+    into: Option<String>,
+) -> Result<(), String> {
+    let moves = state.moves.clone();
+    {
+        let mut m = moves.lock().expect("moves lock");
+        if m.values().any(|s| s.running) {
+            return Err(A_MOVE_RUNS.into());
+        }
+        let running = MoveState {
+            running: true,
+            ..Default::default()
+        };
+        m.insert(id.clone(), running);
+    }
+    let wake = state.wake.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let data = data_dir();
+        let into = into.map(PathBuf::from).unwrap_or_default();
+        let mut step = |s: MoveStep| {
+            if let Some(m) = moves.lock().expect("moves lock").get_mut(&id) {
+                m.step = Some(s);
+            }
+        };
+        let end = match Libraries::open(&data).move_to(&id, &into, &mut step) {
+            Ok(m) if m.kept.is_empty() => None,
+            Ok(m) => Some(MoveState {
+                note: Some(format!(
+                    "{} {} stayed in the old folder: a different file with the same name was already in the new one.",
+                    m.kept.len(),
+                    if m.kept.len() == 1 { "file" } else { "files" }
+                )),
+                ..Default::default()
+            }),
+            Err(e) => Some(MoveState {
+                error: Some(e.to_string()),
+                ..Default::default()
+            }),
+        };
+        {
+            let mut m = moves.lock().expect("moves lock");
+            match end {
+                Some(s) => m.insert(id.clone(), s),
+                None => m.remove(&id),
+            };
+        }
+        // A get started during the move may have been left out of the list.
+        adopt_all(&data);
+        wake.store(true, Ordering::SeqCst);
+        kick_all(&app);
+    });
+    Ok(())
+}
+
+/// The library's folder is somewhere else now (moved by hand, or the drive
+/// came back under another name): point it at `folder`.
+#[tauri::command]
+async fn library_relink(
+    app: tauri::AppHandle,
+    state: tauri::State<'_, AppState>,
+    id: String,
+    folder: String,
+) -> Result<u64, String> {
+    no_move(&state)?;
+    let found = tauri::async_runtime::spawn_blocking(move || {
+        Libraries::open(&data_dir())
+            .relink(&id, Path::new(&folder))
+            .map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())??;
+    state.wake.store(true, Ordering::SeqCst);
+    kick_all(&app);
+    Ok(found)
+}
+
+/// `what`: "open" (the folder), "forget_rest" (stop getting the files not
+/// yet downloaded), "forget" (remove the library from Pelickan; files on
+/// disk stay), or "dismiss" (clear a finished move's message).
+#[tauri::command]
+async fn library_set(state: tauri::State<'_, AppState>, id: String, what: String) -> Result<u64, String> {
+    let data = data_dir();
+    match what.as_str() {
+        "dismiss" => {
+            state.moves.lock().expect("moves lock").remove(&id);
+            return Ok(0);
+        }
+        "open" => {
+            let libs = Libraries::open(&data);
+            let l = libs.find(&id).ok_or("Pelickan no longer has this library.")?;
+            if !l.path.exists() {
+                return Err("Can't find this folder. Is the drive plugged in?".into());
+            }
+            pelickan_core::feedback::open_in_browser(&l.path.display().to_string())?;
+            return Ok(0);
+        }
+        "forget_rest" | "forget" => no_move(&state)?,
+        _ => return Err("unknown change".into()),
+    }
+    let n = tauri::async_runtime::spawn_blocking(move || {
+        let mut libs = Libraries::open(&data);
+        match what.as_str() {
+            "forget" => libs.forget(&id),
+            _ => libs.forget_rest(&id),
+        }
+        .map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())??;
+    Ok(n as u64)
 }
 
 /// `what`: "notify", "get_new", "paused" (toggled to `on`), "seen" (clears the
@@ -737,6 +979,9 @@ pub fn run() {
                 }
             });
             let _ = runner::requeue_paused(&data_dir());
+            // Queues from before libraries get theirs, so nobody has to
+            // set anything up to see and move their downloads.
+            adopt_all(&data_dir());
             kick_all(&handle);
             tauri::async_runtime::spawn(async move {
                 loop {
@@ -759,7 +1004,12 @@ pub fn run() {
             plan,
             plan_progress,
             default_dest,
+            space_fit,
+            can_pick_folder,
             pick_folder,
+            library_move,
+            library_relink,
+            library_set,
             start,
             activity,
             retry,

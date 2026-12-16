@@ -16,8 +16,10 @@ Terms used in these docs. The app itself avoids most of them on screen ([Product
 | **GSQ** | Geological Survey of Queensland, whose portal is Pelickan's first target |
 | **Get** | Pelickan's verb for downloading: a file, a dataset or a collection. Key `g` |
 | **Hosts** | The hostnames a template allows the app to contact for a site |
+| **Library** | A folder Pelickan downloads into, with its queued and finished files. Shown with its progress and free space, and can be moved to another drive without downloading again |
 | **Mirror** | Keep a collection's files in sync with a local folder |
 | **Preflight** | The check before a large get: count, size, free space, new hosts |
+| **Spare room** | Space Pelickan leaves free on every drive it writes to (2%, between 1 GB and 10 GB). A download pauses rather than eat into it |
 | **Preview model** | The structured result of a previewer (document, table, image, features, log, tree, text) that each front end renders |
 | **Portal session** | Cookies from a visible window where a person cleared a portal's check; reused only for that portal's link hops until it expires |
 | **Registry** | The sources directory: the `templates/` folder of this repository, one folder per CKAN source, with a signed index |

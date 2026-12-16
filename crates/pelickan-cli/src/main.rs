@@ -169,6 +169,13 @@ pub enum Command {
         #[command(subcommand)]
         action: Option<QueueAction>,
     },
+    /// The folders Pelickan downloads into: how far along each is, its drive's
+    /// free space, and moving one to another drive.
+    #[command(alias = "libraries")]
+    Library {
+        #[command(subcommand)]
+        action: Option<LibraryAction>,
+    },
     /// Hold, show or forget a portal session you cleared in your browser.
     Session {
         #[command(subcommand)]
@@ -260,6 +267,33 @@ pub enum QueueAction {
         #[arg(long)]
         all: bool,
     },
+}
+
+#[derive(Subcommand, Debug)]
+pub enum LibraryAction {
+    /// Every library: files done, size, free space on its drive (the default).
+    #[command(alias = "ls")]
+    List,
+    /// Move a library into another folder (say, a bigger drive). Files that
+    /// are done move with it; the rest download there. With no folder,
+    /// finishes a move that was cut short.
+    Move {
+        /// Library name, id or path, as shown by `pelickan library list`.
+        library: String,
+        /// The folder to move it into. It keeps its name there.
+        into: Option<PathBuf>,
+    },
+    /// The library's folder is somewhere else now (moved by hand, or the
+    /// drive came back under another name): point Pelickan at it.
+    Find {
+        library: String,
+        /// The library's folder, or the folder that holds it.
+        folder: PathBuf,
+    },
+    /// Stop getting the rest of a library. Files already downloaded stay.
+    Stop { library: String },
+    /// Remove a library from Pelickan. Its files stay on disk.
+    Forget { library: String },
 }
 
 #[derive(Subcommand, Debug)]
