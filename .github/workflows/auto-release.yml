@@ -1,0 +1,81 @@
+name: Auto release
+
+# Releases a new version with no tag push from a person. When CI passes on main
+# and the version in Cargo.toml has no v<version> tag yet, this tags that commit
+# and starts the three release workflows on the tag. A tag pushed with
+# GITHUB_TOKEN starts no workflow by itself, so each one is started here by
+# workflow_dispatch. Pushing a tag by hand still works as before.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write # create the tag
+  actions: write # start the release workflows
+
+concurrency:
+  group: auto-release
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+
+      - name: Read the version
+        id: v
+        run: |
+          set -euo pipefail
+          ver=$(sed -n '/^\[workspace.package\]/,/^\[/{s/^version *= *"\(.*\)"/\1/p}' Cargo.toml | head -1)
+          app=$(sed -n 's/^version *= *"\(.*\)"/\1/p' apps/desktop/src-tauri/Cargo.toml | head -1)
+          conf=$(jq -r .version apps/desktop/src-tauri/tauri.conf.json)
+          pkg=$(jq -r .version apps/desktop/package.json)
+          echo "Cargo.toml $ver, app $app, tauri.conf.json $conf, package.json $pkg"
+          for x in "$app" "$conf" "$pkg"; do
+            if [ "$x" != "$ver" ]; then
+              echo "::error::Version numbers disagree; bump all four files together (see docs/development.md)."
+              exit 1
+            fi
+          done
+          if git ls-remote --exit-code --tags origin "refs/tags/v$ver" >/dev/null; then
+            echo "v$ver is already tagged; nothing to release."
+            echo "tag=" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=v$ver" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Tag the commit
+        if: steps.v.outputs.tag != ''
+        env:
+          TAG: ${{ steps.v.outputs.tag }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "$TAG" "$SHA"
+          git push origin "refs/tags/$TAG"
+
+      - name: Start the release workflows
+        if: steps.v.outputs.tag != ''
+        env:
+          TAG: ${{ steps.v.outputs.tag }}
+        run: |
+          set -euo pipefail
+          for wf in release.yml desktop-release.yml android.yml; do
+            gh workflow run "$wf" --repo "$GITHUB_REPOSITORY" --ref "$TAG"
+            echo "Started $wf on $TAG"
+          done
