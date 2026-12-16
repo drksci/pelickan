@@ -64,11 +64,12 @@ Recording fixtures: a script fetches a fixed list of requests with the Pelickan 
 
 ## Continuous integration
 
-On each pull request: `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test`, UI lint and type check, template lint of `templates/`, and a desktop build on Linux. Release builds for all targets run on tags.
+On each pull request: `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test`, UI lint and type check, template lint of `templates/`, and a desktop build on Linux. Release builds for all targets run on tags, which are made automatically when a merge to `main` bumps the version ([Releases](#releases)).
 
 ## Releases
 
 - Versioning: semver for the app and the terminal executable together.
+- Releasing is a version bump. Set the same version in `Cargo.toml` (`[workspace.package]`), `apps/desktop/src-tauri/Cargo.toml`, `apps/desktop/src-tauri/tauri.conf.json` and `apps/desktop/package.json`, and merge to `main`. When CI passes on that commit, `.github/workflows/auto-release.yml` sees that `v<version>` has no tag yet, tags the commit, and starts the release, desktop installer and Android workflows on the tag. No one pushes a tag. If the four versions disagree it stops with an error and releases nothing. A tag pushed by hand still works as before. The workflow starts the other three itself because a tag pushed with `GITHUB_TOKEN` starts no workflow; that is why `release.yml` has a hand-added `workflow_dispatch` trigger and `dist-workspace.toml` sets `allow-dirty = ["ci"]` (keep both if you run `dist generate`).
 - Terminal executable: [cargo-dist](https://opensource.axo.dev/cargo-dist/) (`dist-workspace.toml`, `.github/workflows/release.yml`). Pushing a tag such as `v0.1.0` builds Linux (x64, arm64), macOS (x64, arm64) and Windows (x64) archives, a shell and a PowerShell installer, and checksums, and attaches them to a GitHub release. Check the plan with `dist plan`; after changing `dist-workspace.toml` run `dist generate` and commit the workflow. Not done yet: Windows arm64, static musl, Homebrew (needs a `drksci/homebrew-tap` repository and a `HOMEBREW_TAP_TOKEN` secret; then add `installers = [..., "homebrew"]` and `tap = "drksci/homebrew-tap"`), and npm.
 - Desktop: Tauri bundles (MSI or NSIS, DMG, AppImage, `.deb`, `.rpm`), signed where accounts exist, with updater manifests on GitHub releases.
 - Mobile: store builds; APK on GitHub releases.
