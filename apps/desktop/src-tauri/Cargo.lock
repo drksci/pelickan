@@ -2426,7 +2426,7 @@ dependencies = [
 
 [[package]]
 name = "pelickan-app"
-version = "0.3.4"
+version = "0.3.5"
 dependencies = [
  "pelickan-core",
  "serde",
@@ -2440,7 +2440,7 @@ dependencies = [
 
 [[package]]
 name = "pelickan-core"
-version = "0.3.4"
+version = "0.3.5"
 dependencies = [
  "directories",
  "fs4",

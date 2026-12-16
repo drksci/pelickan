@@ -143,6 +143,7 @@ pub async fn run(g: Global, cmd: Command) -> Result<u8> {
             opts,
         } => datasets(&ctx, Some(&collection), search.as_deref(), &opts).await,
         Command::Show { dataset, fields } => show(&ctx, &dataset, fields.as_deref() == Some("all")).await,
+        Command::Preview { dataset, file } => preview(&ctx, &dataset, file.as_deref()).await,
         Command::Get {
             target,
             collection,
@@ -616,6 +617,126 @@ async fn show(ctx: &Ctx, key: &str, all: bool) -> Result<u8> {
         ));
     }
     Ok(0)
+}
+
+// ── preview ──────────────────────────────────────────────────────────────
+
+/// `pelickan preview <dataset> [file]`: the files, or a look inside one.
+async fn preview(ctx: &Ctx, key: &str, file: Option<&str>) -> Result<u8> {
+    use pelickan_core::fetch::{FetchError, Resolution};
+    use pelickan_core::preview::{self, PeekError};
+    // A file already on disk (say, one Pelickan downloaded) needs no site.
+    let local = std::path::Path::new(key);
+    if file.is_none() && local.is_file() {
+        let name = local
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_else(|| key.to_string());
+        let peek = preview::peek_file(local)
+            .await
+            .map_err(|e| Exit(1, format!("Couldn't look inside {name}: {e}")))?;
+        if ctx.g.json {
+            ctx.out_json(json!({ "path": local, "preview": peek }));
+            return Ok(0);
+        }
+        ctx.say(bold(&name));
+        print_peek(ctx, &peek);
+        return Ok(0);
+    }
+    let store = ctx.store()?;
+    let (site, approved) = ctx.site(&store)?;
+    let d = site.dataset(key).await?;
+    let policy = SitePolicy::from_template(&site.template, &approved);
+    let files = preview::files(&site, &d, &policy);
+    let Some(file) = file else {
+        if ctx.g.json {
+            ctx.out_json(json!({ "dataset": d.name(), "title": d.title(), "files": files }));
+            return Ok(0);
+        }
+        ctx.say(bold(d.title()));
+        for f in &files {
+            let kind = if f.ext == "other" {
+                f.format.clone().unwrap_or_else(|| "—".into())
+            } else {
+                f.ext.to_uppercase()
+            };
+            let host = match (&f.host, f.allowed) {
+                (Some(h), false) => warn(&format!("{h} (new host)")),
+                (None, _) => bad("no link"),
+                _ => String::new(),
+            };
+            ctx.say(format!(
+                "  {:>2}  {}  {}  {}  {}",
+                f.index + 1,
+                pad(&fmt::truncate(&f.name, 52), 52),
+                pad(&fmt::truncate(&kind, 6), 6),
+                pad(&f.size.map(fmt::bytes).unwrap_or_else(|| "—".into()), 10),
+                host
+            ));
+        }
+        ctx.say(dim(&format!(
+            "Look inside one with `pelickan preview {} <number>`.",
+            d.name()
+        )));
+        return Ok(0);
+    };
+    // A number as `show` lists them, else the one file whose name contains the words.
+    let index = match file.parse::<usize>() {
+        Ok(n) if (1..=files.len()).contains(&n) => n - 1,
+        Ok(n) => return Err(Exit(4, format!("{} has no file {n}; it has {}", d.name(), files.len())).into()),
+        Err(_) => {
+            let want = file.to_lowercase();
+            let hits: Vec<_> = files
+                .iter()
+                .filter(|f| f.name.to_lowercase().contains(&want))
+                .collect();
+            match hits.as_slice() {
+                [one] => one.index,
+                [] => {
+                    return Err(Exit(4, format!("no file of {} is named like \"{file}\"", d.name())).into())
+                }
+                many => {
+                    return Err(Exit(
+                        2,
+                        format!("\"{file}\" matches {} files; give its number instead", many.len()),
+                    )
+                    .into())
+                }
+            }
+        }
+    };
+    let sessions = Sessions::new(&ctx.dirs.data);
+    let session = ops::session_for(&site, &sessions);
+    let client = fetch::client();
+    let peek = match preview::peek_resource(&client, &site, &d, index, &policy, session.as_ref()).await {
+        Ok(p) => p,
+        Err(e) => {
+            let code = match &e {
+                PeekError::Fetch(FetchError::NotResolved(Resolution::HostNotAllowed(_))) => 5,
+                PeekError::Fetch(FetchError::NotResolved(Resolution::Challenge { .. })) => 7,
+                PeekError::Unreadable(_) => 1,
+                _ => 3,
+            };
+            return Err(Exit(code, format!("Couldn't look inside {}: {e}", files[index].name)).into());
+        }
+    };
+    if ctx.g.json {
+        ctx.out_json(json!({ "dataset": d.name(), "file": files[index], "preview": peek }));
+        return Ok(0);
+    }
+    ctx.say(bold(&files[index].name));
+    print_peek(ctx, &peek);
+    Ok(0)
+}
+
+fn print_peek(ctx: &Ctx, peek: &pelickan_core::preview::Peek) {
+    let width = ratatui::crossterm::terminal::size()
+        .map(|(w, _)| w as usize)
+        .unwrap_or(100)
+        .clamp(40, 160);
+    for l in crate::peek::lines(peek, width) {
+        ctx.say(if l.note { dim(&l.text) } else { l.text });
+    }
 }
 
 fn wrap(s: &str, width: usize) -> Vec<String> {

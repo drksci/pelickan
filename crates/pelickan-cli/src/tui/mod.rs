@@ -19,6 +19,7 @@ use pelickan_core::crash;
 use pelickan_core::fetch::{self, FetchClient, Progress, SitePolicy};
 use pelickan_core::filter::FileFilter;
 use pelickan_core::library::{self, Libraries};
+use pelickan_core::preview::{self, Peek};
 use pelickan_core::queue::{JobState, Queue};
 use pelickan_core::space::Short;
 use pelickan_core::store::{Dirs, Sessions, Store};
@@ -94,6 +95,14 @@ pub enum Overlay {
     ConfirmBulk(Box<BulkPlan>),
     /// The folders Pelickan downloads into, with how far along each is.
     Libraries(Vec<(library::Library, library::Stats)>),
+    /// A look inside one file: of the open dataset without downloading it, or
+    /// (`local`) a file already downloaded, opened from the downloads panel.
+    Preview {
+        name: String,
+        peek: Load<Peek>,
+        scroll: u16,
+        local: Option<std::path::PathBuf>,
+    },
 }
 
 /// Every file a search matches, ready to queue once the person agrees.
@@ -239,6 +248,7 @@ pub enum Msg {
     Collections(u64, Result<Vec<Collection>, String>),
     Datasets(u64, Result<SearchResult, String>),
     Dataset(u64, Result<Dataset, String>),
+    Peeked(u64, Result<Peek, String>),
     Probed(Result<Box<Template>, String>),
     Progress(usize, Progress),
     Finished(usize, Outcome),
@@ -300,6 +310,7 @@ pub struct App {
     req_cols: u64,
     req_ds: u64,
     req_d: u64,
+    req_peek: u64,
     tx: mpsc::UnboundedSender<Msg>,
     client: FetchClient,
     sems: HashMap<String, Arc<Semaphore>>,
@@ -428,6 +439,7 @@ impl App {
             req_cols: 0,
             req_ds: 0,
             req_d: 0,
+            req_peek: 0,
             tx,
             client: fetch::client(),
             sems: HashMap::new(),
@@ -517,6 +529,77 @@ impl App {
             let r = site.dataset(&name).await.map_err(|e| e.to_string());
             let _ = tx.send(Msg::Dataset(id, r));
         });
+    }
+
+    /// Look inside the selected file of the open dataset (`v`).
+    fn preview_selected(&mut self) {
+        let (Some(site), Some(d)) = (self.site.clone(), self.dataset.ready().cloned()) else {
+            return;
+        };
+        let resources = d.resources();
+        let Some(r) = resources.get(self.file_sel) else {
+            return;
+        };
+        let name = pelickan_core::paths::file_name(r);
+        let id = Self::next_req(&mut self.req_peek);
+        self.overlay = Some(Overlay::Preview {
+            name,
+            peek: Load::Loading,
+            scroll: 0,
+            local: None,
+        });
+        let policy = SitePolicy::from_template(&site.template, &self.approved_hosts());
+        let session = ops::session_for(&site, &self.sessions);
+        let (tx, client, index) = (self.tx.clone(), self.client.clone(), self.file_sel);
+        tokio::spawn(async move {
+            let r = preview::peek_resource(&client, &site, &d, index, &policy, session.as_ref())
+                .await
+                .map_err(|e| e.to_string());
+            let _ = tx.send(Msg::Peeked(id, r));
+        });
+    }
+
+    /// Look inside the selected finished download (`v` in the downloads panel).
+    fn preview_download(&mut self) {
+        let Some(d) = self.downloads.get(self.dl_sel) else {
+            return;
+        };
+        if !matches!(d.status, DlStatus::Done { .. } | DlStatus::Exists) {
+            return;
+        }
+        self.preview_local(d.job.dest.clone());
+    }
+
+    fn preview_local(&mut self, path: std::path::PathBuf) {
+        let name = path
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        let id = Self::next_req(&mut self.req_peek);
+        self.overlay = Some(Overlay::Preview {
+            name,
+            peek: Load::Loading,
+            scroll: 0,
+            local: Some(path.clone()),
+        });
+        let tx = self.tx.clone();
+        tokio::spawn(async move {
+            let r = if path.is_file() {
+                preview::peek_file(&path).await.map_err(|e| e.to_string())
+            } else {
+                Err("The file isn't in its folder any more. Was it moved, or is the drive unplugged?".into())
+            };
+            let _ = tx.send(Msg::Peeked(id, r));
+        });
+    }
+
+    fn scroll_preview(&mut self, by: i32) {
+        if let Some(Overlay::Preview { scroll, peek, .. }) = self.overlay.as_mut() {
+            // Stop at the last line, so scrolling back up answers at once.
+            let last = peek.ready().map(|p| crate::peek::lines(p, 80).len()).unwrap_or(0);
+            let last = last.saturating_sub(1).min(usize::from(u16::MAX)) as i32;
+            *scroll = (i32::from(*scroll) + by).clamp(0, last) as u16;
+        }
     }
 
     fn push(&mut self, s: Screen) {
@@ -861,7 +944,15 @@ impl App {
                     Err(e) => Load::Failed(e),
                 }
             }
-            Msg::Collections(..) | Msg::Datasets(..) | Msg::Dataset(..) => {}
+            Msg::Peeked(id, r) if id == self.req_peek => {
+                if let Some(Overlay::Preview { peek, .. }) = self.overlay.as_mut() {
+                    *peek = match r {
+                        Ok(p) => Load::Ready(p),
+                        Err(e) => Load::Failed(e),
+                    }
+                }
+            }
+            Msg::Collections(..) | Msg::Datasets(..) | Msg::Dataset(..) | Msg::Peeked(..) => {}
             Msg::Probed(r) => {
                 self.probing = false;
                 match r {
@@ -1369,6 +1460,23 @@ impl App {
                         self.overlay = None;
                     }
                 }
+                Overlay::Preview { local, .. } => match k.code {
+                    KeyCode::Esc | KeyCode::Char('v') | KeyCode::Char('q') => {
+                        self.req_peek += 1; // a late answer is dropped
+                                            // A downloaded file's preview goes back to the downloads panel.
+                        self.overlay = local.map(|_| Overlay::Downloads);
+                    }
+                    KeyCode::Char('r') => match local {
+                        Some(path) => self.preview_local(path),
+                        None => self.preview_selected(),
+                    },
+                    KeyCode::Up | KeyCode::Char('k') => self.scroll_preview(-1),
+                    KeyCode::Down | KeyCode::Char('j') => self.scroll_preview(1),
+                    KeyCode::PageUp => self.scroll_preview(-10),
+                    KeyCode::PageDown | KeyCode::Char(' ') => self.scroll_preview(10),
+                    KeyCode::Home => self.scroll_preview(-i32::from(u16::MAX)),
+                    _ => {}
+                },
                 Overlay::Downloads => match k.code {
                     KeyCode::Esc | KeyCode::Char('t') | KeyCode::Char('q') => self.overlay = None,
                     KeyCode::Char('p') => self.toggle_pause(),
@@ -1379,6 +1487,7 @@ impl App {
                     }
                     KeyCode::Char('r') => self.retry_selected_or_all(),
                     KeyCode::Char('x') => self.clear_finished(),
+                    KeyCode::Char('v') | KeyCode::Enter => self.preview_download(),
                     _ => {}
                 },
             }
@@ -1655,6 +1764,7 @@ impl App {
                 }
             }
             KeyCode::Enter | KeyCode::Right | KeyCode::Char('l') => self.get_here(false),
+            KeyCode::Char('v') => self.preview_selected(),
             KeyCode::Char('o') => {
                 if let (Some(site), Some(d)) = (self.site.clone(), self.dataset.ready()) {
                     let url = site.dataset_page(d);
@@ -1863,6 +1973,28 @@ mod tests {
                     jobs: vec![0],
                 },
                 Overlay::Planning { page: 3, pages: 17 },
+                Overlay::Preview {
+                    name: "report.zip".into(),
+                    peek: Load::Loading,
+                    scroll: 0,
+                    local: None,
+                },
+                Overlay::Preview {
+                    name: "report.zip".into(),
+                    peek: Load::Failed("the site took too long to answer".into()),
+                    scroll: 0,
+                    local: None,
+                },
+                Overlay::Preview {
+                    name: "bores.csv".into(),
+                    peek: Load::Ready(Peek::Table {
+                        header: vec!["bore".into(), "depth".into()],
+                        rows: (0..40).map(|i| vec![format!("RN{i}"), "12.5".into()]).collect(),
+                        more: true,
+                    }),
+                    scroll: 30,
+                    local: Some(dir.path().join("bores.csv")),
+                },
                 Overlay::ConfirmBulk(Box::new(BulkPlan {
                     what: "“annual report”".into(),
                     jobs: vec![],
@@ -2188,5 +2320,125 @@ mod tests {
         assert!(matches!(app.overlay, Some(Overlay::Palette { .. })));
         app.on_key(KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE));
         assert!(app.overlay.is_none());
+    }
+
+    /// `v` on a dataset's file opens the preview panel, its answer fills it,
+    /// and Esc closes it. The file is on a host the portal doesn't list, so
+    /// nothing is fetched: the answer is fed in as the background task would.
+    #[tokio::test]
+    async fn v_previews_the_selected_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let g = Global {
+            site: None,
+            json: false,
+            quiet: false,
+            verbose: 0,
+            data_dir: Some(dir.path().join("data")),
+            download_dir: Some(dir.path().join("dl")),
+            no_color: true,
+            safe: false,
+            allow_private_network: false,
+            yes: false,
+        };
+        let (tx, mut rx) = mpsc::unbounded_channel();
+        let mut app = App::blank(&g, tx).unwrap();
+        let t = pelickan_core::registry::bundled("au.qld.gsq-reports").unwrap();
+        app.site = Some(Arc::new(Site::new(t)));
+        app.dataset = Load::Ready(Dataset(serde_json::json!({
+            "id": "x", "name": "bores", "title": "Bores",
+            "resources": [
+                {"id": "r1", "name": "readme.txt", "url": "https://files.example.org/readme.txt", "format": "TXT"},
+                {"id": "r2", "name": "bores.csv", "url": "https://files.example.org/bores.csv", "format": "CSV"}
+            ]
+        })));
+        app.stack = vec![Screen::Sites, Screen::Dataset];
+        let key = |c| Msg::Key(KeyEvent::new(c, KeyModifiers::NONE));
+        app.on_msg(key(KeyCode::Down));
+        app.on_msg(key(KeyCode::Char('v')));
+        assert!(
+            matches!(&app.overlay, Some(Overlay::Preview { name, peek: Load::Loading, .. }) if name == "bores.csv")
+        );
+        assert!(render(&mut app, 80, 24).contains("Looking inside"));
+
+        // The background task answers: a host the portal doesn't list.
+        let Some(Msg::Peeked(id, r)) = rx.recv().await else {
+            panic!("no answer")
+        };
+        assert!(r.as_ref().unwrap_err().contains("files.example.org"), "{r:?}");
+        app.on_msg(Msg::Peeked(id, r));
+        assert!(render(&mut app, 80, 24).contains("Couldn't look inside"));
+
+        app.on_msg(Msg::Peeked(
+            id,
+            Ok(Peek::Table {
+                header: vec!["bore".into(), "depth".into()],
+                rows: vec![vec!["RN1".into(), "12.5".into()]],
+                more: false,
+            }),
+        ));
+        let s = render(&mut app, 80, 24);
+        assert!(s.contains("RN1") && s.contains("All 1 row."), "{s}");
+
+        app.on_msg(key(KeyCode::Esc));
+        assert!(app.overlay.is_none());
+        // A late answer for a closed panel is dropped.
+        app.on_msg(Msg::Peeked(id, Ok(Peek::Other { what: "x".into() })));
+        assert!(app.overlay.is_none());
+    }
+
+    /// `v` on a finished download looks inside the file on disk, and closing
+    /// the preview goes back to the downloads panel.
+    #[tokio::test]
+    async fn v_previews_a_finished_download() {
+        let dir = tempfile::tempdir().unwrap();
+        let g = Global {
+            site: None,
+            json: false,
+            quiet: false,
+            verbose: 0,
+            data_dir: Some(dir.path().join("data")),
+            download_dir: Some(dir.path().join("dl")),
+            no_color: true,
+            safe: false,
+            allow_private_network: false,
+            yes: false,
+        };
+        let (tx, mut rx) = mpsc::unbounded_channel();
+        let mut app = App::blank(&g, tx).unwrap();
+        let file = dir.path().join("bores.csv");
+        std::fs::write(&file, "bore,depth\nRN1,12.5\nRN2,30\n").unwrap();
+        app.downloads.push(Download {
+            job: FileJob {
+                dataset_name: "bores".into(),
+                label: "bores.csv".into(),
+                link: None,
+                dest: file,
+                size: None,
+            },
+            site_id: "au.qld.gsq-reports".into(),
+            status: DlStatus::Done { bytes: 26 },
+            written: 26,
+            total: Some(26),
+            started: None,
+            qid: None,
+            resumed: false,
+            abort: None,
+        });
+        app.overlay = Some(Overlay::Downloads);
+        let key = |c| Msg::Key(KeyEvent::new(c, KeyModifiers::NONE));
+        app.on_msg(key(KeyCode::Char('v')));
+        assert!(
+            matches!(&app.overlay, Some(Overlay::Preview { name, local: Some(_), .. }) if name == "bores.csv")
+        );
+        let Some(Msg::Peeked(id, r)) = rx.recv().await else {
+            panic!("no answer")
+        };
+        assert!(matches!(r, Ok(Peek::Table { .. })), "{r:?}");
+        app.on_msg(Msg::Peeked(id, r));
+        let s = render(&mut app, 80, 24);
+        assert!(s.contains("RN2"), "{s}");
+
+        app.on_msg(key(KeyCode::Esc));
+        assert!(matches!(app.overlay, Some(Overlay::Downloads)));
     }
 }

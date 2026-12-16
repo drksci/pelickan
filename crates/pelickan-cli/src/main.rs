@@ -4,6 +4,7 @@
 mod cli;
 mod crash_ui;
 mod fmt;
+mod peek;
 pub use pelickan_core::ops;
 mod style;
 mod tui;
@@ -121,6 +122,15 @@ pub enum Command {
         /// `all` to show every field.
         #[arg(long)]
         fields: Option<String>,
+    },
+    /// Look inside a dataset's files without downloading them, or inside a
+    /// file already on disk.
+    Preview {
+        /// Dataset name or id, or the path of a file on disk.
+        dataset: String,
+        /// File number (as `show` lists them) or part of its name. Without
+        /// one, lists the files.
+        file: Option<String>,
     },
     /// Download a file, a dataset or a collection.
     Get {
